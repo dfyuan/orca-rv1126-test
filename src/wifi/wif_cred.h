@@ -25,7 +25,7 @@ typedef struct {
 
 /* Backing store contract. Implementations must not log `in`/`out` bytes.
  * Failures are reported as COMMON_ERR_* (a backend/NACK failure is
- * COMMON_ERR_BLOCKED, see wif_types.h note) and never as stored plaintext. */
+ * COMMON_ERR_IO, see wif_types.h note) and never as stored plaintext. */
 typedef struct {
     common_status_t (*load)(void *ctx, wif_cred_blob_t *out);
     common_status_t (*save)(void *ctx, const wif_cred_blob_t *in);

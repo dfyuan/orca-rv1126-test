@@ -31,6 +31,7 @@ const char *common_status_name(common_status_t status)
         [COMMON_ERR_FULL] = "FULL",
         [COMMON_ERR_EMPTY] = "EMPTY",
         [COMMON_ERR_BLOCKED] = "BLOCKED",
+        [COMMON_ERR_IO] = "IO",
     };
     if ((unsigned)status >= (unsigned)COMMON_ERR_COUNT)
         return COMMON_UNKNOWN_TAG;

@@ -30,7 +30,7 @@ static common_status_t status_from_fault(fault_code_t code)
     case FAULT_NOT_CONFIGURED:
         return COMMON_ERR_NOT_CONFIGURED;
     default:
-        return COMMON_ERR_BLOCKED; /* backend/NACK failure */
+        return COMMON_ERR_IO; /* backend/NACK failure (ADR-17, P-WIF-04) */
     }
 }
 

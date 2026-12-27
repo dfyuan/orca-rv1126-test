@@ -7,6 +7,7 @@
 
 #include "../common/common_types.h"
 #include "../common/evt_log.h"
+#include "../common/power_evt.h"
 
 /* Provenance for this slice (design.md §8, ADR-10, handoff.md WP-S3-USB-01..03):
  *   P-USB-01  function combination = device generic combination placeholder
@@ -39,21 +40,16 @@ typedef struct {
     usb_type_hint_t type_hint;
 } usb_vbus_evt_t;
 
-/* Report payload sent one way to BAT (design.md §8.1:
- * bat_power_evt_t{source=USB, present, type_hint}). The source is USB by
- * construction of this port, so it carries no source field. */
-typedef struct {
-    bool present;
-    usb_type_hint_t type_hint;
-} usb_power_report_t;
-
-typedef common_status_t (*usb_power_report_fn_t)(void *ctx, const usb_power_report_t *report);
+/* Report payload sent one way to BAT (design.md §8.1: bat_power_evt_t{source=
+ * USB, present, type_hint}). Alias of the shared common contract in
+ * src/common/power_evt.h (ADR-15 / CR-W2-01 / FU-W2-01); source is USB by
+ * construction of this port and USB fills it at report time. */
+typedef power_evt_t usb_power_report_t;
+typedef power_evt_sink_fn_t usb_power_report_fn_t;
 
 /* The only operation USB holds against BAT: a one-way report. The SR-08
  * assertion in usb_power_if.c breaks if any other member is added here. */
-typedef struct {
-    usb_power_report_fn_t report;
-} usb_power_sink_ops_t;
+typedef power_evt_sink_ops_t usb_power_sink_ops_t;
 
 typedef struct {
     const usb_power_sink_ops_t *ops;

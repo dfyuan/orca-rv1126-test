@@ -275,6 +275,25 @@ bat_status_t bat_post_power_evt(bat_chg_sm_t *sm, const bat_power_evt_t *evt)
     return BAT_OK;
 }
 
+/* ---------- Sink adapter for the one-way USB report port (ADR-15) ---------- */
+
+static common_status_t power_sink_report(void *ctx, const power_evt_t *evt)
+{
+    bat_status_t st = bat_post_power_evt(ctx, evt);
+    if (st == BAT_OK)
+        return COMMON_OK;
+    if (st == BAT_ERR_UNKNOWN_EVENT)
+        return COMMON_ERR_UNKNOWN_EVENT;
+    return COMMON_ERR_INVALID_ARG;
+}
+
+static const power_evt_sink_ops_t bat_power_sink = { power_sink_report };
+
+const power_evt_sink_ops_t *bat_power_sink_ops(void)
+{
+    return &bat_power_sink;
+}
+
 bat_chg_state_t bat_chg_sm_current_state(const bat_chg_sm_t *sm)
 {
     return (sm != NULL) ? sm->state : BAT_CHG_UNKNOWN;

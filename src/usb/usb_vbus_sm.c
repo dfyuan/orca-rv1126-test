@@ -37,7 +37,11 @@ static fault_code_t report_fault(common_status_t st)
  * BAT's idempotent view of presence is never reordered by a stale backlog). */
 static common_status_t attempt_report(usb_vbus_sm_t *sm, bool present, usb_type_hint_t hint)
 {
-    usb_power_report_t report = { present, hint };
+    usb_power_report_t report = {
+        .source = POWER_EVT_SRC_USB,
+        .present = present,
+        .type_hint = (uint32_t)hint,
+    };
     sm->report_attempts++;
     sm->stats.report_attempts++;
 

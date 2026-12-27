@@ -1,0 +1,76 @@
+# S3 W2 build evidence - FU-W2-01/02 re-run (fu-compile.log)
+date_utc: 2026-12-27T04:41:21Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+wsl_distro: Ubuntu 24.04.5 LTS
+gcc_version: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+repo: /mnt/i/workspace/02-wifi-camera
+scope: 7 modules (common/led/audio/imu/wifi/usb/battery), 37 .c files
+objects: written to a mktemp dir outside the repo and discarded
+
+## command 1 (baseline)
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -c src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c src/wifi/*.c src/usb/*.c src/battery/*.c
+exit: 0
+objects: 37
+output:
+  (empty - no diagnostics)
+
+## command 2 (with -Wconversion)
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -c src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c src/wifi/*.c src/usb/*.c src/battery/*.c -Wconversion
+exit: 0
+objects: 37
+output:
+  (empty - no diagnostics)
+
+## FU-W2 changed/added sources sha256
+8970195bd61bd75317d5b2e8545e9be885e254f220bf0a3368050f2a3d967ffe  /mnt/i/workspace/02-wifi-camera/src/common/power_evt.h
+16bab21da43f56e5afbea39c33b373d081200c82d7eee1b933c09f2598ae3173  /mnt/i/workspace/02-wifi-camera/src/common/common_types.h
+4f111327a8fb132c03fec3f490be9e6ff820afb53d7fdac59fad77a3f29e97fc  /mnt/i/workspace/02-wifi-camera/src/common/common_types.c
+85dcc4fe764f6db0816e4908fd8a88b2b126cf46b9310a7b33ab92f61f6e6266  /mnt/i/workspace/02-wifi-camera/src/usb/usb_types.h
+ab58b8fbaa042b2729c2ce49f65448a246bccf57fe3e7cf98dece1439b0d2e9d  /mnt/i/workspace/02-wifi-camera/src/usb/usb_vbus_sm.c
+e5821b87d86f1d0e5cca80fe790eec03847115a5c60b63ba4d2383abfcd65ea5  /mnt/i/workspace/02-wifi-camera/src/usb/usb_power_if.c
+3c32a2531d50d9dca89aec4006dff53d023e919caef97bf42637069bc2a526e9  /mnt/i/workspace/02-wifi-camera/src/battery/bat_types.h
+67bed84870769c52daa0f062ec85e4c97c3d0186fec02ea5575d697a21e6205f  /mnt/i/workspace/02-wifi-camera/src/battery/bat_chg_sm.c
+06cf7c3d11027851d2301640c003d47e5bdad4ab9921c89a686ec22f4975cf90  /mnt/i/workspace/02-wifi-camera/src/wifi/wif_ops_mock.c
+0d8f09de5ec5e707c116a83e40be052b333dad844b3457d9f48cbf46d0a7b75a  /mnt/i/workspace/02-wifi-camera/src/wifi/wif_cred_mock.c
+68ff1423895c2eef485b31c60932bd720f3abbfe83ff13752fde071d00a03284  /mnt/i/workspace/02-wifi-camera/src/wifi/wif_sm.c
+d07280738d1e7a2f9464d28dfda55d56c92bcd4f6c4e93a776f5d6f0d2d44c86  /mnt/i/workspace/02-wifi-camera/src/wifi/wif_types.h
+f365ac61cb74bd22d7ee64dc76de5d17eb4c09a1a18bb259e10715e1608d032b  /mnt/i/workspace/02-wifi-camera/src/wifi/wif_cred.h
+
+## file list (37 .c files)
+src/common/common_types.c
+src/common/evt_log.c
+src/common/fault_inject.c
+src/common/mono_clock.c
+src/common/sys_init_order.c
+src/common/watchdog_policy.c
+src/led/led_policy.c
+src/led/led_sink.c
+src/led/led_sink_mock.c
+src/led/led_sm.c
+src/audio/aud_gain_map.c
+src/audio/aud_hal_mock.c
+src/audio/aud_ring.c
+src/audio/aud_sm.c
+src/audio/gain_map_tbl.c
+src/imu/imu_events.c
+src/imu/imu_hal_mock.c
+src/imu/imu_irq.c
+src/imu/imu_probe.c
+src/imu/imu_queue.c
+src/imu/imu_report.c
+src/wifi/wif_cred.c
+src/wifi/wif_cred_mock.c
+src/wifi/wif_link.c
+src/wifi/wif_ops_mock.c
+src/wifi/wif_prov.c
+src/wifi/wif_sm.c
+src/usb/usb_desc.c
+src/usb/usb_desc_tbl.c
+src/usb/usb_power_if.c
+src/usb/usb_vbus_sm.c
+src/battery/bat_chg_sm.c
+src/battery/bat_gauge.c
+src/battery/bat_gauge_mock.c
+src/battery/bat_hal_mock.c
+src/battery/bat_lowbat.c
+src/battery/bat_thermal.c

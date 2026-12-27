@@ -21,10 +21,9 @@
  *   P-WIF-03   credential blob size cap is caller storage; no number here.
  *   UNK-WIF-05 module/chip selection never appears in code.
  *
- * Status mapping note: common_status_t (src/common, CR-owned, outside this
- * WP's write scope) has no backend/IO failure code, so a radio or storage
- * backend that NACKs is surfaced as COMMON_ERR_BLOCKED while the structured
- * log carries FAULT_HAL. Reported as a design gap.
+ * Status mapping note: a radio or storage backend that NACKs is surfaced as
+ * COMMON_ERR_IO while the structured log carries FAULT_HAL (ADR-17 / P-WIF-04,
+ * FU-W2-02). The common error code lives in src/common (CR-owned).
  */
 
 typedef enum {

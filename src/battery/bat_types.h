@@ -7,6 +7,7 @@
 
 #include "../common/evt_log.h"
 #include "../common/mono_clock.h"
+#include "../common/power_evt.h"
 
 /* Battery management slice (WP-S3-BAT-01..04, design.md §9, ADR-11).
  *
@@ -151,17 +152,14 @@ bat_status_t bat_evt_pub_publish(bat_evt_pub_t *pub, bat_evt_kind_t kind,
 
 /* ---------- External-power report from USB (SR-08 input, never a decision) --- */
 
-typedef enum {
-    BAT_POWER_SRC_UNKNOWN = 0,
-    BAT_POWER_SRC_USB,
-    BAT_POWER_SRC_COUNT
-} bat_power_src_t;
-
-typedef struct {
-    bat_power_src_t source; /* reporting module */
-    bool present;           /* reporter's debounced observation */
-    uint32_t type_hint;     /* opaque reporter hint; recorded, never trusted */
-} bat_power_evt_t;
+/* Shared power-event contract: src/common/power_evt.h (ADR-15 / CR-W2-01 /
+ * FU-W2-01). BAT is the semantic authority (bat_post_power_evt); USB only
+ * reports one way. Field set stays one-to-one with the common type. */
+typedef power_evt_source_t bat_power_src_t;
+#define BAT_POWER_SRC_UNKNOWN POWER_EVT_SRC_UNKNOWN
+#define BAT_POWER_SRC_USB POWER_EVT_SRC_USB
+#define BAT_POWER_SRC_COUNT POWER_EVT_SRC_COUNT
+typedef power_evt_t bat_power_evt_t;
 
 /* ---------- Charger tracking state machine (bat_chg_sm.c, BAT-01) ---------- */
 
@@ -247,6 +245,11 @@ bat_status_t bat_chg_sm_poll(bat_chg_sm_t *sm);
  * Power is EXTERNAL/ON_BATTERY only when the committed charger observation and
  * the report agree (or no report has arrived); disagreement yields UNKNOWN. */
 bat_status_t bat_post_power_evt(bat_chg_sm_t *sm, const bat_power_evt_t *evt);
+
+/* Sink adapter for the one-way USB report port (ADR-15 / P-USB-04): ctx is the
+ * bat_chg_sm_t that owns the power decision. The returned ops binds directly to
+ * usb_power_if_bind() and forwards every report into bat_post_power_evt(). */
+const power_evt_sink_ops_t *bat_power_sink_ops(void);
 
 bat_chg_state_t bat_chg_sm_current_state(const bat_chg_sm_t *sm);
 bat_power_state_t bat_chg_sm_current_power(const bat_chg_sm_t *sm);

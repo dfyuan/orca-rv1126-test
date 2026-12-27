@@ -15,6 +15,7 @@ typedef enum {
     COMMON_ERR_FULL,
     COMMON_ERR_EMPTY,
     COMMON_ERR_BLOCKED,        /* a non-blocking contract was violated */
+    COMMON_ERR_IO,             /* lower-level bus/IO failure (ADR-17, P-WIF-04) */
     COMMON_ERR_COUNT
 } common_status_t;
 
