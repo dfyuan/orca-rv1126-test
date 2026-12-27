@@ -1,6 +1,6 @@
 # 发布清单（PoC-0.1）· docs/release/manifest
 
-- 版本标识: **PoC-0.1**（2026-12-27）；工件类型: **S6 发布门禁 PoC 工件（草稿；非量产发布）**；owner: embedded-architect（#high）；签批: **M6 待签**（`docs/design/m6-checklist.md`）
+- 版本标识: **PoC-0.1**（2026-12-27）；工件类型: **S6 发布门禁 PoC 工件（草稿；非量产发布；v0.2 M6 签批同步）**；owner: embedded-architect（#high）；签批: **M6 于 2026-12-27 签批（`Franke`，通过（仅代表 PoC 流程验证发布门禁通过，不代表可量产发布））**（`docs/design/m6-checklist.md` v0.2）
 - 上游: `docs/multi-agent-firmware-plan.md` §7.2（发布门禁）、§8.2（发布清单模板）；`docs/requirements-assessment.md` §10.4（C6）；`docs/design/m5-checklist.md` v0.2；`docs/release/release-notes.md`；`docs/release/not-run-register.md`
 - 口径: 本清单记录 PoC-0.1 可交付的**代码切片/文档/测试/证据/复核记录/门清单链**与 hash；**无固件镜像、无 DTB、无烧录包**（NOT_RUN，见 `not-run-register.md`）；**未测项不得记为 PASS**；本版本**不得作为量产发布**。
 - 写入范围: 仅 `docs/release/**`、`docs/design/m6-checklist.md` + 同步 `docs/design/**`、`docs/integration/**`；未改 `src/**`、`tests/**`、`docs/evidence/**`、`hw-review*.md`；本轮未提交 git。
@@ -80,7 +80,7 @@
 | 设计 | `docs/design/design.md` v0.11；`shared-resources.md` v1.0；`decisions.md` v0.9；`unknowns.md` v0.2；`trace.md` v0.5；`handoff.md` v0.12；`notes/wif-bcmdhd-config.md`；`hw-review.md`、`hw-review-w2.md`、`hw-review-w3.md` |
 | 集成 | `docs/integration/plan.md` v0.2；`matrix.md` v0.2；`record.md` v0.1（81 行） |
 | 发布（本轮新增） | `docs/release/release-notes.md` v0.1；`docs/release/manifest.md` v0.1（本文件）；`docs/release/not-run-register.md` v0.1 |
-| 门清单链 | `docs/design/m2-checklist.md`（已签）；`m3-checklist.md` v0.2（已签）；`m4-checklist.md` v0.2（已签）；`m5-checklist.md` v0.2（已签，附条件）；`m6-checklist.md` v0.1（**待签**） |
+| 门清单链 | `docs/design/m2-checklist.md`（已签）；`m3-checklist.md` v0.2（已签）；`m4-checklist.md` v0.2（已签）；`m5-checklist.md` v0.2（已签，附条件）；`m6-checklist.md` v0.2（**已签：`Franke` / 2026-12-27 / 通过（PoC 限定）**） |
 
 ### 3.5 证据（`docs/evidence/**`，22 文件；sha256 见 §4）
 
@@ -95,7 +95,7 @@
 
 ### 3.7 门清单链 / CR 链
 
-- 门清单: M1-PoC（`m1-poc-signoff.md`，`Franke` / 2026-12-27 / 通过）→ M2（`m2-checklist.md`，已签）→ M3（`m3-checklist.md` v0.2，`Franke` / 通过，接受保留项）→ M4（`m4-checklist.md` v0.2，`Franke` / 通过，接受保留项，EV-12 未满足已接受）→ M5（`m5-checklist.md` v0.2，`Franke` / 2026-12-27 / **附条件通过**，EV-04/10 未满足已接受/waiver）→ **M6（`m6-checklist.md` v0.1，待签）**。
+- 门清单: M1-PoC（`m1-poc-signoff.md`，`Franke` / 2026-12-27 / 通过）→ M2（`m2-checklist.md`，已签）→ M3（`m3-checklist.md` v0.2，`Franke` / 通过，接受保留项）→ M4（`m4-checklist.md` v0.2，`Franke` / 通过，接受保留项，EV-12 未满足已接受）→ M5（`m5-checklist.md` v0.2，`Franke` / 2026-12-27 / **附条件通过**，EV-04/10 未满足已接受/waiver）→ **M6（`m6-checklist.md` v0.2，`Franke` / 2026-12-27 / 通过（仅代表 PoC 流程验证发布门禁通过，不代表可量产发布），接受 §4 所列保留与未满足项）**。
 - CR: CR-W2-01/02/03 已复核通过（已关闭）；CR-W1-01/02/03 待裁决（M5 接受为阻塞 NOT_RUN；NR-12…14）。
 
 ## 4. 产物 sha256（关键工件；2026-12-27 定稿时）
@@ -137,8 +137,8 @@
 
 | 文件 | 行数 | sha256 |
 |---|---|---|
-| `docs/release/release-notes.md` | 66 | `d5245a3e36a8b297779c9aa81f992d1205f2645829903ea7e78ebeba11a4f94e` |
-| `docs/release/not-run-register.md` | 121 | `6d78e32079885162a0ceb16890dbdf658739b7ac8b63d44e2990f8b0ca336d16` |
+| `docs/release/release-notes.md` | 66 | `0a25ca64eb7b49eeb47d877d52e31263999d46371feecbd231b69999ea9ea8eb` |
+| `docs/release/not-run-register.md` | 121 | `8707b4ac52202ce16e97450d0b1b178a4bb7077149b2bfaee59e5b9146a2f312` |
 | `docs/design/m5-checklist.md`（v0.2） | 65 | `5d47e780a2a343c2895c7c435b0ac594f0ce0e53ed689e47e45ccab0280e21e1` |
 | `docs/design/m6-checklist.md`（v0.1，待签） | 69 | `0bbdc79dd1211a759dd939cb040c31c7fd3118d5134b5c9e40fca7a85a93b863` |
 | `docs/design/m4-checklist.md`（v0.2） | 73 | `de7bf75ad4cc0a041fea766a30a5fb711b9a0adb492bda076a0e7014be652aa0` |
@@ -160,6 +160,8 @@
 | `docs/design/hw-review-w3.md` | 32 | `9a2ad52cb3bcc6fc4783b01c0a216ba108ed80eb070751d828a7b912a8db9a32` |
 
 - 注: 本轮 9 个被同步的设计/集成文档已计入上表；本清单自身不列 sha256；提交后若再有编辑，以新文件重算为准。
+- **M6 签批同步注（2026-12-27，v0.2）**: 签批后更新 `docs/design/m6-checklist.md`（v0.2）、`docs/release/release-notes.md`（v0.2）、`docs/release/manifest.md`（v0.2）、`docs/design/handoff.md`（v0.13）；上表 sha256/行数为定稿时值，**已列 hash 不改**，新值见下表签批注（若后续再有编辑以新文件重算为准）。
+  - 签批同步后重算（2026-12-27，v0.2；替换上表对应行的定稿值）: `docs/design/m6-checklist.md`（v0.2，69 行）`f5e5f1466808d0bbe01bdc44c5fcdcd64a602a2768e62f66dfd57bdae43f6b57`；`docs/release/release-notes.md`（v0.2，66 行）`0a25ca64eb7b49eeb47d877d52e31263999d46371feecbd231b69999ea9ea8eb`；`docs/design/handoff.md`（v0.13，152 行）`3fa049fa3ac4b83b89f16f8587f2e19a5d893e6f491cae486f4968260b5a474a`；`docs/release/not-run-register.md`（v0.1，121 行）`8707b4ac52202ce16e97450d0b1b178a4bb7077149b2bfaee59e5b9146a2f312`。本清单自身不再列入；v0.2 同步提交后以新 commit 为准。
 
 ## 5. 模块版本（PoC-0.1；无独立语义版本，版本 = commit `4b36f02` + 切片路径）
 
@@ -188,7 +190,7 @@
 - **缺陷**: host 范围 **DEF 0**（`record.md` §7）；首跑 2 处为驱动用例假设错误（LED 时钟计数、CAM mock history 未重置），已修 `tests/host/fault_inj_main.c` 复跑 8/8 PASS，未改 `src/**`；无 `DEF-nn` 缺陷单。真机缺陷未知（NOT_RUN）。
 - **未关闭 critical/major**: 无（host 范围；W2 轮次 2 delta C0/M0；W3 轮次 1 C0/M0；M2 复核 C0/M0）；真机缺陷未知（登记）。
 - **已接受的风险/保留项**: 见 `not-run-register.md` §3（M3/M4/M5 全部已接受保留项）与 M5 附条件通过（EV-04 waiver、EV-10 不补、45 项不重跑、路径偏差）；CR-W1-01…03 待裁决（阻塞 NOT_RUN）。
-- **未关闭风险**: 真机/板级/实测/镜像/回滚/法规全部未验证——**不得据此宣称任何真机/量产结论**；M6 待签。
+- **未关闭风险**: 真机/板级/实测/镜像/回滚/法规全部未验证——**不得据此宣称任何真机/量产结论**；已由 M6 签批（2026-12-27，PoC 限定）逐项接受 waiver/保留项，真机缺项保持 NOT_RUN。
 
 ## 8. 回滚演练与安全默认
 
@@ -200,7 +202,7 @@
 
 - **可交付（PoC 工件）**: 7 模块 + 共享层切片、host UT 42/42、host HFI 8/8（129 checks）、构建/测试证据、复核记录、门清单链、本清单/NOTES/NOT_RUN 登记。
 - **不可交付**: 固件镜像、DTB、烧录包、OTA 包、量产发布——**均不存在/未验证**。
-- **M6 状态**: 待签（`docs/design/m6-checklist.md`）。**M6 通过仅代表 PoC 流程验证发布门禁通过，不代表可量产发布；真机缺项必须保持 NOT_RUN；不得对外发布、不得作产品指标。**
+- **M6 状态**: **通过（PoC 限定，2026-12-27，签批人 `Franke`）**（`docs/design/m6-checklist.md` v0.2）；M6-EV-12 已满足；M6-EV-08 保持“未满足（已接受，NOT_RUN）”。**M6 通过仅代表 PoC 流程验证发布门禁通过，不代表可量产发布；真机缺项必须保持 NOT_RUN；不得对外发布、不得作产品指标。**
 
 ## 10. 引用与说明
 

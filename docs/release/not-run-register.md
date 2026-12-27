@@ -1,6 +1,6 @@
 # NOT_RUN / OUT 登记册（PoC-0.1）· docs/release/not-run-register
 
-- 版本: v0.1（2026-12-27）；owner: embedded-architect（#high）；签批: **M6 待签**（`docs/design/m6-checklist.md` M6-EV-02）
+- 版本: v0.1（2026-12-27）；owner: embedded-architect（#high）；签批: **M6 于 2026-12-27 签批（PoC 限定）**（`docs/design/m6-checklist.md` M6-EV-02）
 - 上游: `docs/integration/matrix.md` v0.2（53 项）、`docs/integration/record.md`（81 行）、`docs/integration/plan.md` v0.2（§5、§10）、`docs/design/trace.md` v0.5（§10、§11）、`docs/design/m5-checklist.md` v0.2、`docs/design/m3-checklist.md` v0.2、`docs/design/m4-checklist.md` v0.2、`docs/design/unknowns.md` v0.2、`docs/design/shared-resources.md` v1.0
 - 口径: 状态集仅 {PASS, FAIL, BLOCKED, NOT_RUN, N/A}；**本册所列全部为 NOT_RUN / OUT / 待裁决 / 已接受保留项，无一项为 PASS，不得转写为通过**；host 侧结果（42/42 UT、8/8 HFI）仅覆盖 host 切片，不构成本册任何真机项的解除。编号: 矩阵项沿用 `INT-*`；其余为 `NR-nn`。
 - 计数: 矩阵 53 项 = 非 HFI **45 项 NOT_RUN**（§1）+ HFI 8 项主机侧已执行（**不在本册 NOT_RUN，但真机故障注入仍 NOT_RUN，见 NR-07**）；另 `NR-01…NR-30`；OUT 10 条 REQ；NOT_RUN 22 条 REQ。
@@ -117,5 +117,5 @@
 
 ## 4. 声明
 
-- 本册是 **PoC-0.1** 的完整 NOT_RUN/OUT/待裁决/保留项登记；**所有真机、板级、镜像、OTA、法规、实测项均未执行，不得因 M5（附条件）或 M6（待签）通过而改写为 PASS**。
+- 本册是 **PoC-0.1** 的完整 NOT_RUN/OUT/待裁决/保留项登记；**所有真机、板级、镜像、OTA、法规、实测项均未执行，不得因 M5（附条件）或 M6 于 2026-12-27 签批（PoC 限定）通过而改写为 PASS**。
 - **M6 通过仅代表 PoC 流程验证发布门禁通过，不代表可量产发布**；量产发布前须关闭本册中与真机/镜像/CR-W1/UNK/法规相关的全部条目，或取得针对每项的书面风险接受。

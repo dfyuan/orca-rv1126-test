@@ -1,6 +1,6 @@
 # S2 Handoff 工作包（PoC 切片）· 7 模块 + 共享
 
-- 版本: v0.11（2026-12-27；W3 完成（CAM-01…05 + WP-S3-DTS-01，38/38 WP）；W2 出口=通过（delta）/ W3 出口=通过；**M3 于 2026-12-27 签批通过（`Franke`）→ S4 可派发**，追加 §9；**v0.11: S4 完成（42/42 UT，`e60cc06`）+ M4 2026-12-27 签批通过（`Franke`，接受 §4 保留项）→ S5 可派发（PoC 口径，真机/板级 NOT_RUN），追加 §10**；**v0.12: S5 host 子集完成（HFI 8/8，129 checks，`4b36f02`）+ M5 2026-12-27 签批（附条件通过，`Franke`）→ S6 可进入，追加 §11**）；owner: embedded-architect（#high）
+- 版本: v0.11（2026-12-27；W3 完成（CAM-01…05 + WP-S3-DTS-01，38/38 WP）；W2 出口=通过（delta）/ W3 出口=通过；**M3 于 2026-12-27 签批通过（`Franke`）→ S4 可派发**，追加 §9；**v0.11: S4 完成（42/42 UT，`e60cc06`）+ M4 2026-12-27 签批通过（`Franke`，接受 §4 保留项）→ S5 可派发（PoC 口径，真机/板级 NOT_RUN），追加 §10**；**v0.12: S5 host 子集完成（HFI 8/8，129 checks，`4b36f02`）+ M5 2026-12-27 签批（附条件通过，`Franke`）→ S6 可进入，追加 §11**）；**v0.13: S6 完成（M6 于 2026-12-27 签批，`Franke`，通过（PoC 限定）；全链 S1–S6 完成、PoC 收尾），追加 §12**）；owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`shared-resources.md`、`decisions.md`、`unknowns.md`、`docs/requirements-assessment.md` v0.5、`docs/multi-agent-firmware-plan.md` §2.4/§6.1/§7
 - 包格式: `WP-S3-<MOD>-nn`（S3 开发包）/ `WP-S3-SYS-nn`（公共包）/ `WP-S3-DTS-01`（共享 DTS 草稿 CR 包）/ `H-REV-nn`（S2 复核/签批包）
 - 共同约束（每个 S3 包）: 只写本包“写入范围”；不得改 `ref/**`、`docs/requirements/**`、`docs/design/**`（CR/变更走 lead）；出口证据 = `host-test log`（含 gcc 退出码与 pass/fail 计数）或 build log，路径 `docs/evidence/build/<date>-<rev>/`（由 build-engineer 保存）；NOT_RUN 项不得写成通过。所有包均在 **M2 批准后**由 lead 派发（**M2 于 2026-12-27 签批通过（签批人 `Franke`），S3 可派发**；保留项: bcmdhd 未审阅〔文档级〕、R-3 有保留——阈值/时序空表，S3 不得写入无来源字面值）。
@@ -140,4 +140,13 @@
 - 执行记录/矩阵: `docs/integration/record.md`（81 行：§1 环境/3 条命令、§2 W1–W6 波次、§3 53 项逐项、§4 8 条 HFI 汇总、§5 解锁条件、§6 M5-EV 对应、§7 DEF）；`docs/integration/matrix.md` v0.2（53 项 = 非 HFI 45 NOT_RUN + HFI 8 主机侧已执行；状态集内 PASS 0/FAIL 0/BLOCKED 0/N/A 0）；`docs/integration/plan.md` v0.2（§9 已决、§10 偏差定稿）；DEF 0（host；首跑 2 处驱动用例假设错误已修 `tests/host/fault_inj_main.c`）。
 - M5 签批接受（`m5-checklist.md` v0.2 §4，逐项）: ① EV-04 真机/板级/soak/稳定性/性能/功耗/热/吞吐实测 NOT_RUN → waiver 接受（保持“未满足（已接受/waiver）”，不改写为已满足）；② 45 项非 HFI 不横向重跑；③ EV-10 不补 hw-reviewer 集成风险复核（保持“未满足（已接受）”，沿 S4 先例）；④ 路径/文档偏差（`docs/integration/*`、`docs/evidence/test/2026-12-27-s5/` 采用；`docs/test/*` 缺失沿 M4 接受）；⑤ CR-W1-01…03 待裁决维持阻塞 NOT_RUN；⑥ host 注入缝口径；⑦ 本清单 v0.2 归档待提交、matrix HFI 口径已同步。
 - M5 计数: 物证 12 项 = 已满足 8（01/02/03/06/07/08/09/12）/ 保留（已接受）2（05/11）/ 未满足（已接受/waiver）2（04/10）；EV-12 已满足。
-- 后续（S6 PoC 发布门禁）: 工件 `docs/release/release-notes.md`、`docs/release/manifest.md`、`docs/release/not-run-register.md`、`docs/design/m6-checklist.md`（**M6 待签**）；**M6 通过仅代表 PoC 流程验证发布门禁通过，不代表可量产发布；真机缺项必须保持 NOT_RUN**。`m4-checklist.md` 为历史不改。
+- 后续（S6 PoC 发布门禁）: 工件 `docs/release/release-notes.md`、`docs/release/manifest.md`、`docs/release/not-run-register.md`、`docs/design/m6-checklist.md`（**M6 已签：通过（PoC 限定）**，见 §12）；**M6 通过仅代表 PoC 流程验证发布门禁通过，不代表可量产发布；真机缺项必须保持 NOT_RUN**。`m4-checklist.md` 为历史不改。
+
+## 12. S6 完成记录（2026-12-27）与 M6 签批（PoC 限定）——全链 S1–S6 收尾
+
+- 状态: **S6 完成 / M6 通过（PoC 限定，签批人 `Franke`，日期 2026-12-27，结论“通过（仅代表 PoC 流程验证发布门禁通过，不代表可量产发布）”，接受 §4 所列保留与未满足项 1–8）**；`m6-checklist.md` v0.2 §4；工件提交 `952dfc9` + manifest 登记 `5963cae`；v0.2 签批同步待 lead 安排提交。
+- M6 物证（13 项，`m6-checklist.md` §1/§3）: 已满足 6（01/03/06/10/12/13）/ 保留（已接受）6（02/04/05/07/09/11）/ 未满足（已接受，NOT_RUN）1（08）。**M6-EV-12（人工 M6 签批）已满足；M6-EV-08（真机烧录与回滚演练）保持“未满足（已接受，NOT_RUN）”，不改写为已满足。**
+- 接受的保留/未满足项（§4 原样 1–8）: ① 真机烧录/回滚 NOT_RUN（EV-08 waiver）+ 真机/板级/soak/性能/功耗/热/吞吐 NOT_RUN（M5-EV-04 waiver 延续）；② 无固件镜像/交叉构建/DTB/对象产物 hash（EV-04/09）；③ 无 hw-reviewer 集成复核（M5-EV-10）/无 driver-engineer S4 独立复核（M4-EV-12）；test-engineer 审计/hw-reviewer 安全电源审阅未派发；④ CR-W1-01…03 待裁决、UNK 36 开放、`rkwifi/bcmdhd/` 未审阅（EV-07）；⑤ `docs/test/cases/*` 与 `docs/test/matrix.md` 缺失、路径/证据偏差、45 项非 HFI 未横向重跑；⑥ 安全默认仅 host 静态范围、镜像/调试接口/出厂态检查 NOT_RUN（EV-11）；⑦ 无来源字面值核查仅自检 + 已归档 reviewer 记录（EV-05）；⑧ NR-30/提交口径与 PoC 不打 tag、不发布。
+- 发布工件: `docs/release/{release-notes,manifest,not-run-register}.md` + `docs/design/m6-checklist.md`；声明持续生效——**非量产固件、不得对外发布、不得作产品指标；真机缺项保持 NOT_RUN**。
+- **全链闭环**: S1（需求评估）→ S2（设计/M2）→ S3（W1–W3，38/38 WP/M3）→ S4（42/42 UT，2716 断言/M4）→ S5（HFI 8/8，129 checks/M5 附条件）→ **S6（M6 通过，PoC 限定）**；签批链 M1-PoC → M2 → M3 → M4 → M5 → M6 完整。**PoC 阶段收尾**。
+- 未闭环（PoC 范围外/移交量产阶段）: 真机/板级/仪器实测、镜像/DTB/OTA/回滚演练、CR-W1-01…03 裁决、UNK 36 关闭、`docs/test/*` 补齐、独立复核补派；逐项见 `docs/release/not-run-register.md`（45 矩阵项 + NR-01…NR-30）。
