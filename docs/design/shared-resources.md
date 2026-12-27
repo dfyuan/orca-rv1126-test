@@ -1,6 +1,6 @@
 # S2 共享资源登记（shared-resources）· PoC 口径
 
-- 版本: v0.4（2026-12-27；v0.3 追加 §3.2 W1 DTS 草稿登记的 3 组待裁决冲突 CR-W1-01…03；v0.4 追加 §3.3 W2 契约对齐类 CR-W2-01…02，仅登记不裁决；**M2 于 2026-12-27 签批通过（`Franke`），S3 可派发**；SR 表内容未改，`proposed` 列指“无基线依据、待验证”的来源状态，不表示未获批准）；owner: embedded-architect（#high）；唯一写者约束由 lead/共享 writer 执行
+- 版本: v0.6（2026-12-27；v0.3 §3.2 CR-W1-01…03；v0.4 §3.3 CR-W2-01…02；v0.5 FU-W2-01/02 done；v0.6: W2 复核轮次 1——CR-W2-01/02 复核通过可关闭，新增 CR-W2-03〔mono_clock ISR 安全，F-2，实施中〕；**M2 于 2026-12-27 签批通过（`Franke`），S3 可派发**；SR 表内容未改，`proposed` 列指“无基线依据、待验证”的来源状态，不表示未获批准）；owner: embedded-architect（#high）；唯一写者约束由 lead/共享 writer 执行
 - 上游: `docs/design/design.md` v0.1（§1 基线、§10 摘要）、`docs/requirements-assessment.md` v0.5（REQ-SHR-01…13）、`docs/multi-agent-firmware-plan.md` §2.5（单一 writer、初始化顺序、运行时权威源、CR 批量窗口）
 - 规则: 每个资源必须有唯一 writer、串行顺序/约束、依据；无依据写 `UNK-*`（不填数值）。共享文件（DTS/pinmux/时钟电源初始化/defconfig/顶层构建）只经 CR 队列由共享 writer 修改，模块 owner 一律提交 CR（REQ-SHR-05）。
 - 依据来源约定: 基线样例 = 参考 DTS 样例（非选型结论）；`proposed` = 无基线依据、待验证；`UNK-*` = 无数值来源。
@@ -64,14 +64,15 @@
 
 注: CR-W1-01…03 与 §1 SR-03/SR-06 的 UNK 指向一致，无重复条目；`WP-S3-DTS-01` 汇总时须复核三组是否已裁决，未裁决则草稿保持 `disabled`/`UNKNOWN` 占位语义。
 
-### 3.3 W2 契约对齐类 CR（CR-W2-01…02，2026-12-27；登记待派，不改现有行为）
+### 3.3 W2 契约对齐类 CR（CR-W2-01…03，2026-12-27；01/02 已复核通过可关闭，03 实施中）
 
 | CR | 内容 | 触碰路径 | 关联 ADR / UNK / SR / REQ | 承接与验证 | 状态 |
 |---|---|---|---|---|---|
-| CR-W2-01 | USB↔BAT 电源事件契约公共头统一: 新增 `src/common/power_evt.h` 定义唯一 `power_evt_t {source, present, type_hint}` 与 sink 契约；USB `usb_power_report_t`/`usb_power_sink_ops_t` 与 BAT `bat_power_evt_t`/`bat_post_power_evt` 改类型别名或薄适配（字段一一对应，不单方扩展） | `src/common/`（新头）；`src/usb/`、`src/battery/` 的类型头 | ADR-15、P-USB-04；SR-08；REQ-SHR-08、REQ-USB-04 | **FU-W2-01**（lead 派 driver-engineer；验证方 build-engineer + hw-reviewer〔REQ-SHR-08 权威源〕） | 登记（待派） |
-| CR-W2-02 | `src/common` 错误码枚举增 `COMMON_ERR_IO`（底层总线/IO 失败）；WIF 后端 NACK 由 `COMMON_ERR_BLOCKED` 切至 `COMMON_ERR_IO`（保留 `FAULT_HAL` 日志） | `src/common/` 错误码头/实现；`src/wifi/` 的 NACK 映射点 | ADR-17、P-WIF-04；REQ-SHR-08、REQ-WIF-02 | **FU-W2-02**（lead 派 driver-engineer；验证方 build-engineer） | 登记（待派） |
+| CR-W2-01 | USB↔BAT 电源事件契约公共头统一: 新增 `src/common/power_evt.h` 定义唯一 `power_evt_t {source, present, type_hint}` 与 `power_evt_sink_ops_t`；`usb_types.h`/`bat_types.h` 改公共头类型别名（字段一一对应，无扩展）；`usb_vbus_sm.c` 上报 `source=POWER_EVT_SRC_USB`；`usb_power_if.c` 校验 source 必为 USB；`bat_chg_sm.c` 增 `bat_power_sink_ops()` 接地 `bat_post_power_evt` | `src/common/power_evt.h`（新）；`src/usb/`、`src/battery/`（类型头与上报/接地文件） | ADR-15、P-USB-04；SR-08；REQ-SHR-08、REQ-USB-04 | **FU-W2-01 done（2026-12-27）**；验证方 build-engineer + hw-reviewer〔REQ-SHR-08 权威源〕 | **已复核通过（可关闭）**（W2 复核轮次 1） |
+| CR-W2-02 | `src/common` 错误码追加 `COMMON_ERR_IO`（名称 `"IO"`；旧值未重排，位于 `COMMON_ERR_BLOCKED` 之后、`COMMON_ERR_COUNT` 之前，`COMMON_ERR_COUNT` 8→9）；WIF 后端 NACK 由 `COMMON_ERR_BLOCKED` 切至 `COMMON_ERR_IO`（保留 `FAULT_HAL` 日志）；全仓库无 `common_status_t` 条件 switch（仅名称表补项） | `src/common/common_types.h/.c`；`src/wifi/wif_ops_mock.c`、`wif_cred_mock.c` | ADR-17、P-WIF-04；REQ-SHR-08、REQ-WIF-02 | **FU-W2-02 done（2026-12-27）**；验证方 build-engineer | **已复核通过（可关闭）**（W2 复核轮次 1） |
+| CR-W2-03 | `src/common/mono_clock.{h,c}` ISR 安全改造（F-2）: `mono_clock_ns()` 可在 ISR 上下文调用（无锁/无阻塞/无故障注入全局竞争），供 IMU `imu_irq_handler` 内取时基（ADR-16 细化） | `src/common/mono_clock.h`、`mono_clock.c` | ADR-16、P-SYS-02、P-IMU-04；REQ-SYS-09、REQ-IMU-03；F-2 | **FU-W2-03**（driver-engineer 实施中；验证方 hw-reviewer 复核 delta〔fresh reviewer 只复核 delta〕+ build-engineer） | 实施中 |
 
-注: 两条仅为 CR 队列登记（写者 driver-engineer、build-engineer 只读）；FU 完成时须同步 `design.md` §8/§7、`unknowns.md` P 项状态与 `trace.md`；完成前 USB/BAT 以 BAT 入口为语义权威、WIF 以 `COMMON_ERR_BLOCKED`+`FAULT_HAL` 为 PoC 约定。
+注: CR-W2-01/02 已实现（FU-W2-01/02 done）并经 W2 复核轮次 1 **复核通过（可关闭）**——USB/BAT 以 BAT 入口 `bat_post_power_evt` 为语义权威（`bat_power_sink_ops()` 接地），WIF 后端 NACK 映射 `COMMON_ERR_IO`+`FAULT_HAL`；CR-W2-03 为 W2 复核 Major F-2 的修复项（FU-W2-03，实施中，经 CR 队列）；实现摘要见 `handoff.md` §7；W2 复核记录 `docs/design/hw-review-w2.md`（build-engineer 写，本文件只引用）。
 
 ## 4. 运行时权威源（唯一决策方，汇总）
 

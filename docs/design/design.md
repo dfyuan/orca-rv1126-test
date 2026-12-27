@@ -1,6 +1,6 @@
 # S2 设计（PoC 切片）· WiFi 相机产品固件
 
-- 版本: v0.5（2026-12-27；S3 W2 缺口裁定 G-W2-1…8 落 §12，各模块章同步：P/ADR/FU 见 §12）
+- 版本: v0.7（2026-12-27；W2 复核轮次 1 条件通过（C0/M2/Minor1/Nit1；触发 7/8，仅 IMU-03 FAIL）——追记 F-1/F-2 修复契约 P-IMU-06、P-SYS-02（FU-W2-03，进行中）与 §12 计数）
 - 阶段: S2 设计（PoC 口径；**M2 已通过**——签批人 `Franke`，2026-12-27；S3 允许派发，见 `m2-checklist.md` v0.5）
 - owner: embedded-architect（#high）；验证方: hw-reviewer（#max，高风险触发模块）+ 人工 M2
 - 上游: `docs/requirements-assessment.md` v0.5（REQ/Q 编号、状态标签、P-01…P-06、EV-P1…EV-P6）、`docs/multi-agent-firmware-plan.md` v0.1（§2.2/§2.4/§2.5/§5/§6.1/§7/§8.2）、`docs/requirements/sdk-baseline-manifest.md` v0.1
@@ -123,14 +123,14 @@
 
 1. **架构与数据/控制流**: `imu_irq_handler(void *ctx, const uint8_t *raw, size_t raw_len)`（上半部: 拷贝报告、在 handler 内取**注入式** `mono_clock_ns()` 打单调时间戳、入队，不解析不阻塞；P-IMU-04/ADR-16，满足 A-06）→ 有界队列 `imu_queue` → 线程侧 `imu_process()` 解析报告 → 事件引擎（占位事件表: `IMU_EVT_DATA_READY` + 1 类示例事件 `IMU_EVT_MOTION`，A-IMU-01；wire 表示常量 `IMU_EVT_WIRE_VERSION/BYTES` 属结构常量，免 P/UNK 登记，见 §12）→ 序列化输出（`imu_evt_t` 文本/二进制）。ID 自检在 `imu_probe(mock)`。
 2. **硬件接口（基线）**: **基线无任何 rv1126 IMU DTS 节点/引用**（`K:arch/arm/boot/dts/*rv1126*` 未找到 IMU/iio 相关节点，sdk-explorer 结论，本版抽查未见）→ 自建节点草稿 `dts/rv1126-poc-imu.dtsi`（proposed: 挂在 `&i2cN` 下、`interrupt-parent` + `interrupts`，`vdd` supply；N/地址/中断 GPIO = UNK-IMU-05）；驱动族候选 `K:drivers/iio/imu/{inv_mpu6050,inv_icm42607,inv_icm42670,inv_icm42600,bmi160,st_lsm6dsr}/`（存在；选型占位 P-IMU-01，实际 = UNK-IMU-04）；defconfig `K:arch/arm/configs/rv1126_defconfig:303`（IIO=y；具体 IMU 驱动未在 defconfig 见到 → 配置建议）。
-3. **时序与预算**: 采样率/量程/事件阈值/时间戳精度 = UNK-IMU-06；上报周期 = UNK-IMU-07（时序量，取得来源前不得取字面值）；时间戳只用注入的单调时基（A-06/REQ-SYS-09），不写频率或周期数值。
-4. **并发与缓冲**: 队列固定容量（`P-IMU-02`，配置类，取值登记 UNK-IMU-08）；满时 DROP_OLDEST + `overflow_cnt`（REQ-IMU-06）；上半部无锁/无分配/无 IO（host 结构断言 + 钩子模拟“上半部执行期间无阻塞调用”）；下半部单线程。
+3. **时序与预算**: 采样率/量程/事件阈值/时间戳精度 = UNK-IMU-06；上报周期 = UNK-IMU-07（时序量，取得来源前不得取字面值）；时间戳只用注入的单调时基（A-06/REQ-SYS-09），不写频率或周期数值。**`mono_clock` ISR 安全契约（P-SYS-02；W2 复核 F-2，CR-W2-03，FU-W2-03 实施中）**: `src/common/mono_clock.{h,c}` 的 `mono_clock_ns()` 须可在 ISR 上下文调用（无锁/无阻塞/无故障注入全局竞争），为 `imu_irq_handler` 内取时基（P-IMU-04/ADR-16）的前提。
+4. **并发与缓冲**: 队列固定容量（`P-IMU-02`，配置类，取值登记 UNK-IMU-08）；满时 DROP_OLDEST + `overflow_cnt`（REQ-IMU-06）；上半部无锁/无分配/无 IO（host 结构断言 + 钩子模拟“上半部执行期间无阻塞调用”）；下半部单线程。**IMU 队列 seqlock 契约（P-IMU-06；W2 复核 F-1，FU-W2-03 实施中）**: ISR 侧（上半部）与线程侧对共享队列/状态的并发访问以 seqlock + 内存屏障收口（写序列/读校验；内存序以 FU 实现与 hw-reviewer delta 复核为准）；S4 并发/交替覆写用例为验收前置。
 5. **错误处理与恢复**: 自检读 WHOAMI/芯片 ID 不匹配 → `IMU_ERR_ID` 并停用（IMU-07）；哨兵 `IMU_CHIP_ID_UNKNOWN = 0`（P-IMU-05）：选定器件 WHOAMI 实际值/是否可为 0 = UNK-IMU-09，若可为 0 则条件 follow-up 改用 `id_valid` 布尔标志；解析长度错 → 丢弃该条 + 计数；总线错误（mock）→ 状态 ERROR；恢复需重探。
 6. **构建/配置**: 主机编译；DTS 草稿仅文本；不改基线文件。
 7. **可观测与可测**: 计数（isr_cnt/enqueue/drop/parse_err/id_check）；时间戳单调性；注入钩子（注入半包/坏长度/连续溢出/错误 ID）。
 8. **安全与量产限制**: 事件表为占位（不声称产品语义）；低功耗唤醒 OUT。
 
-**决策与取舍**: ADR-07（自建节点+驱动族占位）、ADR-16（ISR 时基）。**P**: P-IMU-01（驱动族候选占位）、P-IMU-02（队列容量）、P-IMU-03（示例事件字段占位）、P-IMU-04（ISR 签名 `imu_irq_handler(ctx, raw, raw_len)`，ts 由 handler 内 `mono_clock_ns()` 取）、P-IMU-05（`IMU_CHIP_ID_UNKNOWN = 0` 哨兵，附条件见 UNK-IMU-09）。
+**决策与取舍**: ADR-07（自建节点+驱动族占位）、ADR-16（ISR 时基）。**P**: P-IMU-01（驱动族候选占位）、P-IMU-02（队列容量）、P-IMU-03（示例事件字段占位）、P-IMU-04（ISR 签名 `imu_irq_handler(ctx, raw, raw_len)`，ts 由 handler 内 `mono_clock_ns()` 取）、P-IMU-05（`IMU_CHIP_ID_UNKNOWN = 0` 哨兵，附条件见 UNK-IMU-09）、P-IMU-06（队列 seqlock 屏障契约，F-1/FU-W2-03 实施中）。
 
 **失败模式**
 
@@ -191,12 +191,12 @@
    - **拟改/新增（proposed）**: 模组选型占位（P-WIF-01: ap6255 例 vs ap6203 例，仅样例），实际 = UNK-WIF-05；DTS 片段草稿 `dts/rv1126-poc-wif.dtsi` 复用 evb SDIO 例（CR；WP-S3-WIF-06，写者 driver-engineer、验证方 hw-reviewer）。
 3. **时序/预算**: 退避参数（初值/倍率/上限/抖动）= UNK-WIF-06；配网会话时限 = UNK-WIF-07；吞吐/功耗/共存预算 = UNK-WIF-08（实测 NOT_RUN；切片仅保留 `budget_hook` 占位）。
 4. **并发**: 状态机单线程事件循环；凭据 blob 只在 `CONNECTING` 由 ops 读取；擦除（FACTORY_RESET）先于回 `UNPROVISIONED`；回调不持锁。
-5. **错误/恢复**: 连接失败 → 退避重试至上限 → `FAILED`（可手动重触发或恢复出厂）；配网会话超时 → 关闭会话回 `UNPROVISIONED`；凭据校验失败 → 不落盘、报错；畸形输入（长度/字符集）→ 拒绝 + 计数。**HAL/IO 错误码映射（P-WIF-04，ADR-17，W2 实现约定）**: `common_status_t` 暂无 IO 类错误码，后端 NACK 映射为 `COMMON_ERR_BLOCKED` + 日志 `FAULT_HAL`；follow-up FU-W2-02 拟增 `COMMON_ERR_IO` 并切换映射。
+5. **错误/恢复**: 连接失败 → 退避重试至上限 → `FAILED`（可手动重触发或恢复出厂）；配网会话超时 → 关闭会话回 `UNPROVISIONED`；凭据校验失败 → 不落盘、报错；畸形输入（长度/字符集）→ 拒绝 + 计数。**HAL/IO 错误码映射（P-WIF-04，ADR-17；FU-W2-02 done 2026-12-27）**: 后端 NACK 映射为 `COMMON_ERR_IO` + 日志 `FAULT_HAL`（`COMMON_ERR_IO` 由 `src/common/common_types.h/.c` 新增、名称 `"IO"`，旧枚举值未重排，位于 `COMMON_ERR_BLOCKED` 之后、`COMMON_ERR_COUNT` 之前，`COMMON_ERR_COUNT` 8→9；W2 初期的 `COMMON_ERR_BLOCKED` 映射已取代）。
 6. **构建/配置**: 主机编译；凭据在 host mock 中仅内存；静态检查规则（见 §7.7）；bcmdhd 启用建议写在 `handoff.md` WP-S3-WIF-05（仅文档，不编内核）。
 7. **可观测/可测**: 状态迁移日志；计数（conn_attempt/reconnect/backoff_wait/cred_ops/input_reject）；测试钩子: 注入连接失败序列、会话超时、畸形输入、擦除失败；安全断言: 日志缓冲中不得出现明文密钥（mock 提供 `secret_canary` 检测）。
 8. **安全/量产**: 无默认口令/无内置配网密钥；凭据不以明文入日志/不入镜像（静态规则 + 检查记录）；镜像检查本身 NOT_RUN；法规 SKU OUT。
 
-**决策与取舍**: ADR-09（SDIO 主机接口 + bcmdhd 仅配置建议）、ADR-17（错误码映射策略）。**P**: P-WIF-01（模组例占位）、P-WIF-02（退避策略形态: 指数+上限，参数待定）、P-WIF-03（凭据 blob 大小上限占位）、P-WIF-04（HAL/IO 错误码 PoC 映射: NACK→`COMMON_ERR_BLOCKED`+`FAULT_HAL` 日志；FU-W2-02 拟换 `COMMON_ERR_IO`）、P-WIF-05（prov 会话与 wif_sm 分离；FACTORY_RESET 前调用方先 `wif_prov_session_cancel`）。
+**决策与取舍**: ADR-09（SDIO 主机接口 + bcmdhd 仅配置建议）、ADR-17（错误码映射策略）。**P**: P-WIF-01（模组例占位）、P-WIF-02（退避策略形态: 指数+上限，参数待定）、P-WIF-03（凭据 blob 大小上限占位）、P-WIF-04（HAL/IO 错误码: NACK→`COMMON_ERR_IO`+`FAULT_HAL` 日志；FU-W2-02 done）、P-WIF-05（prov 会话与 wif_sm 分离；FACTORY_RESET 前调用方先 `wif_prov_session_cancel`）。
 
 **失败模式**
 
@@ -214,17 +214,17 @@
 
 **范围与 REQ 映射**: USB-04（A，插入/拔出检测上报 BAT）、USB-06（A，插拔鲁棒性状态机）；USB-05（电源切换时序）NOT_RUN 但设计边界定稿（与 BAT 的唯一 owner 划分）；USB-01/02/03/07/08 NOT_RUN；USB-09/10 OUT。共享: REQ-SHR-08、SHR-11。
 
-1. **架构与数据/控制流**: `usb_vbus_sm`（`DETACHED` → `DEBOUNCE` → `ATTACHED_REPORTED` → …；输入 `usb_vbus_evt_t`（来自 `extcon`/GPIO/vbus 抽象）→ 去抖 → **经单向 sink 契约上报 BAT**: USB 侧 `usb_power_report_t`（payload = presence + type_hint）+ `usb_power_sink_ops_t`（P-USB-04，W2 实现约定；权威契约归 BAT 决策侧——BAT 提供 sink 实现入口 `bat_post_power_evt`，负责把 USB 类型适配为 `bat_power_evt_t`；公共头统一 = ADR-15/FU-W2-01）；**不做供电切换/限流决策**（REQ-SHR-08: USB 检测上报，BAT 决策；A-03/D-01 默认）。描述符校验器 `usb_desc_validate(desc_blob)` 纯结构校验。
+1. **架构与数据/控制流**: `usb_vbus_sm`（`DETACHED` → `DEBOUNCE` → `ATTACHED_REPORTED` → …；输入 `usb_vbus_evt_t`（来自 `extcon`/GPIO/vbus 抽象）→ 去抖 → **经单向 sink 契约上报 BAT**: 公共头 `src/common/power_evt.h` 定义 `power_evt_t{source, present, type_hint}` + `power_evt_sink_ops_t`（`usb_types.h`/`bat_types.h` 为该公共头的类型别名，无字段扩展；P-USB-04，ADR-15；**FU-W2-01 done 2026-12-27**：USB 上报 `source=POWER_EVT_SRC_USB`，`usb_power_if.c` 校验 source 必为 USB；BAT `bat_chg_sm.c` 的 `bat_power_sink_ops()` 接地到 `bat_post_power_evt`，BAT 仍为语义权威）；**不做供电切换/限流决策**（REQ-SHR-08: USB 检测上报，BAT 决策；A-03/D-01 默认）。描述符校验器 `usb_desc_validate(desc_blob)` 纯结构校验。
 2. **硬件接口（基线）**: `K:arch/arm/boot/dts/rv1126.dtsi:1150`（`u2phy0`）、`:1161`（`u2phy_otg`）、`:1173`（`u2phy1`）、`:1187`（`u2phy_host`）、`:2558`（`usbdrd`，`:2559` `rockchip,rv1126-dwc3`/`rockchip,rk3399-dwc3`）、`:2568`（`dwc3@ffd00000`，`:2569` `snps,dwc3`、`:2572` `dr_mode = "otg"`、`:2573` `maximum-speed = "high-speed"`、`:2574` `phys = <&u2phy_otg>`、`:2588` disabled）、`:2592`（`usb_host0_ehci`）、`:2605`（`usb_host0_ohci`）；板级 `K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:1277-1283`（`&u2phy0`，`:1279` `vup-gpios = <&gpio0 RK_PC1 GPIO_ACTIVE_LOW>`，`:1280-1282` otg-port）、`:1285-1291`（`&u2phy1`，`:1289` `phy-supply = <&vcc5v0_host>`）、`:1299`（ehci）、`:1303`（ohci）、`:1307-1314`（`&usbdrd`、`&usbdrd_dwc3`，`:1313` `extcon = <&u2phy0>`）；`K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:51`（charger `extcon = <&u2phy0>`）；驱动 `K:drivers/usb/dwc3/dwc3-of-simple.c:175`（`rockchip,rk3399-dwc3`）、`K:drivers/phy/rockchip/phy-rockchip-naneng-usb2.c:1924`（`rockchip,rv1126-usb2phy`）；defconfig `K:arch/arm/configs/rv1126_defconfig:244-260`（XHCI/EHCI/OHCI/STORAGE/DWC3/GADGET/configfs、UVC :260、UAC1/2 :258-259、`USB_GADGET_VBUS_DRAW=500` :253）。
    - **拟改/新增（proposed）**: 功能组合占位 = device 通用组合（P-USB-01；UVC/MSC 描述符仅结构校验不做功能）；DTS 片段草稿复用 evb USB 使能例（CR）。供电切换时序 = UNK-USB-06 / USB-05 NOT_RUN。
 3. **时序/预算**: 去抖窗口 `P-USB-02`（配置项，无来源数值不写死）；端点预算上限 = UNK-USB-04（占位表，仅结构）；枚举时延 NOT_RUN。
-4. **并发**: 状态机单线程；上报接口异步投递给 BAT（经 `usb_power_sink_ops_t` → BAT 的 `bat_post_power_evt` 适配入口，不阻塞）；描述符校验纯函数无状态。
+4. **并发**: 状态机单线程；上报接口异步投递给 BAT（经 `usb_power_sink_ops_t` → BAT 的 `bat_power_sink_ops()` → `bat_post_power_evt`，不阻塞）；描述符校验纯函数无状态。
 5. **错误/恢复**: 抖动 → 去抖窗口内多次边沿只产生一次事件；重复上报 → BAT 侧幂等；描述符校验失败 → 错误码（长度/一致性/字段）拒绝；校验器自身不分配内存。
 6. **构建/配置**: 主机编译；描述符表另存 `P-USB-03`（占位 bytes，字段来自结构定义而非目标数值）。
 7. **可观测/可测**: 事件日志（边沿、去抖丢弃、最终上报）；计数；注入钩子（抖动序列、长插拔、坏描述符）。
 8. **安全/量产**: 无量产 VID/PID/序列号（OUT）；不改 dr_mode（保持基线 `"otg"` 描述性引用）。
 
-**决策与取舍**: ADR-10（device 通用组合占位 + dwc3 otg 基线引用 + 供电切换不实现）、ADR-15（USB↔BAT 电源事件契约）。**P**: P-USB-01（组合占位）、P-USB-02（去抖窗口配置项）、P-USB-03（描述符结构模板）、P-USB-04（`usb_power_report_t` + `usb_power_sink_ops_t` 单向上报契约；payload=presence+type_hint；sink 由 BAT 的 `bat_post_power_evt` 适配）。
+**决策与取舍**: ADR-10（device 通用组合占位 + dwc3 otg 基线引用 + 供电切换不实现）、ADR-15（USB↔BAT 电源事件契约）。**P**: P-USB-01（组合占位）、P-USB-02（去抖窗口配置项）、P-USB-03（描述符结构模板）、P-USB-04（单向电源上报契约 `power_evt_t`+`power_evt_sink_ops_t`（`src/common/power_evt.h`）；sink 由 BAT `bat_power_sink_ops()` 接地 `bat_post_power_evt`；FU-W2-01 done）。
 
 **失败模式**
 
@@ -293,14 +293,15 @@
 
 | 缺口 | 裁定（接受实现 / 另定） | 落点与去向 |
 |---|---|---|
-| G-W2-1 USB↔BAT 电源事件契约不一致（设计写 `bat_power_evt_t`/`bat_post_power_evt`；实现为 USB `usb_power_report_t`+`usb_power_sink_ops_t`、BAT `bat_post_power_evt`） | **另定（契约对齐）+ 记 follow-up**: 语义权威 = BAT 决策侧入口 `bat_post_power_evt`（REQ-SHR-08）；USB 只提供单向 report 出口（`usb_power_report_t`+`usb_power_sink_ops_t`，payload = presence + type_hint，无决策字段），sink 由 BAT 提供并把 USB 类型适配为 `bat_power_evt_t`；PoC 期两结构字段一一对应、不得单方扩展；公共头统一交 **FU-W2-01**（`src/common/power_evt.h`，唯一 `power_evt_t{source,present,type_hint}` + sink 契约，USB/BAT 改别名或薄适配） | ADR-15（proposed）、§8.1/§8.4、P-USB-04、handoff §7 FU-W2-01、shared-resources CR-W2-01 |
+| G-W2-1 USB↔BAT 电源事件契约不一致（设计写 `bat_power_evt_t`/`bat_post_power_evt`；实现为 USB `usb_power_report_t`+`usb_power_sink_ops_t`、BAT `bat_post_power_evt`） | **另定（契约对齐）；FU-W2-01 已实现（done，2026-12-27）**: 语义权威 = BAT 决策侧入口 `bat_post_power_evt`（REQ-SHR-08）；公共头 `src/common/power_evt.h` 定义唯一 `power_evt_t{source,present,type_hint}` + `power_evt_sink_ops_t`；`usb_types.h`/`bat_types.h` 改为该公共头的**类型别名**（字段一一对应、无扩展）；`usb_vbus_sm.c` 上报 `source=POWER_EVT_SRC_USB`，`usb_power_if.c` 校验 source 必为 USB；`bat_chg_sm.c` 新增 `bat_power_sink_ops()` 接地到 `bat_post_power_evt`；冒烟 USB report→sink→`bat_post_power_evt` PASS（0 failures） | ADR-15（proposed）、§8.1/§8.4、P-USB-04、handoff §7 FU-W2-01（done）、shared-resources CR-W2-01（已实现，待复核） |
 | G-W2-2 IMU ISR 签名（实际 `imu_irq_handler(ctx, raw, raw_len)`，ts 在 handler 内由 `mono_clock_ns()` 生成） | **接受实现**: 签名定为 `imu_irq_handler(void *ctx, const uint8_t *raw, size_t raw_len)`；时间戳在 handler 内由注入式 `mono_clock_ns()` 取（A-06 允许：时基可注入，模拟测试用注入时钟控制 ts）；平台是否提供硬件 IRQ 时间戳 = UNK-IMU-09，若可用另开条件 follow-up 增 `ts` 变体（现在不改） | ADR-16（proposed）、§5.1、P-IMU-04、UNK-IMU-09 |
 | G-W2-3 `IMU_CHIP_ID_UNKNOWN = 0` 哨兵（真实 WHOAMI=0 时无法探测） | **接受（附条件）**: 0 作 UNKNOWN 哨兵（P-IMU-05）；选定器件 WHOAMI 实际值/是否可为 0 = UNK-IMU-09；若确认可为 0 → 条件 follow-up 改 `id_valid` 布尔标志（现在不改） | §5.5、P-IMU-05、UNK-IMU-09 |
-| G-W2-4 WIF 无 HAL/IO 错误码（NACK→`COMMON_ERR_BLOCKED` + 日志 `FAULT_HAL`） | **接受当前映射（PoC 期）+ 记 follow-up**: 记为 P-WIF-04；**FU-W2-02** 给 SYS：`src/common` 错误码枚举增 `COMMON_ERR_IO`（IO/后端失败），WIF 把后端 NACK 切到该码（保留 `FAULT_HAL` 日志）；非阻塞、可并入下轮 SYS 变更 | ADR-17（proposed）、§7.5、P-WIF-04、handoff §7 FU-W2-02、CR-W2-02 |
+| G-W2-4 WIF 无 HAL/IO 错误码（NACK 初映射 `COMMON_ERR_BLOCKED` + 日志 `FAULT_HAL`） | **已按 FU-W2-02 实现（done，2026-12-27）**: 记为 P-WIF-04；`src/common/common_types.h/.c` 追加 `COMMON_ERR_IO`（名称 `"IO"`；旧枚举值未重排，位于 `COMMON_ERR_BLOCKED` 之后、`COMMON_ERR_COUNT` 之前，`COMMON_ERR_COUNT` 8→9）；`wif_ops_mock.c`/`wif_cred_mock.c` 的 `status_from_fault` NACK 默认分支改 `COMMON_ERR_IO`，保留 `FAULT_HAL` 日志；全仓库无 `common_status_t` 条件 switch（仅名称表补项）；W2 初期的 `COMMON_ERR_BLOCKED` 映射已被取代 | ADR-17（proposed）、§7.5、P-WIF-04、handoff §7 FU-W2-02（done）、CR-W2-02（已实现，待复核） |
 | G-W2-5 WIF `wif_prov` 会话与 `wif_sm` 状态分离；FACTORY_RESET 前须先 `wif_prov_session_cancel` | **接受为文档约定**（P-WIF-05）：调用方先 cancel 再 factory_reset，已在头注释写明；UT-WIF-04 按该序列断言 | §7.1、P-WIF-05 |
 | G-W2-6 BAT 降级语义（温度量纲/去抖/无超时/锁存/新状态） | **接受并登记**: ① 温度读数与阈值表同单位、“越大越热”为假设（A-BAT-02/P-BAT-05，验证 = UNK-BAT-06/07）；② 状态枚举新增 `UNKNOWN`/`NO_DATA`，去抖仅覆盖阈值类转换、UNKNOWN 转换不去抖（P-BAT-06）；③ 无超时/时钟配置时关机序列 = 单次尝试后放弃并继续（P-BAT-07）；④ `SHUTDOWN` 永久锁存（P-BAT-08） | §9.1/§9.4/§9.5、A-BAT-02、P-BAT-05…08 |
 | G-W2-7 AUD（`aud_prio_t` 未定义；`aud_gain_map_bind`/`aud_sm_apply_gain`/`aud_status_t` 未登记） | ① `aud_prio_t` 仅保证缺省占位 `AUD_PRIO_UNKNOWN`（P-AUD-05）；业务优先级取值 = UNK-AUD-08，无来源不赋值，新增取值须设计变更；② 登记 P-AUD-06（`aud_gain_map_bind` 注入缝，类 P-LED-08）、P-AUD-07（`aud_sm_apply_gain`）、P-AUD-08（`aud_status_t`） | §4.1、P-AUD-05…08、UNK-AUD-08 |
 | G-W2-8 结构常量是否登记（`aud_ring` 的 `(idx<<1)|busy` 打包、`BAT_PERCENT_MAX 100u`、`IMU_EVT_WIRE_VERSION/BYTES`） | **确认免 P/UNK 登记**（非硬件参数/非可配置时序，属内部表示、比例尺或 wire 表示常量；仍受“无来源硬件数值不得出现”约束）；文中各章已注 | 本节；§4.4/§5.1/§9.1 注 |
 
-- 计数（W2 裁定后）: P 项 29 → **42**（+13: P-AUD-05…08、P-IMU-04…05、P-WIF-04…05、P-USB-04、P-BAT-05…08）；UNK 34 → **36**（+UNK-AUD-08、UNK-IMU-09）；A 9 → **10**（+A-BAT-02）；ADR 14 → **17**（+ADR-15…17，均 proposed 待 M3）；follow-up **2 条**（FU-W2-01、FU-W2-02）；CR +2（CR-W2-01、CR-W2-02）。
+- 计数（W2 裁定后；2026-12-27 W2 复核轮次 1 刷新）: P 项 29 → **42**（W2 裁定 +13）→ **44**（复核追加 +2: P-IMU-06 队列 seqlock 契约、P-SYS-02 `mono_clock` ISR 安全契约）；UNK 34 → **36**（+UNK-AUD-08、UNK-IMU-09）；A 9 → **10**（+A-BAT-02）；ADR 14 → **17**（+ADR-15…17，均 proposed 待 M3）；follow-up: FU-W2-01/02 **done 且复核通过**，**FU-W2-03 进行中**（F-1/F-2/F-3/F-4 修复；已派 driver-engineer）→ 待派 FU = 0；CR **+3**（CR-W2-01/02 已复核通过〔可关闭〕；CR-W2-03 实施中）。
+- W2 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w2.md`〔build-engineer 写〕）: 结论 **条件通过**（Critical 0 / Major 2 / Minor 1 / Nit 1；触发项 7/8 通过，仅 IMU-03 FAIL）——F-1 IMU 队列 seqlock 屏障（P-IMU-06）、F-2 `mono_clock` ISR 安全（P-SYS-02；CR-W2-03）、F-3 断言（AUD 侧 `src/audio/aud_types.h` 随 FU-W2-03）、F-4 nit；FU-W2-03 完成后由 fresh reviewer 只复核 delta，方算 W2 出口通过。
 - 纪律: 上述 P 项均非硬件数值；温度量纲为假设，阈值/周期/超时等仍禁字面值（R-3 保留项延续）。

@@ -1,0 +1,46 @@
+# W2 compile-final — FU-W2-03 落地后干净树复跑
+
+- Date: 2026-12-27
+- Workspace: I:\workspace\02-wifi-camera (/mnt/i/workspace/02-wifi-camera)
+- Host: Windows / WSL2 Ubuntu 24.04.5 LTS, kernel 6.18.58.1-microsoft-standard-WSL2
+- Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+- Working tree at run time: 5 src files modified by FU-W2-03 (uncommitted) — see hashes below
+
+## Round 1 — -std=c11 -Wall -Wextra -Wpedantic -Werror
+
+Command (cwd = temp object dir):
+    gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -c \
+        src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c \
+        src/wifi/*.c src/usb/*.c src/battery/*.c
+
+- exit: 0
+- warnings/errors: 0 (-Werror clean, no diagnostics)
+- objects: 37
+
+## Round 2 — adds -Wconversion
+
+Command (cwd = temp object dir):
+    gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wconversion -c \
+        src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c \
+        src/wifi/*.c src/usb/*.c src/battery/*.c
+
+- exit: 0
+- warnings/errors: 0 (-Werror clean, no diagnostics)
+- objects: 37
+
+## FU-W2-03 source files (sha256)
+
+c1c2d5bed2403ddcbb42cae5a2b6bdf9c15ed01b87a5d4e6d0b8c48ea06a6866  src/common/mono_clock.c
+bf8097b6f56953283bb29744d0f12f81d7ea638209488ef6cf1b8dd07ad2be56  src/common/mono_clock.h
+666d7630a177b31bc1ee6ab65c7d38664bddc677d34e76803148fb144ab20747  src/imu/imu_irq.c
+01781571dde69a6372fa02d47d5314afedc91d959ee19ffa15f798dee800dc87  src/imu/imu_queue.c
+849e44bf6598a97f6c69aa441f02d1d22ed6bb5e99eb88dc684b5f3d350fe89c  src/imu/imu_types.h
+
+## DTS files (sha256)
+
+d0bd2c61feb42201f53ab5c5c546cbcdbb61b873b723cddb76e0fff38d961fb7  dts/rv1126-poc-bat.dtsi
+8b7571d2f7d1808bc427272034f917de7fc60b8b82d11e086ed84ed7e9c3783f  dts/rv1126-poc-cam.dtsi
+50084a930fba160dc93a2604deb1276fab0200751e4d18761cc6b164324a0cac  dts/rv1126-poc-imu.dtsi
+b0e1ddd00d94cafec1976dbc494dddeba93d0dd972595a344e6f06da9f072259  dts/rv1126-poc-led.dtsi
+64bcb99aa094302e906eaa6803887527296ea5b3216b8228c7a93af7e7f0b78c  dts/rv1126-poc-usb.dtsi
+df8a57541299d515d3f77f685ab0031c89e257d24800b28dff0fec07e98809ef  dts/rv1126-poc-wif.dtsi

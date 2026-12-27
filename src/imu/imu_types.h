@@ -9,6 +9,12 @@
 #include "../common/common_types.h"
 #include "../common/evt_log.h"
 
+/* The top half runs in ISR context and must never fall back to a libatomic
+ * lock: the slot/queue atomics are 32/64-bit, so require them lock-free. */
+_Static_assert(ATOMIC_LLONG_LOCK_FREE == 2 && ATOMIC_LONG_LOCK_FREE == 2 &&
+                   ATOMIC_INT_LOCK_FREE == 2,
+               "IMU requires lock-free 32-bit and 64-bit atomics");
+
 /* Placeholder provenance for the IMU slice (docs/design/design.md §5):
  *   ADR-07     baseline RV1126 DTS has no IMU node; the hardware side is an
  *              unsourced placeholder. No I2C bus/address, interrupt line/GPIO,
@@ -98,13 +104,16 @@ imu_status_t imu_report_parse(const uint8_t *raw, size_t len, uint64_t ts_ns, ui
 
 /* One ring slot. `token` is the commit token: capture sequence + 1 while the
  * slot content is complete, 0 while the producer is rewriting it. The consumer
- * checks it before and after copying so a lapped slot is discarded, not parsed. */
+ * checks it before and after copying so a lapped slot is discarded, not parsed.
+ * Metadata are relaxed atomics (no C11 data race, no 64-bit tear on 32-bit
+ * targets); the payload bytes stay plain and are guarded by the token sequence
+ * (seqlock convention, see imu_queue.c). */
 typedef struct {
     _Atomic uint_fast64_t token;
-    uint64_t ts_ns;
-    uint64_t seq;
-    uint32_t raw_len;
-    uint32_t copy_len;
+    _Atomic uint64_t ts_ns;
+    _Atomic uint64_t seq;
+    _Atomic uint32_t raw_len;
+    _Atomic uint32_t copy_len;
 } imu_slot_t;
 
 typedef struct {
@@ -115,7 +124,7 @@ typedef struct {
     _Atomic uint64_t head;           /* producer-owned free-running write index */
     _Atomic uint64_t tail;           /* consumer-owned free-running read index */
     _Atomic uint64_t pushed;         /* producer side */
-    _Atomic uint64_t dropped_oldest; /* producer side: slots overwritten before the consumer saw them */
+    _Atomic uint64_t dropped_oldest; /* producer side: drop-oldest reclaims; approximate count (see imu_queue.c) */
     uint64_t high_water;             /* producer side: max occupancy observed after a push */
     uint64_t popped;                 /* consumer side */
     uint64_t stale_skipped;          /* consumer side: entries the producer had already lapped */

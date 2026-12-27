@@ -10,7 +10,25 @@
  * the consumer; when the producer laps it, the overwritten entry has already
  * been counted in dropped_oldest and the consumer discards it (stale_skipped)
  * or, if it was copying the slot at that moment, the post-copy token re-check
- * discards it (torn). No entry leaves the queue half-written. */
+ * discards it (torn). No entry leaves the queue half-written.
+ *
+ * Slot rewrite is a seqlock-style token protocol valid on weak memory:
+ *   producer: token=0 relaxed -> release fence -> payload memcpy + metadata
+ *             relaxed stores -> token=seq+1 release -> head=seq+1 release
+ *   consumer: token acquire check -> metadata relaxed loads + payload memcpy
+ *             -> acquire fence -> token relaxed re-check
+ * The producer's release fence orders the token=0 store before every payload
+ * and metadata write; the release token store pairs with the consumer's
+ * acquire token load; the consumer's acquire fence orders the copy before the
+ * re-check, so a lap by the producer is always observed as a changed token.
+ * Payload bytes stay plain memory (seqlock convention): a copy racing a rewrite
+ * is discarded, never parsed. Metadata are relaxed atomics so there is no C11
+ * data race and no 64-bit tear on 32-bit targets.
+ *
+ * dropped_oldest is approximate: the producer counts a reclaim before the
+ * overwrite takes effect, so a pop that completes concurrently for the same
+ * slot is counted in both dropped_oldest and popped (never in stale_skipped or
+ * torn for that entry). The counters are per-side statistics, not a partition. */
 
 imu_status_t imu_queue_init(imu_queue_t *q, imu_slot_t *slots, uint8_t *payload,
                             size_t slot_bytes, size_t capacity)
@@ -24,10 +42,10 @@ imu_status_t imu_queue_init(imu_queue_t *q, imu_slot_t *slots, uint8_t *payload,
     q->capacity = capacity;
     for (size_t i = 0; i < capacity; i++) {
         atomic_init(&slots[i].token, 0);
-        slots[i].ts_ns = 0;
-        slots[i].seq = 0;
-        slots[i].raw_len = 0;
-        slots[i].copy_len = 0;
+        atomic_init(&slots[i].ts_ns, 0);
+        atomic_init(&slots[i].seq, 0);
+        atomic_init(&slots[i].raw_len, 0);
+        atomic_init(&slots[i].copy_len, 0);
     }
     atomic_init(&q->head, 0);
     atomic_init(&q->tail, 0);
@@ -53,7 +71,9 @@ imu_status_t imu_queue_push(imu_queue_t *q, uint64_t ts_ns, const uint8_t *raw, 
     uint64_t used = head - tail; /* the consumer never passes head */
 
     /* Full or already lapped: this write index holds the oldest unread entry,
-       so reclaiming it is the DROP_OLDEST policy. */
+       so reclaiming it is the DROP_OLDEST policy. The count is approximate: it
+       is taken before the overwrite below, so a pop that completes concurrently
+       for this same slot is counted in both dropped_oldest and popped. */
     if (used >= (uint64_t)q->capacity)
         (void)atomic_fetch_add_explicit(&q->dropped_oldest, 1, memory_order_relaxed);
 
@@ -64,11 +84,17 @@ imu_status_t imu_queue_push(imu_queue_t *q, uint64_t ts_ns, const uint8_t *raw, 
     uint64_t copy_len64 = (uint64_t)copy_len;
 
     atomic_store_explicit(&slot->token, 0, memory_order_relaxed);
+    /* Publish token=0 before any payload/metadata rewrite (weak memory). */
+    atomic_thread_fence(memory_order_release);
     memcpy(q->payload + idx * q->slot_bytes, raw, copy_len);
-    slot->ts_ns = ts_ns;
-    slot->seq = head;
-    slot->raw_len = (raw_len64 > UINT32_MAX) ? UINT32_MAX : (uint32_t)raw_len64;
-    slot->copy_len = (copy_len64 > UINT32_MAX) ? UINT32_MAX : (uint32_t)copy_len64;
+    atomic_store_explicit(&slot->ts_ns, ts_ns, memory_order_relaxed);
+    atomic_store_explicit(&slot->seq, head, memory_order_relaxed);
+    atomic_store_explicit(&slot->raw_len,
+                          (raw_len64 > UINT32_MAX) ? UINT32_MAX : (uint32_t)raw_len64,
+                          memory_order_relaxed);
+    atomic_store_explicit(&slot->copy_len,
+                          (copy_len64 > UINT32_MAX) ? UINT32_MAX : (uint32_t)copy_len64,
+                          memory_order_relaxed);
     atomic_store_explicit(&slot->token, (uint_fast64_t)(head + 1), memory_order_release);
     atomic_store_explicit(&q->head, head + 1, memory_order_release);
 
@@ -113,15 +139,17 @@ imu_status_t imu_queue_pop(imu_queue_t *q, imu_q_rec_t *rec_out, uint8_t *buf, s
             continue;
         }
 
-        uint64_t ts_ns = slot->ts_ns;
-        uint64_t seq = slot->seq;
-        uint32_t raw_len = slot->raw_len;
-        size_t copy_len = (size_t)slot->copy_len;
+        uint64_t ts_ns = atomic_load_explicit(&slot->ts_ns, memory_order_relaxed);
+        uint64_t seq = atomic_load_explicit(&slot->seq, memory_order_relaxed);
+        uint32_t raw_len = atomic_load_explicit(&slot->raw_len, memory_order_relaxed);
+        size_t copy_len = (size_t)atomic_load_explicit(&slot->copy_len, memory_order_relaxed);
         if (copy_len > q->slot_bytes)
             copy_len = q->slot_bytes;
         memcpy(buf, q->payload + idx * q->slot_bytes, copy_len);
 
-        if (atomic_load_explicit(&slot->token, memory_order_acquire) != expect) {
+        /* Keep the copy before the re-check so a producer lap is seen. */
+        atomic_thread_fence(memory_order_acquire);
+        if (atomic_load_explicit(&slot->token, memory_order_relaxed) != expect) {
             /* The producer lapped this slot while it was being copied. */
             q->torn++;
             tail++;

@@ -43,7 +43,7 @@
 | REQ-IMU-03 | A | §5.3 | IMU-03 | UT-IMU-03（单调时间戳） | 精度 NOT_RUN；**已实现（W2，IMU-03，P-IMU-04 ISR 签名/ADR-16）/待 S4 用例** |
 | REQ-IMU-04 | A | §5.1 | IMU-02 | UT-IMU-02（序列化输出） | **已实现（W2，IMU-02）/待 S4 用例** |
 | REQ-IMU-05 | OUT | — | — | — | Q-29 降级（待机唤醒 OUT） |
-| REQ-IMU-06 | A | §5.4 | IMU-03 | UT-IMU-04、UT-IMU-06（溢出计数/ISR 非阻塞断言） | hw-reviewer；**已实现（W2，IMU-03）/待 S4 用例** |
+| REQ-IMU-06 | A | §5.4 | IMU-03 | UT-IMU-04、UT-IMU-06（溢出计数/ISR 非阻塞断言） | hw-reviewer；**已实现（W2，IMU-03）/待 S4 用例**；**W2 复核轮次 1: 触发项 IMU-03 FAIL（F-1 队列 seqlock 屏障/F-2 mono_clock ISR 安全；FU-W2-03 实施中，P-IMU-06/P-SYS-02）** |
 | REQ-IMU-07 | A | §5.5 | IMU-04 | UT-IMU-05（ID 自检停用） | **已实现（W2，IMU-04，哨兵 P-IMU-05/UNK-IMU-09）/待 S4 用例** |
 
 ## 4. LED（6）
@@ -82,7 +82,7 @@
 | REQ-USB-01 | NOT_RUN | §8.2 | USB-02 | UT-USB-03、UT-USB-04（描述符结构/预算模板占位）；真机枚举 NOT_RUN（ST-USB-01） | 真机；描述符/截图占位已实现（W2，USB-02）/待 S4 用例 |
 | REQ-USB-02 | NOT_RUN | — | — | 真机 MSC（ST-USB-02） | 真机 |
 | REQ-USB-03 | NOT_RUN | — | — | 真机 UVC（ST-USB-03） | 真机 |
-| REQ-USB-04 | A | §8.1/8.4 | USB-01 | UT-USB-01、UT-USB-02（去抖/上报 BAT 幂等） | SR-08 权威源；**已实现（W2，USB-01，P-USB-04/ADR-15）/待 S4 用例**（FU-W2-01 公共头待派） |
+| REQ-USB-04 | A | §8.1/8.4 | USB-01 | UT-USB-01、UT-USB-02（去抖/上报 BAT 幂等） | SR-08 权威源；**已实现（W2，USB-01，P-USB-04/ADR-15）/待 S4 用例**；FU-W2-01 done（`src/common/power_evt.h` + `bat_power_sink_ops()`；冒烟 PASS） |
 | REQ-USB-05 | NOT_RUN | §8.3 | USB-03 | 设计审查留痕 + 真机时序（示波器） | NOT_RUN；边界已定稿；USB-03 边界接口**已实现（W2）/待 S4 记录** |
 | REQ-USB-06 | A | §8.1/8.5 | USB-01 | UT-USB-01（抖动/重复上报） | **已实现（W2，USB-01）/待 S4 用例** |
 | REQ-USB-07 | NOT_RUN | — | — | 真机矩阵（ST-USB-05） | 真机 |
@@ -133,7 +133,7 @@
 | REQ-SHR-05 | A | SR-06；ADR-14 | CR 队列记录（`docs/workflow/`，后续） | — |
 | REQ-SHR-06 | A* | SR-04/§2 顺序模型；A-SHR-01 | UT-CAM-02 顺序校验；UNK-SHR-05 | 实测 NOT_RUN |
 | REQ-SHR-07 | A* | SR-07；UNK-SHR-05 部分 | 启动链来源待查（O:u-boot / rkbin） | A-08 |
-| REQ-SHR-08 | A | SR-08 | UT-USB-02 / UT-BAT-01（上报→决策） | W2 实现：USB-01/02 + BAT-01（ADR-15/P-USB-04；FU-W2-01 待派）；余 — |
+| REQ-SHR-08 | A | SR-08 | UT-USB-02 / UT-BAT-01（上报→决策） | W2 实现：USB-01/02 + BAT-01（ADR-15/P-USB-04；FU-W2-01 done: `src/common/power_evt.h`）；余 — |
 | REQ-SHR-09 | A | SR-09 | UT-BAT-03、UT-BAT-04；订阅者 hook 测试 | — |
 | REQ-SHR-10 | A | SR-10 | UT-BAT-03 + 各模块 hook 测试 | — |
 | REQ-SHR-11 | A | SR-09；design §9 | UT-BAT-05（顺序断言） | = REQ-BAT-05 |
@@ -147,5 +147,5 @@
 - UT 编号: UT-CAM-01…07、UT-AUD-01…05、UT-IMU-01…06、UT-LED-01…05、UT-WIF-01…05、UT-USB-01…04、UT-BAT-01…06、UT-SYS-01…04（共 42 条，S4 由 test-engineer 落 `docs/test/cases/<模块>.md`、`docs/test/matrix.md`；本表只建立设计层映射）。
 - S4 前置（LED）: FU-LED-01 **已实现**（P-LED-08: `led_policy_bind(led_sm_t *, const led_policy_tbl_t *)`）；S4 以注入 pattern 表或 UNK-LED-04 取值断言 UT-LED-01/03（否则仅能断言 `OFF`）；见 §4 注。
 - **S3 W1 已实现（2026-12-27；gcc 编译通过，单测未跑 = 待 S4 用例）**: WP-S3-SYS-01、SYS-02、LED-01、LED-02、LED-03（+FU-LED-01）、LED-04、CAM-06、IMU-05、WIF-06、USB-04、BAT-05（共 11 包）；状态记为“已实现（W1）/待 S4 用例”。W1 六份 DTS 草稿（`dts/rv1126-poc-*.dtsi`）仅文本、未跑 dtc/DTB（NOT_RUN），登记的 3 组冲突见 `shared-resources.md` §3.2 CR-W1-01…03（待裁决）。
-- **S3 W2 已实现（2026-12-27；五模块各自 gcc 通过，单测未跑 = 待 S4 用例）**: 20 WP + WIF-05 文档（AUD-01…05、IMU-01…04、WIF-01…05、USB-01…03、BAT-01…04）；相关行已标“已实现（W2）/待 S4 用例”。累计 32/38 WP；待派 6（CAM-01…05、WP-S3-DTS-01）。W2 裁定见 `design.md` §12（G-W2-1…8；ADR-15…17）；follow-up: FU-W2-01（`power_evt.h` 契约头）、FU-W2-02（`COMMON_ERR_IO`）待 lead 派；CR-W2-01/02 见 `shared-resources.md` §3.3。
+- **S3 W2 已实现（2026-12-27；五模块各自 gcc 通过，单测未跑 = 待 S4 用例）**: 20 WP + WIF-05 文档（AUD-01…05、IMU-01…04、WIF-01…05、USB-01…03、BAT-01…04）；相关行已标“已实现（W2）/待 S4 用例”。累计 32/38 WP；待派 6（CAM-01…05、WP-S3-DTS-01）。W2 裁定见 `design.md` §12（G-W2-1…8；ADR-15…17）；follow-up: **FU-W2-01、FU-W2-02 已实现（done）并复核通过（CR-W2-01/02 可关闭）**——FU-W2-01（`src/common/power_evt.h` 契约头 + 别名化 + `bat_power_sink_ops()`）、FU-W2-02（`COMMON_ERR_IO`；WIF NACK→`COMMON_ERR_IO`+`FAULT_HAL`）；**FU-W2-03 进行中**（W2 复核 F-1/F-2/F-3/F-4；P-IMU-06、P-SYS-02；CR-W2-03）；**W2 复核轮次 1（hw-reviewer，记录 `docs/design/hw-review-w2.md`）: 条件通过——Critical 0 / Major 2（F-1、F-2）/ Minor 1 / Nit 1；触发项 7/8 通过（仅 IMU-03 FAIL）；修毕后 fresh reviewer 只复核 delta 方算 W2 出口通过**；CR 见 `shared-resources.md` §3.3。
 - 待补（S4/后续）: UT 用例文件、单测日志（`docs/evidence/unit/…`）、ST-NN 真机用例文件（NOT_RUN 登记）。

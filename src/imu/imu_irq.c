@@ -20,10 +20,15 @@
  *     _Atomic free-running counters. Each slot carries a commit token (capture
  *     sequence + 1) that the consumer checks before and after copying, so a slot
  *     lapped by the producer is discarded (stale_skipped / torn), never parsed.
- *     Producer-side counters (pushed, dropped_oldest, high_water) are written
- *     only here; consumer-side counters only by the consumer.
+ *     Slot writes use a release fence after token=0 and the consumer an acquire
+ *     fence before the re-check (see imu_queue.c). Producer-side counters
+ *     (pushed, dropped_oldest, high_water) are written only here; consumer-side
+ *     counters only by the consumer.
  *   - The monotonic clock source itself is installed once before the path runs
  *     (mono_clock_set_source) and is not reconfigured while interrupts are live.
+ *     mono_clock_ns() is ISR-safe (CR-W2-03): atomic lock-free state with a CAS
+ *     max update, so the 64-bit clamp value cannot tear on a 32-bit target and
+ *     concurrent thread-side callers cannot corrupt the regression count.
  *
  * Host guard (UT-IMU-06): when ctx->guard is set and a deterministic clock
  * source is installed, virtual time across the handler must not advance. Any
