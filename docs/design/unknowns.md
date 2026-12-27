@@ -1,6 +1,6 @@
 # S2 设计未知项与待验证点（unknowns）· PoC 口径
 
-- 版本: v0.1（2026-12-27）；owner: embedded-architect（#high）
+- 版本: v0.2（2026-12-27；v0.2: S4 完成（42/42 UT，`e60cc06`）+ M4 2026-12-27 签批通过同步——AUD 断言已补、P-* 状态“/已通过 S4（42/42）/M4”改“/已通过 S4（42/42）/M4”、CR-W2 标已关闭）；owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`docs/design/shared-resources.md` v0.1、`docs/requirements-assessment.md` v0.5（§5 UNK 索引）
 - 编号: `UNK-<MOD>-nn` 续 requirements 编号；`A-<MOD>-nn` 本设计假设；`P-*` 见 `design.md`/`decisions.md`。
 - 口径: 所有未验证数值/选型为占位；关闭条件 = 取得可归档来源（datasheet 页/原理图/TRM/SDK 源码行/实测记录）。未关闭前不得填值。
@@ -77,31 +77,31 @@
 | ID | 约定（接口/行为，非硬件数值） | 裁定 | 状态 |
 |---|---|---|---|
 | P-AUD-05 | `aud_prio_t` 仅保证缺省占位 `AUD_PRIO_UNKNOWN`；业务优先级取值 = UNK-AUD-08，无来源不赋值 | 接受 W2 实现（G-W2-7） | 已实现（W2）；业务取值 UNK |
-| P-AUD-06 | `aud_gain_map_bind` 按实例注入缝（类 P-LED-08） | 接受 W2 实现（G-W2-7） | 已实现（W2）/待 S4 用例 |
-| P-AUD-07 | `aud_sm_apply_gain` 状态机侧增益应用入口 | 接受 W2 实现（G-W2-7） | 已实现（W2）/待 S4 用例 |
-| P-AUD-08 | `aud_status_t` 统一状态/返回类型 | 接受 W2 实现（G-W2-7） | 已实现（W2）/待 S4 用例 |
-| P-IMU-04 | ISR 签名 `imu_irq_handler(void *ctx, const uint8_t *raw, size_t raw_len)`；ts 在 handler 内由注入式 `mono_clock_ns()` 产生 | 接受 W2 实现（G-W2-2/ADR-16） | 已实现（W2）/待 S4 用例；硬件时间戳见 UNK-IMU-09 |
+| P-AUD-06 | `aud_gain_map_bind` 按实例注入缝（类 P-LED-08） | 接受 W2 实现（G-W2-7） | 已实现（W2）/已通过 S4（42/42）/M4 |
+| P-AUD-07 | `aud_sm_apply_gain` 状态机侧增益应用入口 | 接受 W2 实现（G-W2-7） | 已实现（W2）/已通过 S4（42/42）/M4 |
+| P-AUD-08 | `aud_status_t` 统一状态/返回类型 | 接受 W2 实现（G-W2-7） | 已实现（W2）/已通过 S4（42/42）/M4 |
+| P-IMU-04 | ISR 签名 `imu_irq_handler(void *ctx, const uint8_t *raw, size_t raw_len)`；ts 在 handler 内由注入式 `mono_clock_ns()` 产生 | 接受 W2 实现（G-W2-2/ADR-16） | 已实现（W2）/已通过 S4（42/42）/M4；硬件时间戳见 UNK-IMU-09 |
 | P-IMU-05 | `IMU_CHIP_ID_UNKNOWN = 0` 哨兵 | 接受（附条件: UNK-IMU-09 核实 WHOAMI≠0；若可为 0 → 条件 follow-up 改 `id_valid`）（G-W2-3） | 已实现（W2）；条件未决 |
-| P-WIF-04 | HAL/IO 错误码: 后端 NACK → `COMMON_ERR_IO` + 日志 `FAULT_HAL`（旧 `COMMON_ERR_BLOCKED` 映射已被 FU-W2-02 取代） | 接受（G-W2-4/ADR-17）；**FU-W2-02 done**（`common_types.h/.c` 增 `COMMON_ERR_IO`；`wif_ops_mock.c`/`wif_cred_mock.c` NACK 分支切换） | **已实现（W2 + FU-W2-02 done，2026-12-27）**/待 S4 用例；**已复核通过（W2 轮次 1；CR-W2-02 可关闭）** |
+| P-WIF-04 | HAL/IO 错误码: 后端 NACK → `COMMON_ERR_IO` + 日志 `FAULT_HAL`（旧 `COMMON_ERR_BLOCKED` 映射已被 FU-W2-02 取代） | 接受（G-W2-4/ADR-17）；**FU-W2-02 done**（`common_types.h/.c` 增 `COMMON_ERR_IO`；`wif_ops_mock.c`/`wif_cred_mock.c` NACK 分支切换） | **已实现（W2 + FU-W2-02 done，2026-12-27）**/已通过 S4（42/42）/M4；**已复核通过（W2 轮次 1；CR-W2-02 已关闭）** |
 | P-WIF-05 | `wif_prov` 会话与 `wif_sm` 状态分离；`FACTORY_RESET` 前调用方先 `wif_prov_session_cancel` | 接受为文档约定（G-W2-5） | 已实现（W2）/UT-WIF-04 按此断言 |
-| P-USB-04 | 单向电源上报契约: 公共头 `src/common/power_evt.h` 的 `power_evt_t{source,present,type_hint}` + `power_evt_sink_ops_t`；`usb_types.h`/`bat_types.h` 为类型别名；USB 上报 `source=POWER_EVT_SRC_USB`；BAT `bat_power_sink_ops()` 接地 `bat_post_power_evt`（BAT 仍语义权威） | 另定（G-W2-1/ADR-15）；**FU-W2-01 done** | **已实现（W2 + FU-W2-01 done，2026-12-27）**/待 S4 用例；**已复核通过（W2 轮次 1；CR-W2-01 可关闭）** |
+| P-USB-04 | 单向电源上报契约: 公共头 `src/common/power_evt.h` 的 `power_evt_t{source,present,type_hint}` + `power_evt_sink_ops_t`；`usb_types.h`/`bat_types.h` 为类型别名；USB 上报 `source=POWER_EVT_SRC_USB`；BAT `bat_power_sink_ops()` 接地 `bat_post_power_evt`（BAT 仍语义权威） | 另定（G-W2-1/ADR-15）；**FU-W2-01 done** | **已实现（W2 + FU-W2-01 done，2026-12-27）**/已通过 S4（42/42）/M4；**已复核通过（W2 轮次 1；CR-W2-01 已关闭）** |
 | P-BAT-05 | 温度量纲假设: 读数与阈值表同单位、“越大越热”（A-BAT-02） | 接受（G-W2-6） | 已实现（W2）；来源 = UNK-BAT-06/07 |
-| P-BAT-06 | 状态枚举含 `UNKNOWN`/`NO_DATA`；去抖仅覆盖阈值类转换，UNKNOWN 转换不去抖 | 接受（G-W2-6） | 已实现（W2）/待 S4 用例 |
-| P-BAT-07 | 无超时/时钟配置时关机序列 = 单次尝试后放弃并继续 | 接受（G-W2-6） | 已实现（W2）/待 S4 用例 |
-| P-BAT-08 | `SHUTDOWN` 永久锁存 | 接受（G-W2-6） | 已实现（W2）/待 S4 用例 |
+| P-BAT-06 | 状态枚举含 `UNKNOWN`/`NO_DATA`；去抖仅覆盖阈值类转换，UNKNOWN 转换不去抖 | 接受（G-W2-6） | 已实现（W2）/已通过 S4（42/42）/M4 |
+| P-BAT-07 | 无超时/时钟配置时关机序列 = 单次尝试后放弃并继续 | 接受（G-W2-6） | 已实现（W2）/已通过 S4（42/42）/M4 |
+| P-BAT-08 | `SHUTDOWN` 永久锁存 | 接受（G-W2-6） | 已实现（W2）/已通过 S4（42/42）/M4 |
 
 **结构常量（免 P/UNK 登记，G-W2-8）**: `aud_ring` 的 `(idx<<1)|busy` 打包（内部表示）、`BAT_PERCENT_MAX 100u`（0..100 电量刻度）、`IMU_EVT_WIRE_VERSION/BYTES`（wire 表示常量）；非硬件参数/非可配置时序，仍受“无来源硬件数值不得出现”约束。
 
-**W2 follow-up（2026-12-27 W2 复核轮次 2〔delta〕后刷新）**: `FU-W2-01`、`FU-W2-02`、`FU-W2-03` **全部 done 且复核通过**（CR-W2-01/02/03 均可关闭；FU-W2-03 经 fresh reviewer delta 复核，commit `3520301`：F-1 IMU 队列 seqlock 屏障、F-2 `mono_clock` ISR 安全〔CR-W2-03〕、F-3 断言〔IMU/SYS 闭环，AUD 侧 `src/audio/aud_types.h` 留 follow-up〕、F-4 nit 全部闭环）；待派 FU = 0。条件 follow-up（不派，待 UNK-IMU-09 关闭）: 硬件时间戳 ts 变体；`id_valid` 替代 0 哨兵。**W3（CAM-01…05 + WP-S3-DTS-01）已实现，W3 复核轮次 1 出口=通过（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；**M3 于 2026-12-27 签批通过（`Franke`，接受所列保留项）→ S4 可派发**（`m3-checklist.md` v0.2；S4 尚未派发）。**
+**W2 follow-up（2026-12-27 W2 复核轮次 2〔delta〕后刷新）**: `FU-W2-01`、`FU-W2-02`、`FU-W2-03` **全部 done 且复核通过**（CR-W2-01/02/03 均已关闭；FU-W2-03 经 fresh reviewer delta 复核，commit `3520301`：F-1 IMU 队列 seqlock 屏障、F-2 `mono_clock` ISR 安全〔CR-W2-03〕、F-3 断言〔IMU/SYS 闭环，AUD 侧 `src/audio/aud_types.h` 留 follow-up〕、F-4 nit 全部闭环）；待派 FU = 0。条件 follow-up（不派，待 UNK-IMU-09 关闭）: 硬件时间戳 ts 变体；`id_valid` 替代 0 哨兵。**W3（CAM-01…05 + WP-S3-DTS-01）已实现，W3 复核轮次 1 出口=通过（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；M3 于 2026-12-27 签批通过（`Franke`，接受所列保留项）→ S4 可派发**（`m3-checklist.md` v0.2）；**S4 完成（2026-12-27，commit `e60cc06`）: 42/42 UT PASS（断言 2716，`docs/evidence/test/2026-12-27-s4/run.log` 89 行 + `notes.md` 10 行），AUD 侧 F-3 断言已补（`src/audio/aud_types.h` lock-free `_Static_assert`）→ 闭环；M4 于 2026-12-27 签批通过（`Franke`，接受 §4 所列保留项；M4-EV-12 无独立复核记录已被接受）→ S5 可派发（PoC 口径，真机/板级 NOT_RUN）。**
 
 ## 2.3 W2 复核轮次 1 追加约定（P-*，2026-12-27；FU-W2-03 done，轮次 2 delta 闭环）
 
 | ID | 约定（接口/行为，非硬件数值） | 来源 | 状态 |
 |---|---|---|---|
-| P-IMU-06 | IMU 队列 seqlock 契约: ISR 侧（上半部）与线程侧对共享队列/状态的并发访问以 seqlock + 内存屏障收口（写序列/读校验；内存序已由 W2 复核轮次 2〔delta〕确认）；S4 并发/交替覆写用例为验收前置 | W2 复核 Major F-1（IMU-03 FAIL）→ FU-W2-03 | **已实现（FU-W2-03 done，commit `3520301`；W2 复核轮次 2 闭环）**/待 S4 并发用例 |
-| P-SYS-02 | `mono_clock` ISR 安全契约: `src/common/mono_clock.{h,c}` 的 `mono_clock_ns()` 可在 ISR 上下文调用（无锁/无阻塞/无故障注入全局竞争），为 `imu_irq_handler` 内取时基（P-IMU-04/ADR-16）前提 | W2 复核 Major F-2 → FU-W2-03 / CR-W2-03 | **已实现（FU-W2-03 done；CR-W2-03 已复核通过可关闭）**/待 S4 用例 |
+| P-IMU-06 | IMU 队列 seqlock 契约: ISR 侧（上半部）与线程侧对共享队列/状态的并发访问以 seqlock + 内存屏障收口（写序列/读校验；内存序已由 W2 复核轮次 2〔delta〕确认）；S4 并发/交替覆写用例为验收前置 | W2 复核 Major F-1（IMU-03 FAIL）→ FU-W2-03 | **已实现（FU-W2-03 done，commit `3520301`；W2 复核轮次 2 闭环）**/已通过 S4 并发用例（UT-IMU-04 PASS 73 断言、UT-AUD-05 PASS 223 断言）/M4 |
+| P-SYS-02 | `mono_clock` ISR 安全契约: `src/common/mono_clock.{h,c}` 的 `mono_clock_ns()` 可在 ISR 上下文调用（无锁/无阻塞/无故障注入全局竞争），为 `imu_irq_handler` 内取时基（P-IMU-04/ADR-16）前提 | W2 复核 Major F-2 → FU-W2-03 / CR-W2-03 | **已实现（FU-W2-03 done；CR-W2-03 已复核通过（已关闭））**/已通过 S4（42/42）/M4 |
 
-注: F-3 断言（AUD 侧限 `src/audio/aud_types.h`、IMU 侧在 `src/imu/**`）与 F-4 nit 随 FU-W2-03 同包，不新开 WP；IMU/SYS 侧断言与 F-4 已于 `3520301` 闭环（`imu_types.h:14-16`、`mono_clock.c:12-13`），**AUD 侧断言未落（follow-up，非阻塞）**；细节以 `docs/design/hw-review-w2.md` 为准（build-engineer 写）。
+注: F-3 断言（AUD 侧限 `src/audio/aud_types.h`、IMU 侧在 `src/imu/**`）与 F-4 nit 随 FU-W2-03 同包，不新开 WP；IMU/SYS 侧断言与 F-4 已于 `3520301` 闭环（`imu_types.h:14-16`、`mono_clock.c:12-13`），**AUD 侧断言已补（S4 commit `e60cc06`：`src/audio/aud_types.h` L213–218 lock-free `_Static_assert`，`m4-checklist.md` EV-05）→ F-3 follow-up 闭环**；细节以 `docs/design/hw-review-w2.md` 为准（build-engineer 写）。
 
 ## 3. 给 hw-reviewer 的复核风险点（同 design.md §11）
 
@@ -114,4 +114,4 @@
 - **R-7 凭据明文**: WIF 切片不得含明文/可读凭据常量或日志泄密；host mock 用 `secret_canary` 检测。
 - **R-8 构建证据虚报**: `host-test log` 缺失/退出码非 0、或 NOT_RUN/BLOCKED 记 PASS（P-06/C3）即违规。
 
-**未决/缺口（供 lead 关注）**: ① `src/common/**` 写范围——**已关闭**（用户 2026-12-27 决议，ADR-12 decided: 写者 driver-engineer、build-engineer 只读、变更走 CR 队列）；② `dts/rv1126-poc-*.dtsi` 落位与 CR 路径——**已关闭**（同上，ADR-12 decided）；③ `K:` 驱动目录内 `drivers/net/wireless/rockchip_wlan/rkwifi/bcmdhd/` 仅确认存在，未审阅内容（bcmdhd 启用建议为文档级，仍未决）；④ W2 新开: `FU-W2-01`/`FU-W2-02`/`FU-W2-03` **全部 done 且复核通过**（FU-W2-03 经 W2 复核轮次 2〔delta〕验证；F-1/F-2/F-3〔IMU、SYS〕/F-4 闭环）；`UNK-AUD-08`、`UNK-IMU-09` 未关闭；`CR-W1-01…03` 待裁决；`CR-W2-01…03` 均已复核通过（可关闭）；`AUD` 侧 F-3 断言（`src/audio/aud_types.h`）留 follow-up（未闭、非阻塞）；**M3 2026-12-27 签批通过 → S4 可派发、尚未派发**（`tests/host/**` 不存在；W3 出口=通过）；`ADR-15…17` 随 M3 转 `accepted`。
+**未决/缺口（供 lead 关注）**: ① `src/common/**` 写范围——**已关闭**（用户 2026-12-27 决议，ADR-12 decided: 写者 driver-engineer、build-engineer 只读、变更走 CR 队列）；② `dts/rv1126-poc-*.dtsi` 落位与 CR 路径——**已关闭**（同上，ADR-12 decided）；③ `K:` 驱动目录内 `drivers/net/wireless/rockchip_wlan/rkwifi/bcmdhd/` 仅确认存在，未审阅内容（bcmdhd 启用建议为文档级，仍未决）；④ W2 新开: `FU-W2-01`/`FU-W2-02`/`FU-W2-03` **全部 done 且复核通过**（FU-W2-03 经 W2 复核轮次 2〔delta〕验证；F-1/F-2/F-3〔IMU、SYS〕/F-4 闭环）；`UNK-AUD-08`、`UNK-IMU-09` 未关闭；`CR-W1-01…03` 待裁决；`CR-W2-01…03` 均已复核通过（已关闭）；`AUD` 侧 F-3 断言（`src/audio/aud_types.h`）**已补**（S4 commit `e60cc06`，lock-free `_Static_assert`）→ 闭环；**S4 完成（2026-12-27，`e60cc06`；42/42 UT PASS、断言 2716、`tests/host` 13 文件、证据 `docs/evidence/test/2026-12-27-s4/`）→ M4 2026-12-27 签批通过（`m4-checklist.md` v0.2，`Franke` 接受所列保留项；EV-12 无独立复核记录被接受、`docs/test/*` 缺失与证据路径偏差被接受）→ S5 可派发（PoC 口径，真机/板级 NOT_RUN）**；`ADR-15…17` 随 M3 转 `accepted`。
