@@ -92,7 +92,7 @@
 
 **结构常量（免 P/UNK 登记，G-W2-8）**: `aud_ring` 的 `(idx<<1)|busy` 打包（内部表示）、`BAT_PERCENT_MAX 100u`（0..100 电量刻度）、`IMU_EVT_WIRE_VERSION/BYTES`（wire 表示常量）；非硬件参数/非可配置时序，仍受“无来源硬件数值不得出现”约束。
 
-**W2 follow-up（2026-12-27 W2 复核轮次 2〔delta〕后刷新）**: `FU-W2-01`、`FU-W2-02`、`FU-W2-03` **全部 done 且复核通过**（CR-W2-01/02/03 均可关闭；FU-W2-03 经 fresh reviewer delta 复核，commit `3520301`：F-1 IMU 队列 seqlock 屏障、F-2 `mono_clock` ISR 安全〔CR-W2-03〕、F-3 断言〔IMU/SYS 闭环，AUD 侧 `src/audio/aud_types.h` 留 follow-up〕、F-4 nit 全部闭环）；待派 FU = 0。条件 follow-up（不派，待 UNK-IMU-09 关闭）: 硬件时间戳 ts 变体；`id_valid` 替代 0 哨兵。**W3（CAM-01…05 + WP-S3-DTS-01）已实现，W3 复核轮次 1 出口=通过（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；M3 门见 `m3-checklist.md`（待签）。**
+**W2 follow-up（2026-12-27 W2 复核轮次 2〔delta〕后刷新）**: `FU-W2-01`、`FU-W2-02`、`FU-W2-03` **全部 done 且复核通过**（CR-W2-01/02/03 均可关闭；FU-W2-03 经 fresh reviewer delta 复核，commit `3520301`：F-1 IMU 队列 seqlock 屏障、F-2 `mono_clock` ISR 安全〔CR-W2-03〕、F-3 断言〔IMU/SYS 闭环，AUD 侧 `src/audio/aud_types.h` 留 follow-up〕、F-4 nit 全部闭环）；待派 FU = 0。条件 follow-up（不派，待 UNK-IMU-09 关闭）: 硬件时间戳 ts 变体；`id_valid` 替代 0 哨兵。**W3（CAM-01…05 + WP-S3-DTS-01）已实现，W3 复核轮次 1 出口=通过（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；**M3 于 2026-12-27 签批通过（`Franke`，接受所列保留项）→ S4 可派发**（`m3-checklist.md` v0.2；S4 尚未派发）。**
 
 ## 2.3 W2 复核轮次 1 追加约定（P-*，2026-12-27；FU-W2-03 done，轮次 2 delta 闭环）
 
@@ -114,4 +114,4 @@
 - **R-7 凭据明文**: WIF 切片不得含明文/可读凭据常量或日志泄密；host mock 用 `secret_canary` 检测。
 - **R-8 构建证据虚报**: `host-test log` 缺失/退出码非 0、或 NOT_RUN/BLOCKED 记 PASS（P-06/C3）即违规。
 
-**未决/缺口（供 lead 关注）**: ① `src/common/**` 写范围——**已关闭**（用户 2026-12-27 决议，ADR-12 decided: 写者 driver-engineer、build-engineer 只读、变更走 CR 队列）；② `dts/rv1126-poc-*.dtsi` 落位与 CR 路径——**已关闭**（同上，ADR-12 decided）；③ `K:` 驱动目录内 `drivers/net/wireless/rockchip_wlan/rkwifi/bcmdhd/` 仅确认存在，未审阅内容（bcmdhd 启用建议为文档级，仍未决）；④ W2 新开: `FU-W2-01`/`FU-W2-02`/`FU-W2-03` **全部 done 且复核通过**（FU-W2-03 经 W2 复核轮次 2〔delta〕验证；F-1/F-2/F-3〔IMU、SYS〕/F-4 闭环）；`UNK-AUD-08`、`UNK-IMU-09` 未关闭；`CR-W1-01…03` 待裁决；`CR-W2-01…03` 均已复核通过（可关闭）；`AUD` 侧 F-3 断言（`src/audio/aud_types.h`）留 follow-up（未闭、非阻塞）；S4 待派（`tests/host/**` 不存在；W3 出口=通过，M3 门见 `m3-checklist.md` 待签）。
+**未决/缺口（供 lead 关注）**: ① `src/common/**` 写范围——**已关闭**（用户 2026-12-27 决议，ADR-12 decided: 写者 driver-engineer、build-engineer 只读、变更走 CR 队列）；② `dts/rv1126-poc-*.dtsi` 落位与 CR 路径——**已关闭**（同上，ADR-12 decided）；③ `K:` 驱动目录内 `drivers/net/wireless/rockchip_wlan/rkwifi/bcmdhd/` 仅确认存在，未审阅内容（bcmdhd 启用建议为文档级，仍未决）；④ W2 新开: `FU-W2-01`/`FU-W2-02`/`FU-W2-03` **全部 done 且复核通过**（FU-W2-03 经 W2 复核轮次 2〔delta〕验证；F-1/F-2/F-3〔IMU、SYS〕/F-4 闭环）；`UNK-AUD-08`、`UNK-IMU-09` 未关闭；`CR-W1-01…03` 待裁决；`CR-W2-01…03` 均已复核通过（可关闭）；`AUD` 侧 F-3 断言（`src/audio/aud_types.h`）留 follow-up（未闭、非阻塞）；**M3 2026-12-27 签批通过 → S4 可派发、尚未派发**（`tests/host/**` 不存在；W3 出口=通过）；`ADR-15…17` 随 M3 转 `accepted`。

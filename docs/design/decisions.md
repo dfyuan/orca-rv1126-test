@@ -1,8 +1,8 @@
 # S2 设计决策记录（decisions / ADR）· PoC 口径
 
-- 版本: v0.6（2026-12-27；S3 收口同步——ADR-15/16/17 状态仍 `proposed` 待 M3，仅同步事实性描述: FU-W2-01/02/03 均 done 且复核通过、CR-W2-01/02/03 均已复核通过可关闭、W2 出口=通过（delta 后）/W3 出口=通过）；owner: embedded-architect（#high）
+- 版本: v0.7（2026-12-27；**M3 签批通过（`Franke`，2026-12-27）→ ADR-15/16/17 由 `proposed` 转 `accepted`**；状态分布: 16 accepted + 1 decided〔ADR-12〕+ 0 proposed）；owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`docs/design/shared-resources.md` v0.1、`docs/requirements-assessment.md` v0.5
-- 约定: 状态 = `proposed`（待 hw-reviewer/M2 确认）、`decided`（用户已决，如 ADR-12 用户 2026-12-27 决议）或 `accepted`（已被 M2 正式接受；M2 于 2026-12-27 签批通过后，原 proposed 的 13 条 ADR 均转 accepted）；M2 后新增的 ADR（如 ADR-15…17）以 `proposed` 记录，待 M3 确认；每个决策写备选（含取舍理由）与影响，不把假设升级为事实。
+- 约定: 状态 = `proposed`（待 hw-reviewer/M2 确认）、`decided`（用户已决，如 ADR-12 用户 2026-12-27 决议）或 `accepted`（已被 M2 正式接受；M2 于 2026-12-27 签批通过后，原 proposed 的 13 条 ADR 均转 accepted）；M2 后新增的 ADR（如 ADR-15…17）以 `proposed` 记录，待 M3 确认；**M3 于 2026-12-27 签批通过（`Franke`，接受所列保留项）后，ADR-15…17 转 `accepted`**（当前分布: 16 accepted + 1 decided〔ADR-12〕）；每个决策写备选（含取舍理由）与影响，不把假设升级为事实。
 
 ## ADR-01 DTS 族：用 RV1126 非 B 版（`arch/arm/boot/dts`），排除 RV1126B（`arch/arm64/.../rv1126b*`）
 
@@ -111,7 +111,7 @@
 
 ## ADR-15 USB↔BAT 电源事件契约：BAT 入口为语义权威，USB 单向上报，公共头已由 FU-W2-01 统一
 
-- 状态: proposed（S3 W2 裁定，待 M3）
+- 状态: accepted（S3 W2 裁定；M3 2026-12-27 通过，签批人 `Franke`）
 - 背景: design §8 写 `bat_power_evt_t`/`bat_post_power_evt`，但无公共头；W2 实现 USB 侧 `usb_power_report_t`+`usb_power_sink_ops_t`（payload 仅 presence + type_hint），BAT 侧 `bat_post_power_evt` 为入口——两模块各持类型。
 - 决定: 语义权威归 **BAT 决策侧**（REQ-SHR-08: USB 检测上报、BAT 决策）：`bat_post_power_evt` 为入口；USB 只输出单向 `usb_power_report_t`（presence + type_hint，无决策字段）+ `usb_power_sink_ops_t`，sink 由 BAT 提供并做 USB 类型→`bat_power_evt_t` 适配。PoC 期两结构字段一一对应、不得单方扩展。公共头统一为 follow-up **FU-W2-01**：`src/common/power_evt.h` 定义唯一 `power_evt_t{source, present, type_hint}` 与 sink 契约，USB/BAT 类型改别名或薄适配（SYS 写范围，经 CR-W2-01）。
 - 备选: 以 USB 侧类型为权威（与 REQ-SHR-08 决策归属相反，拒绝）；维持双份独立定义不设公共头（类型漂移风险，仅作 FU 前的临时态）。
@@ -119,7 +119,7 @@
 
 ## ADR-16 IMU ISR 时基：handler 内取注入式 `mono_clock_ns()`，不传 ts 参数
 
-- 状态: proposed（S3 W2 裁定，待 M3）
+- 状态: accepted（S3 W2 裁定；M3 2026-12-27 通过，签批人 `Franke`）
 - 背景: design §5.1 原写 `imu_irq_handler(ts_ns, raw_bytes)`；W2 实现为 `imu_irq_handler(ctx, raw, raw_len)` 并在 handler 内用 `mono_clock_ns()` 取时间戳。
 - 决定: 接受实现签名 `imu_irq_handler(void *ctx, const uint8_t *raw, size_t raw_len)`；时间戳由 handler 内调用注入式 `mono_clock_ns()` 产生（A-06/REQ-SYS-09 允许：时基可注入，测试用注入时钟控制 ts）。平台若提供硬件 IRQ 时间戳（UNK-IMU-09 核实），另开条件 follow-up 增加 ts 变体，不现在改。
 - 备选: 立即改为调用方传 ts（无硬件时间戳依据，且改动无收益，暂不采纳）。
@@ -127,7 +127,7 @@
 
 ## ADR-17 WIF HAL/IO 错误码映射：W2 初期 NACK→`COMMON_ERR_BLOCKED`+`FAULT_HAL`，FU-W2-02 已增 `COMMON_ERR_IO` 并切换
 
-- 状态: proposed（S3 W2 裁定，待 M3）
+- 状态: accepted（S3 W2 裁定；M3 2026-12-27 通过，签批人 `Franke`）
 - 背景: `common_status_t`（SYS-01）无 IO/HAL 类错误码；W2 实现初把后端 NACK 映射为 `COMMON_ERR_BLOCKED` 并记日志 `FAULT_HAL`。
 - 决定: 原接受为 PoC 临时约定（P-WIF-04）；**FU-W2-02 已实现（done，2026-12-27）**：`src/common/common_types.h/.c` 新增 `COMMON_ERR_IO`（名称 `"IO"`；旧值未重排，位于 `COMMON_ERR_BLOCKED` 之后、`COMMON_ERR_COUNT` 之前，`COMMON_ERR_COUNT` 8→9）；`wif_ops_mock.c`/`wif_cred_mock.c` 的 `status_from_fault` NACK 默认分支切到 `COMMON_ERR_IO`，保留 `FAULT_HAL` 日志；全仓库无 `common_status_t` 条件 switch（仅名称表补项）（经 CR-W2-02；验证方 build-engineer）。
 - 备选: 保持 `COMMON_ERR_BLOCKED` 映射（被 FU-W2-02 取代）；把 NACK 视作 `COMMON_ERR_INVALID_ARG`（语义错误，拒绝）。

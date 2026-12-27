@@ -1,6 +1,6 @@
 # S2 Handoff 工作包（PoC 切片）· 7 模块 + 共享
 
-- 版本: v0.9（2026-12-27；W3 完成（CAM-01…05 + WP-S3-DTS-01，38/38 WP）；W2 delta 复核通过 → **W2 出口=通过**；W3 复核轮次 1 → **W3 出口=通过**；FU-W2-03 done；追加 §8); owner: embedded-architect（#high）
+- 版本: v0.10（2026-12-27；W3 完成（CAM-01…05 + WP-S3-DTS-01，38/38 WP）；W2 出口=通过（delta）/ W3 出口=通过；**M3 于 2026-12-27 签批通过（`Franke`）→ S4 可派发**，追加 §9）；owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`shared-resources.md`、`decisions.md`、`unknowns.md`、`docs/requirements-assessment.md` v0.5、`docs/multi-agent-firmware-plan.md` §2.4/§6.1/§7
 - 包格式: `WP-S3-<MOD>-nn`（S3 开发包）/ `WP-S3-SYS-nn`（公共包）/ `WP-S3-DTS-01`（共享 DTS 草稿 CR 包）/ `H-REV-nn`（S2 复核/签批包）
 - 共同约束（每个 S3 包）: 只写本包“写入范围”；不得改 `ref/**`、`docs/requirements/**`、`docs/design/**`（CR/变更走 lead）；出口证据 = `host-test log`（含 gcc 退出码与 pass/fail 计数）或 build log，路径 `docs/evidence/build/<date>-<rev>/`（由 build-engineer 保存）；NOT_RUN 项不得写成通过。所有包均在 **M2 批准后**由 lead 派发（**M2 于 2026-12-27 签批通过（签批人 `Franke`），S3 可派发**；保留项: bcmdhd 未审阅〔文档级〕、R-3 有保留——阈值/时序空表，S3 不得写入无来源字面值）。
@@ -85,7 +85,7 @@
 - 状态: **已实现（W2）/待 S4 用例**——五模块各自 gcc 编译通过（实现报告）；**单测未跑**（UT 归 S4/test-engineer；不得记为 PASS）。
 - 已完成（21 项 = 20 WP + WIF-05 文档）: AUD `WP-S3-AUD-01…05`；IMU `WP-S3-IMU-01…04`；WIF `WP-S3-WIF-01…04` + `WP-S3-WIF-05`（bcmdhd 配置建议文档）；USB `WP-S3-USB-01…03`；BAT `WP-S3-BAT-01…04`。
 - 累计进度: W1 11 + W2 21 = **32 / 38 WP 已实现**；待派 **6**（W3: `WP-S3-CAM-01…05` + `WP-S3-DTS-01`）。
-- 设计裁定已落（design §12 G-W2-1…8；P 项 29→42〔复核后 44〕、UNK 34→36、A 9→10、ADR 14→17）: 契约/时基/错误码/约定见 `decisions.md` ADR-15…17（proposed 待 M3）。
+- 设计裁定已落（design §12 G-W2-1…8；P 项 29→42〔复核后 44〕、UNK 34→36、A 9→10、ADR 14→17）: 契约/时基/错误码/约定见 `decisions.md` ADR-15…17（M3 2026-12-27 通过后转 `accepted`）。
 - **W2 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w2.md`，build-engineer 写，本文件只引用）**: 结论 **条件通过（历史；已由轮次 2 delta 闭环 → 通过，见下）**——Critical 0 / Major 2 / Minor 1 / Nit 1；触发项 **7/8 通过，仅 IMU-03 FAIL**；FU-W2-01/02 复核通过（**CR-W2-01/02 可关闭**）；需先修 **F-1（IMU 队列 seqlock 屏障）、F-2（`mono_clock` ISR 安全，CR-W2-03）** 及 F-3 断言、F-4 nit，再由 fresh reviewer 只复核 delta 后才算 W2 出口通过。
 - **follow-up 清单（FU-W2-01/02/03 全部 done 并复核通过；待派 FU = 0）**:
 
@@ -110,6 +110,12 @@
 - 实现要点: CAM-01 来源/schema 校验（`cam_error.*`）+ 单一事件号表 `cam_log.h`；CAM-02 生成器 + CSV 样例（生成→编译证据 `w3/gen-compile.log`: 57 行/3532 字节/sha256，两轮 exit 0）；CAM-03 顺序校验 + 有限重试（触发项）；CAM-04 执行器 + mock HAL；CAM-05 加载/回退 + 温度 hook + 追溯导出；DTS-01 仅注释级修订，不编 DTB。
 - **W3 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w3.md`，build-engineer 写，本文件只引用）**: Critical 0 / Major 0 / Minor 3 / Nit 1；CAM-01…05 = **5/5 PASS**（CAM-03 触发项 PASS）；DTS-01 PASS（有保留：dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；**W3 出口 = 通过**（“可过（非阻断 minor 留 S4/delta 处理）”）；R-2/R-3 通过。
 - W3 minor/nit 修复（commit `4b008d2`）: minor-1 → 合并单一 CAM 事件号表（`cam_log.h`，seq 1..6 + temp 7/8）；minor-2 → known 值拒绝 UNSET 哨兵 + 结构一致性校验 + 共享来源 helper（`cam_error.*` 抽 helper 供生成器复用）；minor-3 → `docs/evidence/build/2026-12-27-w3/gen-compile.log` 归档；修复后编译两轮 exit 0 / 0 告警 / 44 对象（`w3/compile-2.log`）。**修复后无 fresh reviewer delta 复核记录**（W3 结论为非阻断 minor）→ 列 `m3-checklist.md` 保留项。
-- **出口结论**: **W2 出口 = 通过**（delta 轮次 2 后，见 §7）；**W3 出口 = 通过**（轮次 1，保留：dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；S3 代码完成 **38/38 WP**；M3 门见 `m3-checklist.md`（**签批栏待填，M3 未通过**）。
+- **出口结论**: **W2 出口 = 通过**（delta 轮次 2 后，见 §7）；**W3 出口 = 通过**（轮次 1，保留：dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；S3 代码完成 **38/38 WP**；M3 于 2026-12-27 签批通过（见 §9、`m3-checklist.md` v0.2）。
 - 写范围注: `src/camera/cam_log.h` 为 `src/camera/**` 内新增文件（`shared-resources.md` §3.1 模块目录归 driver-engineer，不构成越界；`m3-checklist.md` M3-EV-05 判定已满足）；后续 WP 清单可追记该文件，非阻断。
-- W3 遗留: CAM UNK（`UNK-CAM-06/07/09` 等）仍开放（见 `unknowns.md`）；`CR-W1-01…03` 待裁决；`ADR-15…17` 仍 proposed 待 M3 确认；AUD 断言 follow-up（`src/audio/aud_types.h`）未闭；**S4 待派**（`tests/host/**` 当前不存在；UT 42 条未写）。
+- W3 遗留: CAM UNK（`UNK-CAM-06/07/09` 等）仍开放（见 `unknowns.md`）；`CR-W1-01…03` 待裁决；`ADR-15…17` 随 M3 转 `accepted`；AUD 断言 follow-up（`src/audio/aud_types.h`）未闭；**S4 可派发、尚未派发**（`tests/host/**` 不存在；UT 42 条未写）。
+
+## 9. M3 签批（2026-12-27）与 S4 派发
+
+- **M3 通过**: 签批人 `Franke`（用户本人），日期 2026-12-27，结论“通过（接受所列保留项）”；签批栏见 `m3-checklist.md` v0.2 §4（已填）；物证 M3-EV-01…12 全部成立（已满足 9 / 有保留满足 2 / 部分满足 1 以保留项接受）。
+- 接受的保留项: ① EV-02 无对象产物 hash（以源码 sha256 + 可复现命令替代）；② EV-07 W3 minor 修复后未做 delta 复核；③ EV-09 DTS-01 dtc/DTB NOT_RUN + CR-W1-01…03 待裁决；④ AUD 断言 follow-up + S4 并发/交替覆写用例；⑤ ADR-15…17 于 M3 确认（已转 `accepted`）。
+- **S4 可派发**: lead 可派发 test-engineer；测试范围/写入范围 = `tests/host/**`（新建，当前不存在）+ `docs/test/cases/<模块>.md` + `docs/test/matrix.md`；输入 = `trace.md` §10 的 UT 42 条映射、§8 W3 遗留、`m3-checklist.md` §5 保留项 3–6、各模块 `unknowns.md` 开放 UNK（不得写死取值）；M4 出口由 driver-engineer 复核。**S4 尚未派发/开跑；UT 42 条未写；S5 真机维持 NOT_RUN；S6 未开始。**

@@ -1,6 +1,6 @@
 # S2 设计（PoC 切片）· WiFi 相机产品固件
 
-- 版本: v0.8（2026-12-27；S3 收口同步——**W2 出口=通过**（轮次 2 delta：F-1/F-2/F-3〔IMU、SYS〕/F-4 闭环，FU-W2-03 done）；**W3 出口=通过**（轮次 1，CAM-01…05 5/5 PASS、DTS-01 PASS 有保留）；§5/§12 的 FU/CR 旧状态已同步，轮次 1“条件通过”仅作历史注记）
+- 版本: v0.9（2026-12-27；**M3 签批通过**（`Franke`，2026-12-27，接受所列保留项）→ S4 可派发；W2 出口=通过（delta）/ W3 出口=通过；ADR-15…17 转 `accepted`；§5/§12 已同步）
 - 阶段: S2 设计（PoC 口径；**M2 已通过**——签批人 `Franke`，2026-12-27；S3 允许派发，见 `m2-checklist.md` v0.5）
 - owner: embedded-architect（#high）；验证方: hw-reviewer（#max，高风险触发模块）+ 人工 M2
 - 上游: `docs/requirements-assessment.md` v0.5（REQ/Q 编号、状态标签、P-01…P-06、EV-P1…EV-P6）、`docs/multi-agent-firmware-plan.md` v0.1（§2.2/§2.4/§2.5/§5/§6.1/§7/§8.2）、`docs/requirements/sdk-baseline-manifest.md` v0.1
@@ -14,7 +14,7 @@
 2. DTS 族裁定（ADR-01）: 用 **RV1126 非 B 版** `K:arch/arm/boot/dts/`（`rv1126.dtsi` 与 `rv1126-*.dts(i)`）；**排除** `K:arch/arm64/boot/dts/rockchip/rv1126b*`（RV1126B 另一代）。
 3. 基线只找到 CAM/共享（电源/时钟/pinmux）、AUD（I2S/PMIC codec）、LED、WIF（SDIO）、USB、BAT（gpio-charger 例）的 DTS 节点与驱动；**IMU 无任何 rv1126 DTS 节点** → 自建节点草稿（proposed）；**bcmdhd 在 `rv1126_defconfig:152` 未启用** → 仅给配置建议，不编造构建结果。
 4. 切片边界: 真机行为、吞吐/功耗/热/soak、UVC/MSC/UAC 实际功能、OTA、法规、量产门禁全部 **NOT_RUN / OUT**（§2.2）。
-5. 共享约束: 12 项 SR 资源（`shared-resources.md`）、17 条 ADR（`decisions.md`：13 accepted + 1 decided + 3 proposed〔ADR-15…17，W2 裁定，待 M3〕）、36 条设计 UNK（`unknowns.md`）、M2 物证 10 条（`m2-checklist.md`）。
+5. 共享约束: 12 项 SR 资源（`shared-resources.md`）、17 条 ADR（`decisions.md`：16 accepted + 1 decided〔ADR-12〕；ADR-15…17 于 M3 2026-12-27 通过后转 accepted）、36 条设计 UNK（`unknowns.md`）、M2 物证 10 条（`m2-checklist.md`）。
 6. 留给 hw-reviewer 的 8 条风险点（R-1…R-8）见 §11 与 `unknowns.md` §3。
 
 ## 1. 基线、DTS 族与约定
@@ -302,7 +302,7 @@
 | G-W2-7 AUD（`aud_prio_t` 未定义；`aud_gain_map_bind`/`aud_sm_apply_gain`/`aud_status_t` 未登记） | ① `aud_prio_t` 仅保证缺省占位 `AUD_PRIO_UNKNOWN`（P-AUD-05）；业务优先级取值 = UNK-AUD-08，无来源不赋值，新增取值须设计变更；② 登记 P-AUD-06（`aud_gain_map_bind` 注入缝，类 P-LED-08）、P-AUD-07（`aud_sm_apply_gain`）、P-AUD-08（`aud_status_t`） | §4.1、P-AUD-05…08、UNK-AUD-08 |
 | G-W2-8 结构常量是否登记（`aud_ring` 的 `(idx<<1)|busy` 打包、`BAT_PERCENT_MAX 100u`、`IMU_EVT_WIRE_VERSION/BYTES`） | **确认免 P/UNK 登记**（非硬件参数/非可配置时序，属内部表示、比例尺或 wire 表示常量；仍受“无来源硬件数值不得出现”约束）；文中各章已注 | 本节；§4.4/§5.1/§9.1 注 |
 
-- 计数（W2 裁定后；2026-12-27 W3 收口刷新，计数不变）: P 项 29 → **42**（W2 裁定 +13）→ **44**（复核追加 +2: P-IMU-06 队列 seqlock 契约、P-SYS-02 `mono_clock` ISR 安全契约）；UNK 34 → **36**（+UNK-AUD-08、UNK-IMU-09）；A 9 → **10**（+A-BAT-02）；ADR 14 → **17**（+ADR-15…17，均 proposed 待 M3）；follow-up: FU-W2-01/02/03 **全部 done 且复核通过**（FU-W2-03 经 delta 复核，commit `3520301`）→ 待派 FU = 0；CR **+3**（CR-W2-01/02 轮次 1、CR-W2-03 轮次 2 均已复核通过〔可关闭〕；CR-W1-01…03 待裁决）；WP 38/38 已实现（W1 11 + W2 21 + W3 6）。
+- 计数（W2 裁定后；2026-12-27 W3 收口刷新，计数不变）: P 项 29 → **42**（W2 裁定 +13）→ **44**（复核追加 +2: P-IMU-06 队列 seqlock 契约、P-SYS-02 `mono_clock` ISR 安全契约）；UNK 34 → **36**（+UNK-AUD-08、UNK-IMU-09）；A 9 → **10**（+A-BAT-02）；ADR 14 → **17**（+ADR-15…17；M3 2026-12-27 通过后转 `accepted` → 16 accepted + 1 decided）；follow-up: FU-W2-01/02/03 **全部 done 且复核通过**（FU-W2-03 经 delta 复核，commit `3520301`）→ 待派 FU = 0；CR **+3**（CR-W2-01/02 轮次 1、CR-W2-03 轮次 2 均已复核通过〔可关闭〕；CR-W1-01…03 待裁决）；WP 38/38 已实现（W1 11 + W2 21 + W3 6）。
 - W2 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w2.md`〔build-engineer 写〕）: 结论 **条件通过（历史；已由轮次 2 delta 闭环 → 通过）**（Critical 0 / Major 2 / Minor 1 / Nit 1；触发项 7/8 通过，仅 IMU-03 FAIL）——F-1 IMU 队列 seqlock 屏障（P-IMU-06）、F-2 `mono_clock` ISR 安全（P-SYS-02；CR-W2-03）、F-3 断言（IMU/SYS 侧闭环；AUD 侧 `src/audio/aud_types.h` 留 follow-up）、F-4 nit。**轮次 2（delta，fresh reviewer，commit `3520301`）: Critical 0 / Major 0 / Minor 0 / Nit 1；F-1/F-2/F-3〔IMU、SYS〕/F-4 全部闭环，出口=“可结清” → W2 出口 = 通过**（未闭: AUD 断言 follow-up、S4 并发/交替覆写用例，不阻塞）。
-- W3 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w3.md`）: Critical 0 / Major 0 / Minor 3 / Nit 1；CAM-01…05 5/5 PASS（CAM-03 触发项 PASS）；DTS-01 PASS（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）→ **W3 出口 = 通过**（“可过”）；3 minor + nit 已修（`4b008d2`：`cam_log.h` 单事件表、known 哨兵校验 + 共享来源 helper、`w3/gen-compile.log`；修复后两轮编译 exit 0 / 0 告警 / 44 对象，无修复后 delta 复核记录）；M3 门见 `m3-checklist.md`（待签）。
+- W3 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w3.md`）: Critical 0 / Major 0 / Minor 3 / Nit 1；CAM-01…05 5/5 PASS（CAM-03 触发项 PASS）；DTS-01 PASS（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）→ **W3 出口 = 通过**（“可过”）；3 minor + nit 已修（`4b008d2`：`cam_log.h` 单事件表、known 哨兵校验 + 共享来源 helper、`w3/gen-compile.log`；修复后两轮编译 exit 0 / 0 告警 / 44 对象，无修复后 delta 复核记录，已列为 M3 保留项并被接受）；**M3 于 2026-12-27 签批通过（`Franke`，接受所列保留项）→ S4 可派发**（`m3-checklist.md` v0.2；S4 尚未派发，UT 42 条未写）。
 - 纪律: 上述 P 项均非硬件数值；温度量纲为假设，阈值/周期/超时等仍禁字面值（R-3 保留项延续）。
