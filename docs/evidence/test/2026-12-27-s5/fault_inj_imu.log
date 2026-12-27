@@ -1,0 +1,17 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: IMU (INT-HFI-05)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj IMU
+# injection seam: imu_hal_mock_set_chip_id (wrong ID), imu_hal_mock_set_read_status (bus error), bad-length report parse
+# result: PASS (15 checks, exit 0); restore = correct id + IMU_OK -> new imu_probe READY
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=IMU
+=== INT-HFI-05 HFI-IMU ===
+inject: seam=imu_hal_mock_set_chip_id id=0x9999 (expected 0x1234)
+observe: status=IMU_ERR_ID state=DISABLED gate=closed id_mismatch=1 event=ID_MISMATCH
+observe: bad_len(5!=6) status=IMU_ERR_LEN err_len=1
+restore: id=0x1234 status=OK -> state=READY gate=open id_ok=2
+HFI-IMU PASS (15 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=15

@@ -1,0 +1,18 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: BAT (INT-HFI-08)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj BAT
+# injection seam: bat_charger_mock_set_status illegal combo (absent+charging); bat_charger_mock_set_nack (HAL read fault)
+# result: PASS (15 checks, exit 0); restore = clear nack -> next poll CHARGING/EXTERNAL
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=BAT
+=== INT-HFI-08 HFI-BAT ===
+inject: seam=bat_charger_mock_status present=0 charge_done=1 fault=0
+observe: status=ILLEGAL_STATUS state=FAULT power=UNKNOWN illegal_status=1 event=CHG_ILLEGAL fault=INVALID_ARG
+inject: seam=bat_charger_mock_nack present=1
+observe: status=CHARGER state_held=FAULT read_faults=1 event=HAL_FAULT fault=HAL
+restore: nack=0 -> state=CHARGING power=EXTERNAL
+HFI-BAT PASS (15 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=15

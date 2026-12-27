@@ -1,0 +1,18 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: USB (INT-HFI-07)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj USB
+# injection seam: usb_power_sink report returns COMMON_ERR_IO; VBUS bounce/cancel sample stream (debounce test vector 50)
+# result: PASS (23 checks, exit 0); restore = sink returns COMMON_OK -> pending report delivered
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=USB
+=== INT-HFI-07 HFI-USB ===
+inject: seam=usb_power_sink report_ret=IO
+observe: status=IO state=DETACHED report_pending=1 reports_failed=1
+restore: report_ret=OK report_pending=0 sink_calls=3 accepted=2
+inject: seam=usb_vbus_sm_post bounce_sequence present_ts=800,820,830
+observe: bounces=1 debounce_cancels=1 state=DETACHED
+HFI-USB PASS (23 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=23

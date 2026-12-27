@@ -1,0 +1,19 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: WIF (INT-HFI-06)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj WIF
+# injection seam: embedded fault_inject points "wif.ops.connect" and "wif.cred.erase" (wif_ops_mock / wif_cred_mock)
+# result: PASS (20 checks, exit 0); restore = armed point fires once -> subsequent connect/erase OK
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=WIF
+=== INT-HFI-06 HFI-WIF ===
+inject: point=wif.ops.connect code=HAL times=1
+observe: state=RECONNECTING connect_fail=1 reconnect=1 connect_calls=1
+restore: connect -> state=CONNECTED connect_ok=1
+inject: point=wif.cred.erase code=HAL times=1
+observe: status=IO state=FAILED cred_invalid=1 erase_failures=1 blob_present=1
+restore: erase -> state=UNPROVISIONED blob_present=0
+HFI-WIF PASS (20 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=20

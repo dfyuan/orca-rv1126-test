@@ -1,0 +1,17 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: AUD (INT-HFI-04)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj AUD
+# injection seam: shared fault_inject registry point "aud.open" (aud_sm_cfg.inject_reg; retry_limit test vector 1)
+# result: PASS (16 checks, exit 0); restore = fault_inject_disarm -> new aud_sm_open OK
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=AUD
+=== INT-HFI-04 HFI-AUD ===
+inject: point=aud.open code=HAL times=1
+observe: state=READY hal_failures=1 hal_retries=1 mock_open_calls=1
+observe: state=ERROR last_fault=HAL muted=1 error_entries=1 hal_failures=2 hal_retries=1
+restore: disarm -> state=READY last_fault=NONE
+HFI-AUD PASS (16 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=16

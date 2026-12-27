@@ -1,0 +1,61 @@
+mkdir -p build
+cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -pthread -I../../src/common -I../../src/led -I../../src/audio -I../../src/imu -I../../src/wifi -I../../src/usb -I../../src/battery -I../../src/camera -I../../src ../../src/common/common_types.c ../../src/common/evt_log.c ../../src/common/fault_inject.c ../../src/common/mono_clock.c ../../src/common/sys_init_order.c ../../src/common/watchdog_policy.c ../../src/led/led_policy.c ../../src/led/led_sink.c ../../src/led/led_sink_mock.c ../../src/led/led_sm.c ../../src/audio/aud_gain_map.c ../../src/audio/aud_hal_mock.c ../../src/audio/aud_ring.c ../../src/audio/aud_sm.c ../../src/audio/gain_map_tbl.c ../../src/imu/imu_events.c ../../src/imu/imu_hal_mock.c ../../src/imu/imu_irq.c ../../src/imu/imu_probe.c ../../src/imu/imu_queue.c ../../src/imu/imu_report.c ../../src/wifi/wif_cred.c ../../src/wifi/wif_cred_mock.c ../../src/wifi/wif_link.c ../../src/wifi/wif_ops_mock.c ../../src/wifi/wif_prov.c ../../src/wifi/wif_sm.c ../../src/usb/usb_desc.c ../../src/usb/usb_desc_tbl.c ../../src/usb/usb_power_if.c ../../src/usb/usb_vbus_sm.c ../../src/battery/bat_chg_sm.c ../../src/battery/bat_gauge.c ../../src/battery/bat_gauge_mock.c ../../src/battery/bat_hal_mock.c ../../src/battery/bat_lowbat.c ../../src/battery/bat_thermal.c ../../src/camera/cam_error.c ../../src/camera/cam_hal_mock.c ../../src/camera/cam_load.c ../../src/camera/cam_profile_gen.c ../../src/camera/cam_seq.c ../../src/camera/cam_seq_run.c ../../src/camera/cam_temp_hook.c fault_inj_main.c -o build/fault_inj -pthread
+./build/fault_inj
+# S5 host fault injection evidence (all modules) - 2026-12-27
+# author: test-engineer | env: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj
+# result: TOTAL: 8 modules, passed=8 failed=0 checks=129 (exit 0)
+# scope: host-side only; board/hardware items remain NOT_RUN
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+=== INT-HFI-01 HFI-SYS ===
+inject: point=watchdog.timeout code=TIMEOUT times=1
+observe: expired=true code=TIMEOUT fired=1 armed=0
+restore: disarm -> expired=0 armed=0
+HFI-SYS PASS (14 checks)
+=== INT-HFI-02 HFI-LED ===
+inject: seam=led_sink_guard virtual_step_ns=7
+observe: status=BLOCKED violations=1 fault=BLOCKED event=SINK_BLOCKED
+restore: step_ns=0 status=OK writes=2 violations=1
+HFI-LED PASS (8 checks)
+=== INT-HFI-03 HFI-CAM ===
+inject: seam=cam_hal_mock_inject step=2 result=FAIL times=2
+observe: status=OK steps_ok=5 retries=2 hal_calls=7 completed=1
+inject: seam=cam_hal_mock_inject step=2 result=FAIL times=3 (budget=2)
+observe: status=HAL steps_ok=2 steps_fail=1 retries=2 hal_calls=5 current_index=2 event=STEP_FAIL fault=HAL
+restore: clear injections -> status=OK steps_ok=5 hal_calls=5
+HFI-CAM PASS (18 checks)
+=== INT-HFI-04 HFI-AUD ===
+inject: point=aud.open code=HAL times=1
+observe: state=READY hal_failures=1 hal_retries=1 mock_open_calls=1
+observe: state=ERROR last_fault=HAL muted=1 error_entries=1 hal_failures=2 hal_retries=1
+restore: disarm -> state=READY last_fault=NONE
+HFI-AUD PASS (16 checks)
+=== INT-HFI-05 HFI-IMU ===
+inject: seam=imu_hal_mock_set_chip_id id=0x9999 (expected 0x1234)
+observe: status=IMU_ERR_ID state=DISABLED gate=closed id_mismatch=1 event=ID_MISMATCH
+observe: bad_len(5!=6) status=IMU_ERR_LEN err_len=1
+restore: id=0x1234 status=OK -> state=READY gate=open id_ok=2
+HFI-IMU PASS (15 checks)
+=== INT-HFI-06 HFI-WIF ===
+inject: point=wif.ops.connect code=HAL times=1
+observe: state=RECONNECTING connect_fail=1 reconnect=1 connect_calls=1
+restore: connect -> state=CONNECTED connect_ok=1
+inject: point=wif.cred.erase code=HAL times=1
+observe: status=IO state=FAILED cred_invalid=1 erase_failures=1 blob_present=1
+restore: erase -> state=UNPROVISIONED blob_present=0
+HFI-WIF PASS (20 checks)
+=== INT-HFI-07 HFI-USB ===
+inject: seam=usb_power_sink report_ret=IO
+observe: status=IO state=DETACHED report_pending=1 reports_failed=1
+restore: report_ret=OK report_pending=0 sink_calls=3 accepted=2
+inject: seam=usb_vbus_sm_post bounce_sequence present_ts=800,820,830
+observe: bounces=1 debounce_cancels=1 state=DETACHED
+HFI-USB PASS (23 checks)
+=== INT-HFI-08 HFI-BAT ===
+inject: seam=bat_charger_mock_status present=0 charge_done=1 fault=0
+observe: status=ILLEGAL_STATUS state=FAULT power=UNKNOWN illegal_status=1 event=CHG_ILLEGAL fault=INVALID_ARG
+inject: seam=bat_charger_mock_nack present=1
+observe: status=CHARGER state_held=FAULT read_faults=1 event=HAL_FAULT fault=HAL
+restore: nack=0 -> state=CHARGING power=EXTERNAL
+HFI-BAT PASS (15 checks)
+TOTAL: 8 modules, passed=8 failed=0 checks=129

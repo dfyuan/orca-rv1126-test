@@ -1,0 +1,16 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: SYS (INT-HFI-01)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj SYS
+# injection seam: shared fault_inject registry point "watchdog.timeout" (watchdog_policy_hook)
+# result: PASS (14 checks, exit 0); restore = fault_inject_disarm -> expired false
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=SYS
+=== INT-HFI-01 HFI-SYS ===
+inject: point=watchdog.timeout code=TIMEOUT times=1
+observe: expired=true code=TIMEOUT fired=1 armed=0
+restore: disarm -> expired=0 armed=0
+HFI-SYS PASS (14 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=14

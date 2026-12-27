@@ -8,6 +8,7 @@ CC ?= gcc
 ROOT := ../..
 BUILD := build
 BIN := $(BUILD)/host_tests
+FI_BIN := $(BUILD)/fault_inj
 
 SRC_DIRS := common led audio imu wifi usb battery camera
 SRCS := $(foreach d,$(SRC_DIRS),$(wildcard $(ROOT)/src/$(d)/*.c))
@@ -17,7 +18,7 @@ INC := $(foreach d,$(SRC_DIRS),-I$(ROOT)/src/$(d)) -I$(ROOT)/src
 CFLAGS := -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -pthread $(INC)
 LDFLAGS := -pthread
 
-.PHONY: all run compile clean
+.PHONY: all run compile fault_inj clean
 
 all: run
 
@@ -29,6 +30,14 @@ compile: $(BIN)
 
 run: $(BIN)
 	./$(BIN)
+
+# S5 host fault-injection driver (separate binary; not part of the 42 UT run).
+fault_inj: $(FI_BIN)
+	./$(FI_BIN)
+
+$(FI_BIN): $(SRCS) fault_inj_main.c
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS) $(SRCS) fault_inj_main.c -o $(FI_BIN) $(LDFLAGS)
 
 clean:
 	rm -rf $(BUILD)

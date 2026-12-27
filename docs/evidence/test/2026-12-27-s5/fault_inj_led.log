@@ -1,0 +1,16 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: LED (INT-HFI-02)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj LED
+# injection seam: led_sink_guard virtual-clock blocking sink (LED has no fault_inject_point_t; P-LED-08 policy table is a test vector)
+# result: PASS (8 checks, exit 0); restore = sink virtual step 0 -> next post OK
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=LED
+=== INT-HFI-02 HFI-LED ===
+inject: seam=led_sink_guard virtual_step_ns=7
+observe: status=BLOCKED violations=1 fault=BLOCKED event=SINK_BLOCKED
+restore: step_ns=0 status=OK writes=2 violations=1
+HFI-LED PASS (8 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=8

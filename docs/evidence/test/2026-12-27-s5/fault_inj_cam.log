@@ -1,0 +1,18 @@
+# S5 host fault injection evidence - 2026-12-27
+# module: CAM (INT-HFI-03)
+# author: test-engineer
+# environment: WSL Ubuntu 24.04.5 LTS, gcc 13.3.0, C11 + pthread
+# command: cd tests/host && make fault_inj && ./build/fault_inj CAM
+# injection seam: cam_hal_mock_inject (CAM_HAL_FAIL on step 2; retry budget test vector 2)
+# result: PASS (18 checks, exit 0); restore = cam_hal_mock_clear_injections -> rerun CAM_OK
+# scope: host-side only; no board/hardware run claimed
+S5 host fault-injection driver (plan W6 / matrix INT-HFI-01..08)
+filter: module=CAM
+=== INT-HFI-03 HFI-CAM ===
+inject: seam=cam_hal_mock_inject step=2 result=FAIL times=2
+observe: status=OK steps_ok=5 retries=2 hal_calls=7 completed=1
+inject: seam=cam_hal_mock_inject step=2 result=FAIL times=3 (budget=2)
+observe: status=HAL steps_ok=2 steps_fail=1 retries=2 hal_calls=5 current_index=2 event=STEP_FAIL fault=HAL
+restore: clear injections -> status=OK steps_ok=5 hal_calls=5
+HFI-CAM PASS (18 checks)
+TOTAL: 1 modules, passed=1 failed=0 checks=18
