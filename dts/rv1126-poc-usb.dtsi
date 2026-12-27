@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * rv1126-poc-usb.dtsi — PoC DTS 草稿（WP-S3-USB-04）
+ *
+ * 状态: PoC draft / proposed（非量产定稿；CR 提议片段）
+ * 依据: ADR-10（device 通用组合占位 P-USB-01；dwc3 dr_mode = "otg" 基线事实不改；
+ *       供电切换不实现）、ADR-01（RV1126 非 B 版 DTS 族）、ADR-03（数值占位）、
+ *       ADR-12（PoC 写白名单）、ADR-14（不触碰基线树）
+ * 占位: UNK-USB-06（VBUS 检测电路/供电切换时序）、UNK-USB-04（端点/带宽预算）、
+ *       P-USB-01（功能组合占位）、UNK-SHR-05（电源轨）、UNK-SHR-07（引脚占用）
+ * 共享资源: SR-08（插入检测 USB 上报 -> BAT 决策；USB 不实现限流/切换，R-4）、
+ *           SR-01（电源轨）、SR-03（pinmux）、SR-05（SoC 节点使能）、SR-06（共享 DTS CR）
+ * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ *
+ * 基线事实:
+ *   - usbdrd: K:arch/arm/boot/dts/rv1126.dtsi:2558（status disabled 在 :2566）
+ *   - usbdrd_dwc3: :2568（dr_mode = "otg" 在 :2572、maximum-speed 在 :2573、
+ *     phys = <&u2phy_otg> 在 :2574、status disabled 在 :2588）
+ *   - u2phy0: :1150（u2phy_otg :1161）；u2phy1: :1173（u2phy_host :1187）
+ *   - evb 使能例: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:1277-1314
+ */
+
+/* 复用 evb 使能例形状（:1277-1283）: u2phy0 = OTG PHY */
+&u2phy0 {
+	status = "okay";	/* proposed；使能属 SR-05/SR-06 CR */
+	/* vup-gpios（样例 :1279）: VBUS 检测引脚 = UNK-USB-06 + SR-03/UNK-SHR-07，引脚字面值不抄 */
+	u2phy_otg: otg-port {
+		status = "okay";
+	};
+};
+
+/* 复用 evb 使能例形状（:1307-1309） */
+&usbdrd {
+	status = "okay";
+};
+
+/* 复用 evb 使能例形状（:1311-1314）: device 通用组合占位 P-USB-01，不改 dr_mode */
+&usbdrd_dwc3 {
+	status = "okay";
+	extcon = <&u2phy0>;	/* 同样例 :1313；插入检测 -> USB 上报 -> BAT 决策（SR-08） */
+	/*
+	 * 功能组合 = P-USB-01（device 通用占位；UVC/MSC 描述符仅结构校验，NOT_RUN）；
+	 * 限流/供电切换不在此实现（USB-05 NOT_RUN；R-4）。
+	 */
+};
+
+/*
+ * 其余 evb 使能例形状（默认不纳入本 PoC device 切片，如需要经 SR-05/SR-06 CR）:
+ *   - host PHY: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:1285-1291（&u2phy1 host-port，
+ *     phy-supply 在 :1289 -> 轨归属 SR-01/UNK-SHR-05）
+ *   - host 控制器: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:1299-1301（&usb_host0_ehci）、
+ *     :1303-1305（&usb_host0_ohci）；节点定义 K:arch/arm/boot/dts/rv1126.dtsi:2592 / :2605
+ *   - 充电/供电侧 extcon 引用归属 BAT: K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:51（SR-08）
+ */

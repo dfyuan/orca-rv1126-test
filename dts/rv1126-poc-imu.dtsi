@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * rv1126-poc-imu.dtsi — PoC DTS 草稿（WP-S3-IMU-05）
+ *
+ * 状态: PoC draft / proposed（非量产定稿；CR 提议片段；本稿全部节点内容为占位注释，无实际 DTS 语句）
+ * 依据: ADR-07（基线无 IMU 节点 -> 自建节点草稿 + 驱动族占位，P-IMU-01）、
+ *       ADR-03（数值占位）、ADR-12（PoC 写白名单）、ADR-14（不触碰基线树）
+ * 占位: UNK-IMU-04（IMU 选型与驱动族）、UNK-IMU-05（I2C 总线/地址/中断 GPIO/供电轨）、
+ *       UNK-IMU-06（采样率/量程/事件阈值）、UNK-IMU-07（上报周期，时序量）
+ * 共享资源: SR-01（电源轨）、SR-03（pinmux）/ UNK-SHR-07（引脚占用表）、
+ *           SR-04（复位时序）、SR-06（共享 DTS CR）
+ * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ *
+ * 基线事实: K:arch/arm/boot/dts/ 下 rv1126* 基线无任何 IMU/iio 节点（R-5：不得引用不存在的标签）；
+ *           K:drivers/iio/imu/ 下候选驱动族存在（inv_icm42607 / inv_mpu6050 / inv_icm42670 /
+ *           inv_icm42600 / bmi160 / st_lsm6dsr，选型 = UNK-IMU-04）；
+ *           K:arch/arm/configs/rv1126_defconfig:303 仅 IIO=y，未见具体 IMU 驱动使能 -> 配置建议。
+ */
+
+/*
+ * &i2cN : 待确认 UNK-IMU-05
+ *   - N = 总线编号待原理图/板级 DTS 确认（SR-03 / UNK-SHR-07）；不得假设为已被 sensor 样例占用的
+ *     i2c1（R-2，K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:808-866）
+ *   - 节点形状（proposed，待选定驱动族后补齐；不写具体标签/地址/中断号/引脚）:
+ *
+ *   poc_imu: imu {
+ *       compatible  = "<UNK-IMU-04 选定驱动族>";   // ADR-07 / P-IMU-01
+ *       reg         = <UNK-IMU-05>;                // I2C 地址
+ *       interrupt-parent = <&gpioN>;               // 中断 GPIO 归属 UNK-IMU-05 / SR-03
+ *       interrupts  = <IRQ_TYPE_xxx>;              // 中断类型/编号 UNK-IMU-05
+ *       vdd-supply  = <&rail>;                     // 供电轨 UNK-IMU-05 / SR-01
+ *       status      = "disabled";
+ *   };
+ *
+ *   - 采样率/量程/事件阈值 = UNK-IMU-06；上报周期 = UNK-IMU-07（时序量，取得来源前不写数值）
+ *   - 中断引脚占用登记 = SR-03 / UNK-SHR-07（CR 审核）
+ *   - 在 UNK-IMU-05/04 关闭前不生成可被 &i2cN 引用的节点，避免凭空引用标签（R-5）
+ */

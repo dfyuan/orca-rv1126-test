@@ -14,6 +14,8 @@
  *   P-LED-03   preemption-stack depth ceiling: supplied by the caller as
  *              stack_capacity, no value is embedded here.
  *   P-LED-04   power-on/default action placeholder = all-off (safe default).
+ *   P-LED-08   policy table injection seam: led_policy_bind() with NULL =
+ *              built-in default table; injected entries stay symbolic.
  *   UNK-LED-03 LED channel/pin ids unsourced -> LED_ID_UNKNOWN.
  *   UNK-LED-04 pattern definitions (blink period/duty/brightness) unsourced ->
  *              LED_PATTERN_UNKNOWN, which the policy maps to LED_ACTION_OFF.
@@ -111,6 +113,15 @@ typedef struct {
     led_pattern_id_t pattern;
 } led_policy_entry_t;
 
+/* P-LED-08 injection seam: caller-supplied policy table (state -> priority ->
+ * pattern id). A NULL table wherever one is accepted selects the built-in
+ * default table (all patterns UNKNOWN, every state outputs OFF). Entries carry
+ * symbolic pattern ids only; no timing value belongs here (UNK-LED-04). */
+typedef struct {
+    const led_policy_entry_t *entries;
+    size_t count;
+} led_policy_tbl_t;
+
 extern const led_policy_entry_t led_policy_table[];
 extern const size_t led_policy_table_count;
 
@@ -120,6 +131,14 @@ const led_policy_entry_t *led_policy_for_state(led_state_t state);
 led_out_t led_policy_out_for_state(led_state_t state);
 /* P-LED-04 power-on/default action placeholder. */
 led_out_t led_policy_default_out(void);
+
+/* Table variants; `tbl == NULL` selects the default table. `valid` returns
+ * COMMON_OK for the default table, COMMON_ERR_INVALID_ARG when a non-NULL table
+ * has no entries or an entry with a non-display state, out-of-range priority
+ * or pattern, or a duplicate state. */
+common_status_t led_policy_tbl_valid(const led_policy_tbl_t *tbl);
+const led_policy_entry_t *led_policy_tbl_entry(const led_policy_tbl_t *tbl, led_state_t state);
+led_out_t led_policy_tbl_out_for_state(const led_policy_tbl_t *tbl, led_state_t state);
 
 /* ---------- Sink abstraction (led_sink.c / led_sink_mock.c) ---------- */
 
@@ -215,6 +234,7 @@ typedef struct {
     led_id_t led_id;
     led_sink_guard_t *guard; /* optional LED-04 guard */
     evt_log_t *log;          /* optional structured log */
+    const led_policy_tbl_t *policy; /* P-LED-08 seam; NULL = default table */
     led_sm_frame_t *stack;   /* caller storage; capacity = P-LED-03 config value */
     size_t stack_capacity;
     size_t depth;            /* frames[0] lowest precedence, frames[depth-1] winner */
@@ -226,6 +246,14 @@ typedef struct {
 common_status_t led_sm_init(led_sm_t *sm, const led_sink_ops_t *sink, void *sink_ctx,
                             led_id_t led_id, led_sm_frame_t *stack_storage,
                             size_t stack_capacity, led_sink_guard_t *guard, evt_log_t *log);
+
+/* P-LED-08 policy injection seam for one state machine. `tbl == NULL` restores
+ * the built-in default table, so led_sm_init() followed by no bind is exactly
+ * the default behaviour. Init-time only: once an event has resolved a winner
+ * the applied output was computed under the previous table, so a later bind is
+ * rejected with COMMON_ERR_INVALID_ARG and leaves the binding unchanged (a
+ * malformed table is rejected the same way). */
+common_status_t led_policy_bind(led_sm_t *sm, const led_policy_tbl_t *tbl);
 
 /* Boot behaviour (REQ-LED-03): writes the P-LED-04 default output once. */
 common_status_t led_sm_apply_default(led_sm_t *sm);

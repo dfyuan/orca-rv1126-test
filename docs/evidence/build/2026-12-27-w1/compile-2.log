@@ -1,0 +1,54 @@
+# S3 W1b build evidence — compile-2.log
+date_utc: 2026-12-27T04:14:22Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+wsl_distro: Ubuntu 24.04.5 LTS (Ubuntu-24.04)
+gcc_version: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+repo: /mnt/i/workspace/02-wifi-camera
+scope: W1 second batch — FU-LED-01 (src/led/**) + SYS-02 (src/common/watchdog_policy.*)
+objects: written to a mktemp dir outside the repo and discarded
+
+## changed/new source files in this batch
+src/led/led_types.h
+src/led/led_policy.c
+src/led/led_sm.c
+src/common/watchdog_policy.h
+src/common/watchdog_policy.c
+
+## sha256 (batch files)
+c7e132c7a5b4f34ef5e07a7bd763e5dbe27a4f9d5585accd868b3ad8424a6baf  src/led/led_types.h
+0f92cbbd71c2cec6ae57a3aac643471d0d9fbcef4ae92168afd6b6873c80738d  src/led/led_policy.c
+379e7e0721737d82f5cc15371d60677fb4b304bc0a92c0f6b77eb3dc2a9e0d9e  src/led/led_sm.c
+ba1b22034f046f06b9b4fec266662f7d6e816e57d7adbdc0fdf0f03c395e5bed  src/common/watchdog_policy.h
+333376c6d7a974dd0e9188b3cbd76397d1ed540abba13ec1a7f582cc3ff74298  src/common/watchdog_policy.c
+
+## sha256 (6 DTS drafts — NOT compiled, draft only)
+7527dded261d62af847634ced9e10d1d02365b929f35462a15b676f49078fda9  dts/rv1126-poc-led.dtsi
+8467df478c779dd2aaea7174d6e538e77b3b3fb6c0db50776d26355df8a1ac31  dts/rv1126-poc-cam.dtsi
+02a7c16100f8cd39015057202b6e5fbceb67d5b536350fe819cd6b06fd89ab15  dts/rv1126-poc-imu.dtsi
+026575c409ad57065dd36570c125d1946437ceb557c69a8da23137455fc92ee9  dts/rv1126-poc-wif.dtsi
+3d43aa5d64140998c0939df42b27302a96d3d44715f7131c8d026474658916ac  dts/rv1126-poc-usb.dtsi
+725049bb798799cfb622a4bfd0c64df46c2debf217263d889c18bcffd654b66b  dts/rv1126-poc-bat.dtsi
+
+## command 1
+cwd: /tmp/tmp.qp1tFZ7b4l (mktemp dir, outside repo)
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -c /mnt/i/workspace/02-wifi-camera/src/common/*.c /mnt/i/workspace/02-wifi-camera/src/led/*.c
+--- output ---
+--- end output ---
+exit_code: 0
+objects_produced: 10
+objects: common_types.o evt_log.o fault_inject.o led_policy.o led_sink.o led_sink_mock.o led_sm.o mono_clock.o sys_init_order.o watchdog_policy.o
+
+## command 2
+cwd: /tmp/tmp.qp1tFZ7b4l (mktemp dir, outside repo)
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wconversion -c /mnt/i/workspace/02-wifi-camera/src/common/*.c /mnt/i/workspace/02-wifi-camera/src/led/*.c
+--- output ---
+--- end output ---
+exit_code: 0
+objects_produced: 10
+
+## summary
+command_1_exit: 0
+command_2_exit: 0
+warning_lines: 0
+error_lines: 0
+dts_compile: NOT_RUN (drafts only; no dtc / DTB generation in W1)

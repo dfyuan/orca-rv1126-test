@@ -7,3 +7,9 @@
 - Smoke result reported by driver-engineer came from a temporary harness under %TEMP% (not in repo);
   it will be formalized by test-engineer in S4 (`tests/host/**`). Harness source is intentionally not committed here.
 - S3 exit "host-test log" status: compile log archived; formal per-case test results pending S4.
+
+## W1 second batch (2026-12-27, W1b)
+- Covers FU-LED-01 (`src/led/led_types.h`, `led_policy.c`, `led_sm.c`), SYS-02 (`src/common/watchdog_policy.{h,c}`), and 6 DTS drafts (`dts/rv1126-poc-{led,cam,imu,wif,usb,bat}.dtsi`).
+- Re-run on WSL Ubuntu-24.04 gcc 13.3.0: both commands exit 0, 10 objects each, 0 warnings / 0 errors (see `compile-2.log`, with sha256 of 5 source + 6 dts files).
+- DTS drafts are NOT compiled and no DTB generated — `dts_compile: NOT_RUN`; real board values still pending verification by hw-reviewer/owner.
+- Temporary smoke harness (pass=144 fail=0, driver-engineer report) is not committed; formal host tests remain S4.

@@ -1,0 +1,57 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * rv1126-poc-led.dtsi — PoC DTS 草稿（WP-S3-LED-04）
+ *
+ * 状态: PoC draft / proposed（非量产定稿；仅 CR 提议片段，经 CR 队列由共享 writer 合入）
+ * 依据: ADR-01（RV1126 非 B 版 DTS 族）、ADR-03（无来源不写字面数值）、
+ *       ADR-08（LED 状态机与输出解耦，gpio-leds 形态为默认 sink 占位）、
+ *       ADR-12（PoC 写白名单）、ADR-14（不触碰基线树）
+ * 占位: P-LED-02（gpio-leds 默认占位）、P-LED-04（上电默认 action）、
+ *       UNK-LED-03（LED 数量/通道/引脚/驱动形态）、UNK-LED-04（pattern 周期/占空比/亮度数值）、
+ *       UNK-LED-05（PWM/GPIO 通道归属与冲突）
+ * 共享资源: SR-03（pinmux）/ UNK-SHR-07（引脚占用表）、SR-06（共享 DTS CR）、
+ *           SR-11（LED 硬件唯一写者 = LED 模块）
+ * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN（ADR-02：仅文本草稿）
+ *
+ * 说明: 所有硬件字面值均不写入；引脚/通道待 UNK-LED-03 关闭并经 SR-03/SR-06 CR 登记。
+ *       LED 输出由 led_policy/led_sm 事件驱动（REQ-SHR-13），不设 linux,default-trigger。
+ */
+
+/ {
+	/*
+	 * 默认形态占位: gpio-leds（P-LED-02，proposed）
+	 * 结构形状取样例 K:arch/arm/boot/dts/rv1126-ai-cam-plus.dts:18-25（样例非选型）
+	 *   - work-led 的 gpios 在 :22，linux,default-trigger 在 :23；均不抄入本稿
+	 * 待确认:
+	 *   - LED 数量/通道/引脚 = UNK-LED-03
+	 *   - 上电默认输出 = P-LED-04（pattern 数值 UNK-LED-04；默认表全 UNKNOWN -> OFF）
+	 *   - 引脚占用登记 = UNK-SHR-07 / SR-03（CR 审核）
+	 */
+	poc_leds: poc-leds {
+		compatible = "gpio-leds";
+		status = "disabled";	/* PoC 草稿不使能；使能属 SR-05/SR-06 CR */
+
+		/*
+		 * 子节点形状占位（待 UNK-LED-03 关闭后展开）:
+		 *   led-<n> { gpios = <&gpioN RK_PXn GPIO_ACTIVE_xxx>; };  // 引脚字面值不给
+		 */
+	};
+};
+
+/*
+ * 备选形态: pwm-leds（非默认；若择此形态需 CONFIG_LEDS_PWM：
+ *   K:arch/arm/configs/rv1126_defconfig:266-269 为 LEDS 项、:306 为 PWM_ROCKCHIP，
+ *   未见 LEDS_PWM -> 需 defconfig 建议走 SR-06 CR）
+ * 形状取样例 K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:76-90（样例非选型）
+ *   - blue 用 pwm3（:79）、red 用 pwm2（:85）；周期/占空比字面值不抄（UNK-LED-04）
+ * PWM 节点定义: K:arch/arm/boot/dts/rv1126.dtsi:967（pwm0）、:991（pwm2）、:1003（pwm3）
+ *
+ * 跨模块冲突（不自行裁决，交 SR-03/UNK-LED-05/SR-06 CR）:
+ *   - pwm3 背光: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:42-44（pwms 在 :44）
+ *   - pwm0 vdd_npu: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:151-163（pwms 在 :153）
+ *   - 装配链视图（以合并后为准，CR 时重查）:
+ *       K:arch/arm/boot/dts/rv1126-evb-v13.dtsi:8-10（&backlight 改用 pwm0）、
+ *       :16-18（&pwm3 disabled）
+ *       K:arch/arm/boot/dts/rv1126-evb-v12.dtsi:8-9（/delete-node/ vdd-npu; vdd-vepu）
+ *   - 结论: pwm0/pwm2/pwm3 归属均未登记 -> UNK-LED-05 / R-2
+ */

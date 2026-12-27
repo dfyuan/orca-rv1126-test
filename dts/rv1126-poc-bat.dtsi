@@ -1,0 +1,62 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * rv1126-poc-bat.dtsi — PoC DTS 草稿（WP-S3-BAT-05）
+ *
+ * 状态: PoC draft / proposed（非量产定稿；CR 提议片段）
+ * 依据: ADR-11（gpio-charger 例作充电跟踪接口 P-BAT-02；电量计驱动/换算表占位 P-BAT-01）、
+ *       ADR-01（RV1126 非 B 版 DTS 族）、ADR-03（数值占位）、
+ *       ADR-12（PoC 写白名单）、ADR-14（不触碰基线树）
+ * 占位: UNK-BAT-04（充电 IC/限流映射数值）、UNK-BAT-05（电量计选型：总线/地址/中断与换算表）、
+ *       UNK-BAT-06（温度门限/低电阈值）、UNK-BAT-07（电池规格/热敏布置）、UNK-SHR-05/06（电源轨）
+ * 共享资源: SR-01（电源轨/PMIC 树）、SR-03（pinmux）、
+ *           SR-08（供电/插入检测权威：USB 上报、BAT 决策）、SR-09（低电保护/关机顺序）、
+ *           SR-06（共享 DTS CR）
+ * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ *
+ * 基线事实:
+ *   - gpio-charger 例: K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:41-52（样例非选型）
+ *   - 电量计（cw2015/cw2017/cw221x/bq25700/rk817_*）在 rv1126 基线无 DTS 节点 -> 自建节点占位
+ *   - PMIC/regulator 树（rk809 例）: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:590、:623-791
+ *     -> 归属 SR-01/UNK-SHR-06，不在本文件定义
+ */
+
+/ {
+	/*
+	 * 充电跟踪节点形状（P-BAT-02，proposed；样例 K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:41-52）
+	 *   - compatible = "gpio-charger"（:42）、charger-type（:46）
+	 *   - gpios（:45）、charge-status-gpios（:47）:     引脚 = UNK-BAT-04 / SR-03
+	 *   - charge-current-limit-gpios（:48-49）、
+	 *     charge-current-limit-mapping（:50）:          映射数值 = UNK-BAT-04（样例值不抄）
+	 *   - extcon（:51）:                                插入检测来源，SR-08（BAT 决策）
+	 *   - pinctrl（:43-44）:                            SR-03 / UNK-SHR-07
+	 * 固件仅跟踪状态、不控流（A-BAT-01：充电 IC 自主）；阈值 = UNK-BAT-06，不写数值。
+	 */
+	poc_charger: poc-charger {
+		compatible = "gpio-charger";
+		status = "disabled";	/* PoC 草稿不使能；使能属 SR-06 CR */
+	};
+
+	/*
+	 * 关机断电节点形状: gpio-poweroff（K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:54-59）
+	 *   - 低电保护/关机顺序归 BAT（SR-09，顺序: 业务落盘 -> 断 WiFi -> 停外设 -> 断电）
+	 *   - 引脚/属性待 UNK-BAT-07 + SR-03；本稿不定义节点（板级电源动作经 CR 登记）
+	 */
+};
+
+/*
+ * 电量计 I2C 节点占位（自建，proposed）
+ * &i2cN : 待确认 UNK-BAT-05
+ *   - N = 总线编号待原理图确认（SR-03 / UNK-SHR-07）
+ *   - 候选驱动族: cw2015 / cw2017 / cw221x / bq25700 / rk817_battery / rk817_charger
+ *     （K:drivers/power/supply/ 存在；选型 = UNK-BAT-05；换算表默认空）
+ *   - 节点形状（待选定后补齐，不写具体标签/地址/中断号）:
+ *
+ *   poc_gauge: fuel-gauge {
+ *       compatible = "<UNK-BAT-05 选定驱动族>";
+ *       reg        = <UNK-BAT-05>;
+ *       status     = "disabled";
+ *   };
+ *
+ *   - 地址/中断引脚 = UNK-BAT-05；引脚占用登记 = SR-03 / UNK-SHR-07
+ *   - 温度/低电阈值表 = UNK-BAT-06（表空 -> 运行时报“未配置”，不猜值）
+ */

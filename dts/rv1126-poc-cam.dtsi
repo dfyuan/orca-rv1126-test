@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
+/*
+ * rv1126-poc-cam.dtsi — PoC DTS 草稿（WP-S3-CAM-06）
+ *
+ * 状态: PoC draft / proposed（非量产定稿；CR 提议片段）
+ * 依据: ADR-01（RV1126 非 B 版 DTS 族）、ADR-03（数值占位）、
+ *       ADR-05（ov4689@36 例仅样例非选型，P-CAM-01）、
+ *       ADR-12（PoC 写白名单）、ADR-14（不触碰基线树）
+ * 占位: UNK-CAM-06（sensor 选型：型号/接口/通道）、UNK-CAM-07（上电/复位/时钟稳定延时与脉宽）、
+ *       UNK-CAM-08（寄存器初始化序列）、UNK-SHR-05/06（电源轨与上电顺序）、
+ *       UNK-SHR-07（引脚占用）、UNK-SHR-08（时钟频率/父子/门控）
+ * 共享资源: SR-01（电源轨）、SR-02（时钟）、SR-03（pinmux）、SR-04（复位时序）、
+ *           SR-05（SoC 节点使能）、SR-06（共享 DTS CR）
+ * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ *
+ * 说明: 仅给 sensor 节点结构形状；不写产品数值，不写寄存器/时钟频率/引脚/地址字面值。
+ *       i2c1 使能与 sensor 节点启用均属共享 writer 经 CR（SR-05/SR-06）。
+ */
+
+/*
+ * 总线: &i2c1（标签存在 K:arch/arm/boot/dts/rv1126.dtsi:1237；alias i2c1 在 :28）
+ * 冲突提醒（R-2，不自行裁决）: evb-v10 的 i2c1 上挂多个 sensor 样例
+ *   - ar0230@10  K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:812
+ *   - ov4689@36  K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:837
+ *   - os04a10@36 K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:866
+ * 最终总线/地址/引脚归属 = UNK-CAM-06 + UNK-SHR-07，经 SR-03/SR-06 CR 登记。
+ */
+
+&i2c1 {
+	/*
+	 * status / clock-frequency: 使能与总线频率属 SR-05/SR-06 与 UNK-SHR-08
+	 * （样例 K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:808-810，值不抄）。
+	 */
+
+	/*
+	 * sensor 节点占位（形状取 K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:837-864，ov4689@36，非选型）
+	 * 字段待填（全部待 UNK-CAM-06 / UNK-SHR-05/06/07/08 关闭）:
+	 *   - compatible / reg:                       UNK-CAM-06
+	 *   - clocks = <&cru CLK_MIPICSI_OUT> 形状（:840-841）: 频率/父时钟 UNK-SHR-08
+	 *   - avdd/dovdd/dvdd-supply 三路（:846-848）: 轨清单 UNK-SHR-05/06
+	 *   - pwdn-gpios（:849）/ reset-gpios（v12 :39-45）: 引脚 UNK-SHR-07
+	 *   - port/endpoint data-lanes（:857-862）:   通道数/通道 UNK-CAM-06，值不抄
+	 *   - 上电/复位/时钟稳定时序:                  UNK-CAM-07（顺序模型 A-CAM-01）
+	 */
+	poc_sensor: poc-sensor {
+		compatible = "UNK-CAM-06";	/* 待定占位，选定 sensor 后替换 */
+		status = "disabled";		/* PoC 草稿不使能；使能属 SR-06 CR */
+	};
+};
+
+/*
+ * 下游链路节点使能（SR-05，不在此文件启用；仅登记拟改点）:
+ *   - CSI D-PHY: K:arch/arm/boot/dts/rv1126.dtsi:1132（csi_dphy0）、:1141（csi_dphy1）；
+ *     使能例 K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:483-511（data-lanes 在 :497）
+ *   - MIPI CSI2: K:arch/arm/boot/dts/rv1126.dtsi:356（mipi_csi2）、:1895（mipi_csi2_hw）
+ *   - ISP / ISPP: K:arch/arm/boot/dts/rv1126.dtsi:1965（rkisp）、:2064（rkispp）；
+ *     使能例 K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:1145-1147（rkisp）、:1170-1174（rkispp）
+ *   - 以上使能均归共享 writer 经 CR（SR-05/SR-06），本稿不写 status = "okay"。
+ */

@@ -116,6 +116,21 @@ common_status_t led_sm_init(led_sm_t *sm, const led_sink_ops_t *sink, void *sink
     return COMMON_OK;
 }
 
+common_status_t led_policy_bind(led_sm_t *sm, const led_policy_tbl_t *tbl)
+{
+    if (sm == NULL)
+        return COMMON_ERR_INVALID_ARG;
+    /* Rebinding after a winner was resolved would leave the applied output
+     * computed under the previous table until some later winner change. */
+    if (sm->stats.winner_changes != 0)
+        return COMMON_ERR_INVALID_ARG;
+    common_status_t valid = led_policy_tbl_valid(tbl);
+    if (valid != COMMON_OK)
+        return valid;
+    sm->policy = tbl; /* NULL restores the default table */
+    return COMMON_OK;
+}
+
 common_status_t led_sm_apply_default(led_sm_t *sm)
 {
     if (sm == NULL || sm->sink == NULL)
@@ -167,9 +182,10 @@ common_status_t led_sm_post(led_sm_t *sm, const led_evt_t *evt)
             sm->stats.no_change++; /* repeated claim: idempotent */
             return COMMON_OK;
         }
-        const led_policy_entry_t *entry = led_policy_for_state(evt->state);
+        const led_policy_entry_t *entry = led_policy_tbl_entry(sm->policy, evt->state);
         if (entry == NULL) {
-            /* state_is_display() passed, so the policy table is incomplete. */
+            /* state_is_display() passed, so the active table (default or
+             * injected) has no entry for this state. */
             sm->stats.unknown_events++;
             log_emit(sm, LED_EVT_ID_UNKNOWN, FAULT_NOT_CONFIGURED,
                      ((uint32_t)evt->level << 8) | (uint32_t)evt->source, (uint32_t)evt->state);
@@ -229,7 +245,8 @@ common_status_t led_sm_post(led_sm_t *sm, const led_evt_t *evt)
         flags |= LED_SM_FLAG_RESTORE | LED_SM_FLAG_DEFAULT;
     }
 
-    led_out_t new_out = has_new ? led_policy_out_for_state(new_top.state) : led_policy_default_out();
+    led_out_t new_out = has_new ? led_policy_tbl_out_for_state(sm->policy, new_top.state)
+                                : led_policy_default_out();
     sm->stats.winner_changes++;
     log_emit(sm, LED_EVT_ID_ARBITRATE, FAULT_NONE, pack_winner(has_new ? &new_top : NULL),
              pack_out(flags, new_out));

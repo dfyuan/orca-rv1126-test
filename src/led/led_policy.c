@@ -35,12 +35,8 @@ led_out_t led_policy_default_out(void)
     return out;
 }
 
-led_out_t led_policy_out_for_state(led_state_t state)
+static led_out_t out_for_entry(const led_policy_entry_t *entry)
 {
-    const led_policy_entry_t *entry = led_policy_for_state(state);
-    if (entry == NULL)
-        return led_policy_default_out();
-
     led_out_t out = { LED_ACTION_BLINK_PATTERN, entry->pattern };
     switch (entry->pattern) {
     case LED_PATTERN_ON:
@@ -56,4 +52,53 @@ led_out_t led_policy_out_for_state(led_state_t state)
         /* Unsourced pattern definition: output the safe OFF action. */
         return led_policy_default_out();
     }
+}
+
+common_status_t led_policy_tbl_valid(const led_policy_tbl_t *tbl)
+{
+    if (tbl == NULL)
+        return COMMON_OK; /* NULL selects the default table */
+    if (tbl->entries == NULL || tbl->count == 0)
+        return COMMON_ERR_INVALID_ARG;
+    for (size_t i = 0; i < tbl->count; ++i) {
+        const led_policy_entry_t *entry = &tbl->entries[i];
+        if ((unsigned)entry->state <= (unsigned)LED_STATE_NONE ||
+            (unsigned)entry->state >= (unsigned)LED_STATE_COUNT)
+            return COMMON_ERR_INVALID_ARG;
+        if ((unsigned)entry->priority >= (unsigned)LED_PRIO_COUNT)
+            return COMMON_ERR_INVALID_ARG;
+        if ((unsigned)entry->pattern >= (unsigned)LED_PATTERN_COUNT)
+            return COMMON_ERR_INVALID_ARG;
+        for (size_t j = 0; j < i; ++j) {
+            if (tbl->entries[j].state == entry->state)
+                return COMMON_ERR_INVALID_ARG;
+        }
+    }
+    return COMMON_OK;
+}
+
+const led_policy_entry_t *led_policy_tbl_entry(const led_policy_tbl_t *tbl, led_state_t state)
+{
+    if (tbl == NULL)
+        return led_policy_for_state(state);
+    if (tbl->entries == NULL)
+        return NULL;
+    for (size_t i = 0; i < tbl->count; ++i) {
+        if (tbl->entries[i].state == state)
+            return &tbl->entries[i];
+    }
+    return NULL;
+}
+
+led_out_t led_policy_tbl_out_for_state(const led_policy_tbl_t *tbl, led_state_t state)
+{
+    const led_policy_entry_t *entry = led_policy_tbl_entry(tbl, state);
+    if (entry == NULL)
+        return led_policy_default_out();
+    return out_for_entry(entry);
+}
+
+led_out_t led_policy_out_for_state(led_state_t state)
+{
+    return led_policy_tbl_out_for_state(NULL, state);
 }
