@@ -1,6 +1,6 @@
 # S2 设计决策记录（decisions / ADR）· PoC 口径
 
-- 版本: v0.8（2026-12-27；**M3 签批通过（`Franke`，2026-12-27）→ ADR-15/16/17 由 `proposed` 转 `accepted`**；状态分布: 16 accepted + 1 decided〔ADR-12〕+ 0 proposed；**v0.8: S4 完成（42/42 UT，`e60cc06`）与 M4 2026-12-27 签批通过（`Franke`，接受 §4 保留项）——ADR 无变更，仍为 16 accepted + 1 decided**）；owner: embedded-architect（#high）
+- 版本: v0.9（2026-12-27；**M3 签批通过（`Franke`，2026-12-27）→ ADR-15/16/17 由 `proposed` 转 `accepted`**；状态分布: 16 accepted + 1 decided〔ADR-12〕+ 0 proposed；**v0.8: S4 完成（42/42 UT，`e60cc06`）与 M4 2026-12-27 签批通过（`Franke`，接受 §4 保留项）——ADR 无变更，仍为 16 accepted + 1 decided**；**v0.9: S5 host 子集完成（HFI 8/8，129 checks，`4b36f02`）+ M5 2026-12-27 签批（附条件通过）→ S6 可进入——ADR 无变更，仍为 16 accepted + 1 decided〔ADR-12〕+ 0 proposed**）；owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`docs/design/shared-resources.md` v0.1、`docs/requirements-assessment.md` v0.5
 - 约定: 状态 = `proposed`（待 hw-reviewer/M2 确认）、`decided`（用户已决，如 ADR-12 用户 2026-12-27 决议）或 `accepted`（已被 M2 正式接受；M2 于 2026-12-27 签批通过后，原 proposed 的 13 条 ADR 均转 accepted）；M2 后新增的 ADR（如 ADR-15…17）以 `proposed` 记录，待 M3 确认；**M3 于 2026-12-27 签批通过（`Franke`，接受所列保留项）后，ADR-15…17 转 `accepted`**（当前分布: 16 accepted + 1 decided〔ADR-12〕）；每个决策写备选（含取舍理由）与影响，不把假设升级为事实。
 

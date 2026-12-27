@@ -1,9 +1,9 @@
 # S5 集成矩阵（PoC 口径）· docs/integration/matrix
 
-- 版本: v0.1（2026-12-27，**骨架；未执行**）；owner: embedded-architect（#high）；状态列由 test-engineer 在 S5 执行时更新（每次更新须附 `docs/integration/record.md` 条目与证据路径）
-- 上游: `docs/integration/plan.md` v0.1、`docs/design/m4-checklist.md` v0.2、`docs/design/trace.md` v0.4、`docs/design/shared-resources.md` v0.9、`docs/evidence/test/2026-12-27-s4/run.log`
-- 口径: 状态列仅 {PASS, FAIL, BLOCKED, NOT_RUN, N/A}；**本矩阵全部条目 = NOT_RUN**（无任何 S5 执行）；“S4 基准（host）”列只引用已归档的 S4 结果（42/42 UT PASS），不表示 S5 集成通过；真机项缺失条件见 `plan.md` §5。
-- 与 plan §8.1 的偏差: plan 约定矩阵在 `docs/test/matrix.md`；本 PoC 置于 `docs/integration/matrix.md`（待确认/在 M5 接受偏差，见 `plan.md` §9）。
+- 版本: v0.2（2026-12-27，**S5 主机侧子集已执行；M5 已签批（附条件通过）**）；owner: embedded-architect（#high）；状态列由 test-engineer 在 S5 执行时更新（每次更新须附 `docs/integration/record.md` 条目与证据路径）；**v0.2: HFI 状态列与 `record.md` 口径同步（INT-HFI-01…08 = 主机侧已执行〔host PASS，129 checks〕；其余 45 项 NOT_RUN）**
+- 上游: `docs/integration/plan.md` v0.2、`docs/integration/record.md` v0.1、`docs/evidence/test/2026-12-27-s5/**`、`docs/design/m5-checklist.md` v0.2、`docs/design/trace.md` v0.5、`docs/design/shared-resources.md` v1.0
+- 口径: 状态列仅 {PASS, FAIL, BLOCKED, NOT_RUN, N/A}；非 HFI 45 项 = **NOT_RUN**（未测）；**HFI 8 项（INT-HFI-01…08）= 主机侧已执行**（host 8/8 PASS、129 checks，`record.md` §4 / `docs/evidence/test/2026-12-27-s5/fault_inj_<mod>.log`），按 `record.md` 口径不计真机 PASS、不构成上板结论；“S4 基准（host）”列只引用已归档的 S4 结果（42/42 UT PASS），不表示 S5 集成通过；真机项缺失条件见 `plan.md` §5。
+- 与 plan §8.1 的偏差: plan 约定矩阵在 `docs/test/matrix.md`；本 PoC 置于 `docs/integration/matrix.md`——**已由 M5 签批（2026-12-27，附条件通过）接受**（定稿见 `plan.md` v0.2 §10）。
 
 ## 1. 跨模块 / 共享（SYS 与运行时权威）
 
@@ -95,22 +95,25 @@
 | INT-DTS-01 | 共享 DTS | 6 份 `dts/rv1126-poc-*.dtsi`（323 行）dtc/DTB 编译与合入 | SR-03/04/05/06、REQ-SHR-05、ADR-12/14 | 无（草稿仅文本） | NOT_RUN | dtc/DTB NOT_RUN + CR-W1-01/02/03 未裁决 |
 | INT-DTS-02 | 共享资源表 | SR-03 引脚占用表（UNK-SHR-07）+ SR-01/02 轨/时钟表（UNK-SHR-05/06/08） | SR-01/02/03、UNK-SHR-05/06/07/08 | 无 | NOT_RUN | 占用表输入缺（原理图/选型） |
 
-## 10. 每模块主机故障注入记录（C5；8 模块各 ≥1 条）
+## 10. 每模块主机故障注入记录（C5；8 模块各 ≥1 条）——v0.2 主机侧已执行
 
 | 集成项 ID | 模块 | 要求 | 关联判据 | S4 基准（host） | S5 状态 | 原因 / 解锁条件 |
 |---|---|---|---|---|---|---|
-| INT-HFI-01 | SYS | ≥1 条主机故障注入记录（`fault_inject` 点注入+恢复） | C5 | 无（S4 有 UT-SYS-03 PASS，但非 S5 集成记录） | NOT_RUN | 未派发/未执行（无硬件即可执行） |
-| INT-HFI-02 | LED | ≥1 条主机故障注入记录 | C5 | 无 | NOT_RUN | 同上 |
-| INT-HFI-03 | CAM | ≥1 条主机故障注入记录（HAL 注入/重试） | C5 | 无 | NOT_RUN | 同上 |
-| INT-HFI-04 | AUD | ≥1 条主机故障注入记录（NACK/溢出） | C5 | 无 | NOT_RUN | 同上 |
-| INT-HFI-05 | IMU | ≥1 条主机故障注入记录（坏包/溢出/错 ID） | C5 | 无 | NOT_RUN | 同上 |
-| INT-HFI-06 | WIF | ≥1 条主机故障注入记录（NACK/凭据擦除） | C5 | 无 | NOT_RUN | 同上 |
-| INT-HFI-07 | USB | ≥1 条主机故障注入记录（去抖/上报幂等） | C5 | 无 | NOT_RUN | 同上 |
-| INT-HFI-08 | BAT | ≥1 条主机故障注入记录（非法组合→FAULT/关机顺序） | C5 | 无 | NOT_RUN | 同上 |
+| INT-HFI-01 | SYS | ≥1 条主机故障注入记录（`fault_inject` 点注入+恢复） | C5 | 无（S4 有 UT-SYS-03 PASS，但非 S5 集成记录） | 主机侧已执行（host PASS，14 checks） | 注入点 `watchdog.timeout`；`record.md` §4 / `fault_inj_sys.log`；真机故障注入 NOT_RUN（缺真机） |
+| INT-HFI-02 | LED | ≥1 条主机故障注入记录 | C5 | 无 | 主机侧已执行（host PASS，8 checks） | `led_sink_guard` 虚拟时钟阻塞 sink；`record.md` §4 / `fault_inj_led.log`；真机 NOT_RUN |
+| INT-HFI-03 | CAM | ≥1 条主机故障注入记录（HAL 注入/重试） | C5 | 无 | 主机侧已执行（host PASS，18 checks） | `cam_hal_mock_inject` step 2 FAIL；`record.md` §4 / `fault_inj_cam.log`；真机 NOT_RUN |
+| INT-HFI-04 | AUD | ≥1 条主机故障注入记录（NACK/溢出） | C5 | 无 | 主机侧已执行（host PASS，16 checks） | 注入点 `aud.open`；`record.md` §4 / `fault_inj_aud.log`；真机 NOT_RUN |
+| INT-HFI-05 | IMU | ≥1 条主机故障注入记录（坏包/溢出/错 ID） | C5 | 无 | 主机侧已执行（host PASS，15 checks） | `imu_hal_mock_set_chip_id`/`set_read_status` + 坏长度；`record.md` §4 / `fault_inj_imu.log`；真机 NOT_RUN |
+| INT-HFI-06 | WIF | ≥1 条主机故障注入记录（NACK/凭据擦除） | C5 | 无 | 主机侧已执行（host PASS，20 checks） | 注入点 `wif.ops.connect`、`wif.cred.erase`；`record.md` §4 / `fault_inj_wif.log`；真机 NOT_RUN |
+| INT-HFI-07 | USB | ≥1 条主机故障注入记录（去抖/上报幂等） | C5 | 无 | 主机侧已执行（host PASS，23 checks） | power sink `COMMON_ERR_IO` + VBUS 抖动/取消样本；`record.md` §4 / `fault_inj_usb.log`；真机 NOT_RUN |
+| INT-HFI-08 | BAT | ≥1 条主机故障注入记录（非法组合→FAULT/关机顺序） | C5 | 无 | 主机侧已执行（host PASS，15 checks） | `bat_charger_mock_set_status` 非法组合 + `set_nack`；`record.md` §4 / `fault_inj_bat.log`；真机 NOT_RUN |
 
-## 11. 汇总（2026-12-27，v0.1）
+注（v0.2）: 8 项均为主机侧合成故障注入（`make fault_inj` → `TOTAL: 8 modules, passed=8 failed=0 checks=129`，exit 0；`docs/evidence/test/2026-12-27-s5/fault_inj_all.log`）；“主机侧已执行”= `record.md` 口径（host PASS），**不是**状态集内的真机 PASS，不构成上板结论。仅 SYS/AUD/WIF 存在共享 `fault_inject_point_t`；LED/CAM/IMU/USB/BAT 使用既有 mock/guard 缝（未新增 `src/**` 注入点）。
 
-- 集成项合计 **53** 项（SYS/跨模块 13、LED 3、CAM 5、AUD 4、IMU 4、WIF 6、USB 4、BAT 4、DTS 2、HFI 8）：**PASS 0 / FAIL 0 / BLOCKED 0 / NOT_RUN 53 / N/A 0**。
+## 11. 汇总（2026-12-27，v0.2；M5 已签批）
+
+- 集成项合计 **53** 项（SYS/跨模块 13、LED 3、CAM 5、AUD 4、IMU 4、WIF 6、USB 4、BAT 4、DTS 2、HFI 8）：**状态集内 PASS 0 / FAIL 0 / BLOCKED 0 / NOT_RUN 45 / N/A 0**；另 **HFI 8 项主机侧已执行（host PASS，129 checks；`record.md` §3/§4）**。
 - REQ 覆盖: S5 侧 22 条 NOT_RUN REQ（真机阶段）在表中均有对应行（CAM-01/03/04/05/08、AUD-01/03、IMU 精度部分、WIF-01/03/05/06、USB-01/02/03/05/07/08、BAT-06、SYS-01…04）；OUT 10 条不在矩阵（见 `trace.md` §10）。
-- 解锁前置: 真机/仪器（Q-34 已删，PoC 无）、硬件选型与 datasheet（UNK-\*）、CR-W1-01…03 裁决、SR 数值/占用表（UNK-SHR-05/06/07/08）、是否派发主机 HFI（C5）——详见 `docs/integration/plan.md` §5/§9。
-- CR 引用: CR-W2-01/02/03 已复核通过（已关闭，`shared-resources.md` v0.9 §3.3）；CR-W1-01/02/03 待裁决（§3.2）。
+- 解锁前置: 真机/仪器（Q-34 已删，PoC 无）、硬件选型与 datasheet（UNK-\*）、CR-W1-01…03 裁决、SR 数值/占用表（UNK-SHR-05/06/07/08）、烧录/串口/adb 板级环境——详见 `docs/integration/plan.md` §5 与 `docs/release/not-run-register.md`。
+- CR 引用: CR-W2-01/02/03 已复核通过（已关闭，`shared-resources.md` v1.0 §3.3）；CR-W1-01/02/03 待裁决（§3.2，M5 签批接受为保留/阻塞 NOT_RUN）。
+- M5 状态: **通过（附条件）**（签批人 `Franke`，2026-12-27；`m5-checklist.md` v0.2 §4）；0 项计入真机 PASS；真机/板级项全部 NOT_RUN；**不得作为量产发布**。

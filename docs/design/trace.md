@@ -1,6 +1,6 @@
 # S2 追踪表（trace）· REQ → 设计 → 工作包 → 验证 → 证据（PoC 切片）
 
-- 版本: v0.4（2026-12-27；S3 W2 delta / W3 完成同步；M3 2026-12-27 通过 → S4 可派发，§10 同步；**v0.4: S4 完成（42/42 UT，`e60cc06`）+ M4 2026-12-27 签批通过同步——行内“待 S4 用例”改“已通过 S4（42/42）/M4”，§10 追记 S4/M4 与 `docs/test/*` 缺失（M4 保留项接受）**）；owner: embedded-architect（#high）
+- 版本: v0.5（2026-12-27；S3 W2 delta / W3 完成同步；M3 2026-12-27 通过 → S4 可派发，§10 同步；**v0.4: S4 完成（42/42 UT，`e60cc06`）+ M4 2026-12-27 签批通过同步——行内“待 S4 用例”改“已通过 S4（42/42）/M4”，§10 追记 S4/M4 与 `docs/test/*` 缺失（M4 保留项接受）**；**v0.5: S5 host 子集完成（HFI 8/8，129 checks，`4b36f02`）+ M5 2026-12-27 签批（附条件通过）→ 补 §11 HFI 映射行；REQ 行状态不变（真机 NOT_RUN）**）；owner: embedded-architect（#high）
 - 上游: `docs/requirements-assessment.md` v0.5（REQ 89 条及状态）、`docs/design/design.md` v0.1（§3–§9 模块章、§10 共享）、`shared-resources.md`（SR-01…12）、`handoff.md`（WP-S3-*）、`unknowns.md`（UNK/A-*）、`m2-checklist.md`（D-EV）
 - 状态口径: A* = proposed 来源假设；A = 方案默认/主机可测；NOT_RUN = PoC 不验证（真机阶段）；OUT = PoC 范围外。NOT_RUN/OUT 无 UT 通过判据，仅登记去向（C1/C7 要求有状态、验证/证据形式，不要求 PASS）。
 
@@ -149,4 +149,22 @@
 - **S3 W1 已实现（2026-12-27；S4 已通过 42/42 / M4 通过）**: WP-S3-SYS-01、SYS-02、LED-01、LED-02、LED-03（+FU-LED-01）、LED-04、CAM-06、IMU-05、WIF-06、USB-04、BAT-05（共 11 包）；状态记为“已实现（W1）/已通过 S4（42/42）/M4”。W1 六份 DTS 草稿（`dts/rv1126-poc-*.dtsi`）仅文本、未跑 dtc/DTB（NOT_RUN），登记的 3 组冲突见 `shared-resources.md` §3.2 CR-W1-01…03（待裁决）。
 - **S3 W2 已实现（2026-12-27；S4 已通过 42/42 / M4 通过）**: 20 WP + WIF-05 文档（AUD-01…05、IMU-01…04、WIF-01…05、USB-01…03、BAT-01…04）；相关行已标“已实现（W2）/已通过 S4（42/42）/M4”。累计 32/38 WP；待派 6（CAM-01…05、WP-S3-DTS-01）。W2 裁定见 `design.md` §12（G-W2-1…8；ADR-15…17）；follow-up: **FU-W2-01、FU-W2-02 已实现（done）并复核通过（CR-W2-01/02 已关闭）**——FU-W2-01（`src/common/power_evt.h` 契约头 + 别名化 + `bat_power_sink_ops()`）、FU-W2-02（`COMMON_ERR_IO`；WIF NACK→`COMMON_ERR_IO`+`FAULT_HAL`）；**FU-W2-03 已实现（done）并经 delta 复核通过**（commit `3520301`；F-1 队列 seqlock 屏障 + 元数据原子、F-2 `mono_clock` ISR 安全〔CR-W2-03〕、F-3 断言〔IMU/SYS 闭环；AUD 侧 `src/audio/aud_types.h` 的 lock-free `_Static_assert` 已于 S4 commit `e60cc06` 补齐 → 闭环〕、F-4 nit；P-IMU-06、P-SYS-02）；**W2 复核轮次 1（`docs/design/hw-review-w2.md`）: 条件通过（历史）——Critical 0 / Major 2 / Minor 1 / Nit 1；触发项 7/8（仅 IMU-03 FAIL）；轮次 2（delta，fresh reviewer）: Critical 0 / Major 0 / Minor 0 / Nit 1，F-1…F-4 闭环，出口=可结清 → W2 出口=通过**（当时未闭的 AUD 断言 follow-up 与 S4 并发/交替覆写用例现已分别由 `e60cc06`〔`aud_types.h` 断言〕与 S4 UT-IMU-03/04/05/06 PASS 关闭）；CR 见 `shared-resources.md` §3.3（CR-W2-01/02/03 均已复核通过（已关闭））。
 - **S3 W3 已实现（2026-12-27；gcc 两轮 44 对象 exit 0 / 0 告警〔`docs/evidence/build/2026-12-27-w3/compile-2.log`〕；S4 已通过 42/42 / M4 通过）**: 6 WP（CAM-01…05 + WP-S3-DTS-01；6 份 `dts/rv1126-poc-*.dtsi` 汇总 323 行，草稿未合入、不编 DTB〔NOT_RUN〕）；累计 **38/38 WP**、待派 WP 0；上表 CAM 行与 IMU 行已同步“已实现（W3/W2）/已通过 S4（42/42）/M4”。**W3 复核轮次 1（`docs/design/hw-review-w3.md`）: Critical 0 / Major 0 / Minor 3 / Nit 1，CAM-01…05 5/5 PASS（CAM-03 触发 PASS）、DTS-01 PASS（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）→ W3 出口=通过（可过）**；3 minor + nit 已修（`4b008d2`: `cam_log.h` 单事件表、known 哨兵校验 + 共享来源 helper、`w3/gen-compile.log` 证据；修复后无 reviewer delta 记录 → `m3-checklist.md` 保留项，已被 M3 接受）；`ADR-15…17` 随 M3 转 `accepted`；**M3 于 2026-12-27 签批通过（`Franke`，接受所列保留项）→ S4 可派发**（`m3-checklist.md` v0.2）。**S4 完成（2026-12-27，`e60cc06`）**: 42/42 UT PASS（断言 2716，`docs/evidence/test/2026-12-27-s4/run.log` 89 行 + `notes.md` 10 行），`tests/host` 13 文件；期间修 UT-IMU-04 高水位钳位（`src/imu/imu_queue.c`）并补 AUD lock-free 断言（`src/audio/aud_types.h`）。**M4 于 2026-12-27 签批通过（`Franke`，结论“通过，接受 §4 所列保留项”）→ S5 可派发（PoC 口径：真机/板级 NOT_RUN）**（`m4-checklist.md` v0.2；M4-EV-12 独立复核未满足但被签批接受、`docs/test/*` 缺失与证据路径偏差被接受）。
-- 待补（S5/后续）: ST-NN 真机用例文件与实测（S5 NOT_RUN 登记；缺真机/仪器/硬件资料）、`docs/test/cases/<模块>.md` 与 `docs/test/matrix.md`（M4 保留项已接受；S5 侧拟以 `docs/integration/` 骨架承接，见 `docs/integration/plan.md`）；DTS 草稿 dtc/DTB 仍 NOT_RUN、CR-W1-01…03 待裁决；开放 UNK（UNK-AUD-08、UNK-IMU-09 等）。AUD 断言 follow-up 已闭（`e60cc06`）。
+- 待补（S5/后续）: ST-NN 真机用例文件与实测（S5 NOT_RUN 登记；缺真机/仪器/硬件资料）、`docs/test/cases/<模块>.md` 与 `docs/test/matrix.md`（M4 保留项已接受；S5 侧以 `docs/integration/` 承接，M5 签批接受偏差）；DTS 草稿 dtc/DTB 仍 NOT_RUN、CR-W1-01…03 待裁决；开放 UNK（UNK-AUD-08、UNK-IMU-09 等）。AUD 断言 follow-up 已闭（`e60cc06`）。
+- **S5 完成（2026-12-27，host 子集，commit `4b36f02`）与 M5 签批（附条件通过）**: host HFI 8/8 模块 PASS、129 checks（`docs/evidence/test/2026-12-27-s5/fault_inj_all.log`）；S4 42/42 UT 复跑一致（`run.log` 58 行）；`docs/integration/record.md` 81 行；`docs/integration/matrix.md` v0.2 = 非 HFI 45 项 NOT_RUN + HFI 8 项主机侧已执行；**REQ 行状态不变**（22 NOT_RUN + 10 OUT；host 记录不改变 REQ 状态、不计真机 PASS）；M5-EV-04（真机/soak/功耗实测 waiver）/EV-10（不补 hw-reviewer 集成复核）保持“未满足（已接受）”。HFI 映射见 §11；完整 NOT_RUN 登记见 `docs/release/not-run-register.md`。
+
+## 11. S5 主机侧集成 / HFI 映射（2026-12-27；M5 附条件通过）
+
+- 口径: 仅映射 **C5 主机侧故障注入记录**（`docs/integration/matrix.md` §10 的 INT-HFI-01…08、`docs/integration/record.md` §4、`docs/evidence/test/2026-12-27-s5/fault_inj_<mod>.log`）；**“主机侧已执行（host PASS）”不改变 REQ 状态、不计真机 PASS**；真机/板级项仍全部 NOT_RUN（`docs/release/not-run-register.md`）。
+
+| HFI ID | 模块 | 关联 REQ / 判据 | 注入缝 / 注入点 | 结果（host） | 证据 |
+|---|---|---|---|---|---|
+| INT-HFI-01 | SYS | REQ-SYS-05（注入与恢复）；C5 | 共享 `fault_inject`：`watchdog.timeout`（`watchdog_policy_hook`） | PASS（14 checks） | `fault_inj_sys.log` |
+| INT-HFI-02 | LED | REQ-LED-04（非阻塞输出）/ C5 | `led_sink_guard` 虚拟时钟阻塞 sink | PASS（8 checks） | `fault_inj_led.log` |
+| INT-HFI-03 | CAM | REQ-CAM-07（有限重试/错误码）；C5 | `cam_hal_mock_inject` step 2 FAIL | PASS（18 checks） | `fault_inj_cam.log` |
+| INT-HFI-04 | AUD | REQ-AUD-07（有限重试）；C5 | 共享 `fault_inject`：`aud.open`（`aud_sm_cfg.inject_reg`） | PASS（16 checks） | `fault_inj_aud.log` |
+| INT-HFI-05 | IMU | REQ-IMU-01（坏包/解析）、REQ-IMU-06（队列/ISR）、REQ-IMU-07（ID 自检）；C5 | `imu_hal_mock_set_chip_id` / `set_read_status` + 坏长度报告 | PASS（15 checks） | `fault_inj_imu.log` |
+| INT-HFI-06 | WIF | REQ-WIF-02（重连退避）、REQ-WIF-04/11（凭据擦除）；C5 | 共享 `fault_inject`：`wif.ops.connect`、`wif.cred.erase` | PASS（20 checks） | `fault_inj_wif.log` |
+| INT-HFI-07 | USB | REQ-USB-04（上报幂等）、REQ-USB-06（去抖）；C5 | power sink `COMMON_ERR_IO` + VBUS 抖动/取消样本（`usb_vbus_sm_post`） | PASS（23 checks） | `fault_inj_usb.log` |
+| INT-HFI-08 | BAT | REQ-BAT-01（状态/故障态）、REQ-BAT-03/04（温控/低电）、REQ-BAT-05（关机顺序）；C5 | `bat_charger_mock_set_status` 非法组合 + `set_nack` | PASS（15 checks） | `fault_inj_bat.log` |
+
+- 合计: 8 模块 / 8 PASS / 129 checks（SYS 14 + LED 8 + CAM 18 + AUD 16 + IMU 15 + WIF 20 + USB 23 + BAT 15）；`make fault_inj` exit 0（`docs/evidence/test/2026-12-27-s5/fault_inj_all.log`）。真机故障注入（掉电重启/低电关机/过温/存储异常实机）NOT_RUN。

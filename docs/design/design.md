@@ -1,6 +1,6 @@
 # S2 设计（PoC 切片）· WiFi 相机产品固件
 
-- 版本: v0.10（2026-12-27；**M3 签批通过**（`Franke`，2026-12-27，接受所列保留项）→ S4 可派发；W2 出口=通过（delta）/ W3 出口=通过；ADR-15…17 转 `accepted`；§5/§12 已同步；**v0.10: S4 完成（42/42 UT，`e60cc06`）+ M4 2026-12-27 签批通过（`Franke`，接受 §4 保留项；EV-12 无独立复核被接受）→ S5 可派发（PoC 口径，真机/板级 NOT_RUN）；ADR 不变（16 accepted + 1 decided）**）
+- 版本: v0.11（2026-12-27；**M3 签批通过**（`Franke`，2026-12-27，接受所列保留项）→ S4 可派发；W2 出口=通过（delta）/ W3 出口=通过；ADR-15…17 转 `accepted`；§5/§12 已同步；**v0.10: S4 完成（42/42 UT，`e60cc06`）+ M4 2026-12-27 签批通过（`Franke`，接受 §4 保留项；EV-12 无独立复核被接受）→ S5 可派发（PoC 口径，真机/板级 NOT_RUN）；ADR 不变（16 accepted + 1 decided）**；**v0.11: S5 host 子集完成（HFI 8/8，129 checks，`4b36f02`）+ M5 2026-12-27 签批（附条件通过）→ S6 可进入（PoC 口径；真机/板级 NOT_RUN）；设计内容未改（ADR 16 accepted + 1 decided；UNK 36 不变）**）
 - 阶段: S2 设计（PoC 口径；**M2 已通过**——签批人 `Franke`，2026-12-27；S3 允许派发，见 `m2-checklist.md` v0.5）
 - owner: embedded-architect（#high）；验证方: hw-reviewer（#max，高风险触发模块）+ 人工 M2
 - 上游: `docs/requirements-assessment.md` v0.5（REQ/Q 编号、状态标签、P-01…P-06、EV-P1…EV-P6）、`docs/multi-agent-firmware-plan.md` v0.1（§2.2/§2.4/§2.5/§5/§6.1/§7/§8.2）、`docs/requirements/sdk-baseline-manifest.md` v0.1

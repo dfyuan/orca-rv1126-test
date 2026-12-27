@@ -1,10 +1,10 @@
 # S5 系统集成计划（PoC 口径）· docs/integration/plan
 
-- 版本: v0.1（2026-12-27，**S5 骨架；未执行**）；owner: embedded-architect（#high）
+- 版本: v0.2（2026-12-27，**S5 host 子集已执行；M5 已签批（附条件通过）；偏差定稿**）；owner: embedded-architect（#high）
 - 执行方: test-engineer（`record.md`、脚本/证据/日志，估 1–2 人日）；driver-engineer（缺陷修复）；hw-reviewer（#max，集成风险复核，若派发）；人工（真机/测量，**未就绪 → NOT_RUN**）
 - 上游: `docs/multi-agent-firmware-plan.md` §2.1（S5 行）、§2.4（M5 DoD）、§2.5（共享资源与波次）、§7.1/§7.2；`docs/requirements-assessment.md` §10.3/§10.4（C5、矩阵状态纪律）；`docs/design/m4-checklist.md` v0.2（M4 通过、S5 可派发）；`docs/design/shared-resources.md` v0.9（SR/CR）；`docs/design/trace.md` v0.4；`docs/design/handoff.md` v0.11 §10
 - 口径: **真实集成/上板/真机实测 = NOT_RUN**；未测 ≠ 通过；本文件与 `matrix.md` 不声称任何执行结果；所有状态格仅允许 {PASS, FAIL, BLOCKED, NOT_RUN, N/A}。
-- 与 plan §8.1 的偏差（待确认）: plan 约定 S5 产出在 `docs/test/matrix.md` + `docs/evidence/system/<date>-<rev>/` + 缺陷单；本 PoC 将 S5 规划/矩阵/记录置于 `docs/integration/{plan,matrix,record}.md`，证据拟落 `docs/evidence/test/<date>-s5/`（沿 M4 已接受的 `docs/evidence/test/…` 命名先例）。该偏差需用户/lead 确认，或在 M5 作为保留项接受。
+- 与 plan §8.1 的偏差（**已定稿，M5 签批 2026-12-27 接受**）: plan 约定 S5 产出在 `docs/test/matrix.md` + `docs/evidence/system/<date>-<rev>/` + 缺陷单；本 PoC 采用 `docs/integration/{plan,matrix,record}.md` 与 `docs/evidence/test/2026-12-27-s5/`（沿 M4 已接受的 `docs/evidence/test/…` 命名先例）；`docs/test/matrix.md` 与 `docs/test/cases/<模块>.md` 缺失由 M4 接受、M5 沿用。定稿表见 §10。
 
 ## 1. S5 目标与范围（PoC 口径）
 
@@ -20,12 +20,12 @@
 |---|---|---|---|---|---|
 | 集成计划 | `docs/integration/plan.md` | 本文件: 范围、波次、共享资源检查、条件、M5 候选物证 | embedded-architect | ~120 | **本单已建 v0.1** |
 | 集成矩阵 | `docs/integration/matrix.md` | 模块×接口/契约/依赖矩阵，53 项全 NOT_RUN + 关联 REQ/ADR/SR/CR + 解锁条件 | embedded-architect（状态列由 test-engineer 在 S5 执行时更新） | ~110 | **本单已建 v0.1** |
-| 执行记录 | `docs/integration/record.md` | 每项执行记录: 用例 ID / 执行人 / 时间 / 命令或人工步骤 / 日志路径 / 结论 / 关联缺陷 | test-engineer | 60–120（随条目增长） | **未建**（无执行 → 不预填结果；S5 派发后首次建） |
-| 主机故障注入证据 | `docs/evidence/test/<date>-s5/fault_inj_<mod>.log` + `notes.md` | 每模块 ≥1 条主机故障注入日志（8 模块: CAM/AUD/IMU/LED/WIF/USB/BAT/SYS） | test-engineer | 8 份日志 + notes | **未建**（NOT_RUN） |
-| 缺陷单/修复记录 | `docs/integration/record.md` 内 `DEF-nn` 段（或 lead 约定路径） | FAIL 项缺陷描述、修复、复测 | driver-engineer | 按需 | 无（无 FAIL 记录） |
-| 真机/实测记录 | `docs/evidence/system/<date>-<rev>/`（或 `docs/evidence/test/<date>-s5/`，待确认） | 人工回传日志/测量/截图 | 人工 + test-engineer 归档 | 按需 | **NOT_RUN**（无真机/仪器） |
-| 集成风险复核记录（若派发） | `docs/design/hw-review-integration.md`（或续记现有 hw-review） | hw-reviewer 对 SR-08 权威源、跨模块并发/共享资源的复审 | hw-reviewer 报告 → build-engineer/lead 落盘 | 按需 | 无（S4 复核亦无记录，已被 M4 接受） |
-| M5 门清单 | `docs/design/m5-checklist.md` | M5 出口物证与 DoD 对照 + 签批栏 | embedded-architect | ~70 | S5 执行后创建（本文件 §7 给候选清单） |
+| 执行记录 | `docs/integration/record.md` | 每项执行记录: 用例 ID / 执行人 / 时间 / 命令或人工步骤 / 日志路径 / 结论 / 关联缺陷 | test-engineer | 60–120（随条目增长） | **已建**（81 行；host 子集，`4b36f02`） |
+| 主机故障注入证据 | `docs/evidence/test/<date>-s5/fault_inj_<mod>.log` + `notes.md` | 每模块 ≥1 条主机故障注入日志（8 模块: CAM/AUD/IMU/LED/WIF/USB/BAT/SYS） | test-engineer | 8 份日志 + notes | **已建**（`docs/evidence/test/2026-12-27-s5/` 11 文件；8/8 PASS，129 checks，`4b36f02`） |
+| 缺陷单/修复记录 | `docs/integration/record.md` 内 `DEF-nn` 段（或 lead 约定路径） | FAIL 项缺陷描述、修复、复测 | driver-engineer | 按需 | 无（DEF 0；首跑 2 处驱动用例假设错误已修） |
+| 真机/实测记录 | `docs/evidence/system/<date>-<rev>/`（PoC 采用 `docs/evidence/test/2026-12-27-s5/`；真机日志仍缺） | 人工回传日志/测量/截图 | 人工 + test-engineer 归档 | 按需 | **NOT_RUN**（无真机/仪器；M5 waiver 接受；偏差定稿 §10 D-2） |
+| 集成风险复核记录（若派发） | `docs/design/hw-review-integration.md`（或续记现有 hw-review） | hw-reviewer 对 SR-08 权威源、跨模块并发/共享资源的复审 | hw-reviewer 报告 → build-engineer/lead 落盘 | 按需 | 无（M5 签批接受不补；沿 S4 口径） |
+| M5 门清单 | `docs/design/m5-checklist.md` | M5 出口物证与 DoD 对照 + 签批栏 | embedded-architect | ~70 | **已建 v0.2 已签批**（M5 附条件通过；S6 可进入） |
 
 ## 3. 集成波次（PoC 口径；对齐 shared-resources §5 与 plan §2.5 规则 4）
 
@@ -44,7 +44,7 @@
 - **DTS 草稿**: 6 份 `dts/rv1126-poc-{led,cam,imu,wif,usb,bat}.dtsi`（323 行）仅文本，**dtc/DTB NOT_RUN**；未合入基线树。
 - **CR 状态**（`shared-resources.md` v0.9 §3.2/§3.3）:
   - CR-W1-01（PWM 通道归属: pwm0/pwm2/pwm3；LED 形态 gpio vs pwm）——**待裁决** → 阻塞 INT-LED-03 与 SR-03 占用表。
-  - CR-W1-02（`i2c1` 多 sensor + IMU/电量计总线归属）——**待裁决** → 阻塞 CAM/IMU/BAT 总线集成（INT-CAM-05、INT-IMU-04、INT-BAT-05）。
+  - CR-W1-02（`i2c1` 多 sensor + IMU/电量计总线归属）——**待裁决** → 阻塞 CAM/IMU/BAT 总线集成（INT-CAM-05、INT-IMU-04、INT-BAT-04）。
   - CR-W1-03（SDIO pinmux + USB `vup-gpios`）——**待裁决** → 阻塞 INT-WIF-05、INT-USB-03。
   - CR-W2-01/02/03（power_evt 公共头、`COMMON_ERR_IO`、`mono_clock` ISR 安全）——**已复核通过（已关闭）**（S4 UT 已覆盖 UT-USB-02/UT-WIF-* /UT-SYS-*）。
 - **共享初始化顺序**: 模型 A-SHR-01（`shared-resources.md` §2）+ `sys_init_order[]` 占位（`src/common/sys_init_order.c`，字段 UNKNOWN）；数值 UNK-SHR-05 未闭 → 真机初始化项 NOT_RUN。
@@ -60,30 +60,30 @@
 | 共享资源数值与占用表（UNK-SHR-05/06/07/08） | 共享初始化、时钟、电源、pinmux、DTS 集成 | 原理图/PMIC/TRM 来源页 + 占用表完成 | schematic-analyst/共享 writer |
 | CR-W1-01/02/03 裁决 | PWM/总线/pinmux 归属 | architect 审依据 → 共享 writer 串行合入并记基线 hash | architect + 共享 writer |
 | 真机环境（烧录/串口/adb） | bring-up 与日志回传 | 人工执行烧录与回传（`docs/evidence/bringup/<date>-<id>/`） | 人工 |
-| 主机侧 C5 项未派发 | 每模块主机故障注入记录 | lead 派发 test-engineer 执行（无硬件即可） | lead/用户决定 |
+| 主机侧 C5 项（**已执行**：8/8 模块 HFI host PASS，129 checks） | 每模块主机故障注入记录 | 已完成（`docs/evidence/test/2026-12-27-s5/`、`record.md`）；真机故障注入仍缺真机（NOT_RUN） | test-engineer（已执行） |
 
 ## 6. 证据与状态口径
 
 - 状态集仅 {PASS, FAIL, BLOCKED, NOT_RUN, N/A}；NOT_RUN/BLOCKED 不得写 PASS；真机 PASS 仅人工回传并归档后可记；主机项由 test-engineer 执行并归档日志后可记 PASS/FAIL。
-- 证据路径拟用 `docs/evidence/test/<date>-s5/`（沿 M4 先例）；plan §8.1 为 `docs/evidence/system/<date>-<rev>/`——偏差待确认（见 §9 第 3 项）。
-- 不虚报: 本文件与 `matrix.md` 中不存在任何 S5 PASS/FAIL 判定；`matrix.md` 所有 53 项均 NOT_RUN。
+- 证据路径: 采用 `docs/evidence/test/2026-12-27-s5/`（沿 M4 先例）；plan §8.1 为 `docs/evidence/system/<date>-<rev>/`——偏差已定稿（M5 签批接受，见 §10 D-2）。
+- 不虚报: 真机/上板项无任何 PASS 判定；`matrix.md` v0.2 中非 HFI 45 项全部 NOT_RUN，HFI 8 项仅记“主机侧已执行”（host PASS，129 checks，见 `record.md` §4），不计真机 PASS。
 
 ## 7. S5 出口（M5）候选物证清单（供后续 `m5-checklist.md`；当前状态如实标注）
 
-| 候选物证 | 内容 | 对应 DoD/判据 | 当前状态（2026-12-27） |
+| 候选物证 | 内容 | 对应 DoD/判据 | 最终状态（2026-12-27，`m5-checklist.md` v0.2） |
 |---|---|---|---|
-| M5-EV-01 | 集成计划 `docs/integration/plan.md` + 矩阵 `docs/integration/matrix.md` 存在；所有格 ∈ {PASS, FAIL, BLOCKED, NOT_RUN, N/A} | §2.4 M5 条 1；C5 | 形式满足（v0.1 骨架存在、全项 NOT_RUN）；内容待 S5 执行 |
-| M5-EV-02 | 执行记录 `docs/integration/record.md`（每项: 用例/执行人/时间/步骤/证据/结论/缺陷） | §2.4 M5 | 未建（无执行） |
-| M5-EV-03 | 每模块 ≥1 条主机故障注入记录（8 模块） | C5；“每模块 1 条” PoC 判据 | NOT_RUN（未派发/未执行） |
-| M5-EV-04 | 真机/板级/soak/稳定性/功耗/热/吞吐实测数据（ST-\*） | §2.4 M5 条 2；plan §2.1 S5 | NOT_RUN（缺真机/仪器/硬件资料） |
-| M5-EV-05 | 故障注入与恢复结果（掉线/断电重启/低电/过温/存储异常） | §2.4 M5 条 3 | NOT_RUN（真机部分缺硬件；host 部分未执行） |
-| M5-EV-06 | 缺陷单/修复记录（`DEF-nn`）或“0 缺陷”声明 | §2.4 M5 条 2 | 无（无执行） |
-| M5-EV-07 | CR 状态引用: CR-W1-01…03（待裁决）/ CR-W2-01…03（已关闭） | SR/DTS 集成 | 已登记（`shared-resources.md` v0.9 §3.2/§3.3） |
-| M5-EV-08 | 共享资源检查: DTS 草稿 6 份 dtc/DTB NOT_RUN；SR-03 占用表 UNK-SHR-07；`sys_init_order[]` 占位 | SR-01…12；共享初始化顺序 | 已登记（本文件 §4） |
-| M5-EV-09 | M5 DoD 对照表（plan §2.4 S5 三条） | §2.4 | 待 `m5-checklist.md` 写 |
-| M5-EV-10 | hw-reviewer 集成风险复核记录（若派发；SR-08 权威源、跨模块并发/共享资源） | §2.1 S5 验证方；§7.1 M5 | 无（未派发；S4 复核亦无记录，已被 M4 接受） |
-| M5-EV-11 | NOT_RUN/OUT 登记（22 NOT_RUN + 10 OUT）与偏差接受记录（`docs/integration/*` 路径、`docs/test/*` 缺失、host C5 未执行等） | §7.1/§7.2 纪律 | 登记于 `matrix.md`；偏差接受待 M5 签批 |
-| M5-EV-12 | 人工 M5 签批（签批人/日期/结论 + 接受保留项） | §7.1 M5 | 待签 |
+| M5-EV-01 | 集成计划 `docs/integration/plan.md` + 矩阵 `docs/integration/matrix.md` 存在；所有格 ∈ {PASS, FAIL, BLOCKED, NOT_RUN, N/A} | §2.4 M5 条 1；C5 | **已满足**（形式；矩阵 v0.2: non-HFI 45 NOT_RUN / HFI 8 主机侧已执行；路径偏差已接受） |
+| M5-EV-02 | 执行记录 `docs/integration/record.md`（每项: 用例/执行人/时间/步骤/证据/结论/缺陷） | §2.4 M5 | **已满足（host 子集）**（`record.md` 81 行） |
+| M5-EV-03 | 每模块 ≥1 条主机故障注入记录（8 模块） | C5；“每模块 1 条” PoC 判据 | **已满足（host 侧）**（8/8 PASS，129 checks） |
+| M5-EV-04 | 真机/板级/soak/稳定性/功耗/热/吞吐实测数据（ST-\*） | §2.4 M5 条 2；plan §2.1 S5 | **未满足（已接受/waiver）**（PoC NOT_RUN；不改写为已满足） |
+| M5-EV-05 | 故障注入与恢复结果（掉线/断电重启/低电/过温/存储异常） | §2.4 M5 条 3 | **保留（已接受）**（host 已记录；真机项 NOT_RUN） |
+| M5-EV-06 | 缺陷单/修复记录（`DEF-nn`）或“0 缺陷”声明 | §2.4 M5 条 2 | **已满足（host 侧，DEF 0）** |
+| M5-EV-07 | CR 状态引用: CR-W1-01…03（待裁决）/ CR-W2-01…03（已关闭） | SR/DTS 集成 | **已满足（登记）**（CR-W1 待裁决由 M5 接受为阻塞 NOT_RUN；`shared-resources.md` v1.0 §3.2/§3.3） |
+| M5-EV-08 | 共享资源检查: DTS 草稿 6 份 dtc/DTB NOT_RUN；SR-03 占用表 UNK-SHR-07；`sys_init_order[]` 占位 | SR-01…12；共享初始化顺序 | **已满足（登记）**（本文件 §4） |
+| M5-EV-09 | M5 DoD 对照表（plan §2.4 S5 三条） | §2.4 | **已满足**（`m5-checklist.md` §2） |
+| M5-EV-10 | hw-reviewer 集成风险复核记录（若派发；SR-08 权威源、跨模块并发/共享资源） | §2.1 S5 验证方；§7.1 M5 | **未满足（已接受）**（不补 hw-reviewer 集成复核，沿 S4 先例；不改写为已满足） |
+| M5-EV-11 | NOT_RUN/OUT 登记（22 NOT_RUN + 10 OUT）与偏差接受记录（`docs/integration/*` 路径、`docs/test/*` 缺失、45 项未横向重跑等） | §7.1/§7.2 纪律 | **保留（已接受）**（登记于 `matrix.md` + `docs/release/not-run-register.md`；偏差已签批接受） |
+| M5-EV-12 | 人工 M5 签批（签批人/日期/结论 + 接受保留项） | §7.1 M5 | **已满足**（2026-12-27，`Franke`，附条件通过） |
 
 ## 8. 谁写 / 估算 / 分派建议
 
@@ -91,9 +91,20 @@
 - S5 派发后: `test-engineer`（#low）执行主机侧集成/故障注入（8 模块日志）+ 建 `record.md` + 证据 `notes.md`，估 1–2 人日（assessment §9.2 S5 3–6 人日，PoC 仅主机子集取下限）；`driver-engineer`（#high）修缺陷；`embedded-architect` 写 `m5-checklist.md`（~70 行）；`hw-reviewer`（#max）集成风险复核若用户要求（1 份记录）；真机/实测由人工执行（当前不可行）。
 - 依赖顺序: 主机项可先做（不依赖硬件/CR）；真机项须待 §5 缺失条件解除。
 
-## 9. 待用户决定（S5 前置）
+## 9. 原待用户决定（S5 前置）——已决（M5 签批 2026-12-27）
 
-1. 目录偏差: S5 产出落在 `docs/integration/*` + `docs/evidence/test/<date>-s5/`（接受偏差），还是由 test-engineer 在 `docs/test/matrix.md` 镜像（plan §8.1 原路径）。
-2. 是否派发并执行主机侧集成/故障注入（C5 的“每模块 ≥1 条主机故障注入记录”），还是 S5 以“全项 NOT_RUN + 人工接受偏离”收口（C5 未满足需签接受）。
-3. CR-W1-01…03 裁决（PWM / i2c1 多 sensor 及 IMU、电量计总线 / SDIO pinmux + USB `vup-gpios`），以及 CR-W2-01…03 已在 `shared-resources.md` v0.9 标“已关闭”。
-4. 是否派 `hw-reviewer` 做集成风险复核（S4 无复核已被接受；S5 拟含 SR-08 权威源与跨模块并发/共享资源复审）。
+1. 目录偏差: S5 产出落在 `docs/integration/*` + `docs/evidence/test/2026-12-27-s5/`（**接受偏差**，定稿见 §10）；不由 test-engineer 镜像 `docs/test/matrix.md`。
+2. 主机侧集成/故障注入（C5）: **已派发并执行**（test-engineer，`4b36f02`；8/8 模块 host PASS，129 checks）；真机部分 NOT_RUN。
+3. CR-W1-01…03 裁决: **仍待裁决**（M5 签批接受为保留/阻塞 NOT_RUN；CR-W2-01…03 已关闭）。
+4. `hw-reviewer` 集成风险复核: **不补**（沿 S4 先例；M5-EV-10 保持“未满足（已接受）”）。
+
+## 10. 路径/文档偏差定稿（M5 签批 2026-12-27 接受；PoC 口径）
+
+| # | plan §8.1 原约定 | PoC 实际落位 | 定稿结论 | 依据 / 缺口 |
+|---|---|---|---|---|
+| D-1 | `docs/test/matrix.md`（S5 回归矩阵） | `docs/integration/{plan,matrix,record}.md` | **采用**（接受偏差） | M5 签批 2026-12-27；`m5-checklist.md` v0.2 §4 项 4 |
+| D-2 | `docs/evidence/system/<date>-<rev>/`（真机日志/测量） | `docs/evidence/test/2026-12-27-s5/`（host HFI 日志） | **采用**（接受偏差） | 沿 M4 `docs/evidence/test/…` 命名先例；真机日志仍缺（NOT_RUN） |
+| D-3 | `docs/test/cases/<模块>.md`（ST-* 用例与人工步骤） | 缺失 | **接受缺失**（沿 M4 保留项①） | 无 `docs/test/` 目录；NOT_RUN 项登记于 `matrix.md`、`record.md`、`docs/release/not-run-register.md` |
+| D-4 | 45 项非 HFI 集成项横向重跑 | 未横向重跑（仅引用 S4 42/42 UT 基准） | **接受不做** | M5 签批 2026-12-27；`m5-checklist.md` v0.2 §4 项 2 |
+| D-5 | hw-reviewer 集成风险复核 | 无记录 | **接受不补** | M5-EV-10 保持未满足（已接受）；`m5-checklist.md` v0.2 §4 项 3 |
+| D-6 | 真机/实测/烧录/OTA | 全部 NOT_RUN（OUT 见 `trace.md` §10） | **waiver 接受（PoC NOT_RUN）** | M5-EV-04 保持未满足（已接受/waiver）；`docs/release/not-run-register.md`；**不得作为量产发布** |
