@@ -1,0 +1,73 @@
+# S2 Handoff 工作包（PoC 切片）· 7 模块 + 共享
+
+- 版本: v0.4（2026-12-27；M2 通过，S3 可派发；WP 共 38 包）；owner: embedded-architect（#high）
+- 上游: `docs/design/design.md` v0.1、`shared-resources.md`、`decisions.md`、`unknowns.md`、`docs/requirements-assessment.md` v0.5、`docs/multi-agent-firmware-plan.md` §2.4/§6.1/§7
+- 包格式: `WP-S3-<MOD>-nn`（S3 开发包）/ `WP-S3-SYS-nn`（公共包）/ `WP-S3-DTS-01`（共享 DTS 草稿 CR 包）/ `H-REV-nn`（S2 复核/签批包）
+- 共同约束（每个 S3 包）: 只写本包“写入范围”；不得改 `ref/**`、`docs/requirements/**`、`docs/design/**`（CR/变更走 lead）；出口证据 = `host-test log`（含 gcc 退出码与 pass/fail 计数）或 build log，路径 `docs/evidence/build/<date>-<rev>/`（由 build-engineer 保存）；NOT_RUN 项不得写成通过。所有包均在 **M2 批准后**由 lead 派发（**M2 于 2026-12-27 签批通过（签批人 `Franke`），S3 可派发**；保留项: bcmdhd 未审阅〔文档级〕、R-3 有保留——阈值/时序空表，S3 不得写入无来源字面值）。
+
+## 1. S2 复核 / 签批包（不写代码）
+
+| 包 ID | 内容 | 输入 | 验证方 | 出口证据 | 责任 |
+|---|---|---|---|---|---|
+| H-REV-01 | hw-reviewer（#max）设计复核: 逐条核对 design.md §11 的 R-1…R-8、高风险触发（CAM clock/power/reset+DMA、AUD DMA/并发、IMU ISR、LED 共用 PWM、WIF 凭据/power、USB power/boot 链、BAT power/阈值）；输出每条 pass/concern/critical+依据 | design.md、shared-resources.md、decisions.md、unknowns.md（只读） | lead 转交 / 人工 | 复核记录落 `docs/design/hw-review.md`（lead 登记；reviewer 只读回报） | hw-reviewer → lead |
+| H-REV-02 | 人工批准 M2（核对 `m2-checklist.md` D-EV-01…10 + reviewer 结论） | m2-checklist.md | 人工 | 签批栏填写（**已填: `Franke` / 2026-12-27 / 通过（接受所列保留项）**；M2 通过） | 用户/lead |
+
+## 2. 公共包（SYS）
+
+| 包 ID | 写入范围 | 入口/依赖 | 交付物 | 验证方 | 出口证据 |
+|---|---|---|---|---|---|
+| WP-S3-SYS-01 | `src/common/**`（新目录；**写者 driver-engineer、build-engineer 只读、变更走 CR 队列**，ADR-12 decided，用户 2026-12-27）；`tests/host/common/**` 不属本包 | 无 | `common_types.h`、`mono_clock_ns()` 注入接口、`evt_log`（有界 ring + 结构化行）、故障码枚举、注入点注册、`sys_init_order[]` 占位表（字段 UNKNOWN/P-SHR） | build-engineer（编译预筛）/ test-engineer 后续单测 | host-test log（gcc 退出码 + 计数） |
+| WP-S3-SYS-02 | `src/common/watchdog_policy.*`（同 SYS-01 目录） | SYS-01 | 看门狗策略接口占位（默认启用策略，超时值来自配置/UNK-SYS-05，非字面量）、故障注入钩子（供各模块 UT 注入） | driver-engineer | host-test log |
+
+## 3. 模块 S3 包
+
+| 包 ID | 写入范围 | 入口/依赖 | 交付物 | 验证方 | 出口证据 |
+|---|---|---|---|---|---|
+| WP-S3-CAM-01 | `src/camera/cam_profile.h`、`cam_error.*` | SYS-01（公共类型，可选） | `cam_profile_t`/`cam_step_t`/来源标签/错误码定义 + schema 校验器（空值须标 UNK） | build-engineer（主机编译+预筛） | host-test log |
+| WP-S3-CAM-02 | `src/camera/cam_profile_gen.c`、`profiles/*.csv`（样例） | CAM-01 | CSV→C 表生成器（无外部依赖）+ 参考样例 profile（ov4689 例字段，带行号来源列） | build-engineer / hw-reviewer（数据审） | 生成产物 + log |
+| WP-S3-CAM-03 | `src/camera/cam_seq.c`、`cam_seq.h` | CAM-01/02 | 顺序校验器（顺序模型规则可配置）+ 有限重试 | hw-reviewer（高风险） | UT-CAM 日志 |
+| WP-S3-CAM-04 | `src/camera/cam_hal_mock.c`、`cam_seq_run.c` | CAM-03 | 执行器 + mock HAL（步进日志、注入点、超时模拟） | build-engineer | host-test log |
+| WP-S3-CAM-05 | `src/camera/cam_load.c`、`cam_temp_hook.c` | CAM-01/04 | 参数集加载器（版本校验 + 失败回退默认 profile）+ 追溯字段导出（CAM-10）+ 温度联动 hook（CAM-09: 订阅 BAT 事件→降级占位，不设阈值） | build-engineer | host-test log |
+| WP-S3-CAM-06 | `dts/rv1126-poc-cam.dtsi`（草稿，仅 CR 形式） | 无（不编译） | DTS 片段草稿（sensor 节点结构；仅样例形状，不含产品数值） | hw-reviewer | 文件 + CR 记录（SR-06） |
+| WP-S3-AUD-01 | `src/audio/aud_ops.h`、`aud_types.h` | SYS-01（可选） | `aud_ops_t`、`aud_evt_t`、配置枚举（增益/缓冲档位/溢出策略/优先） | build-engineer | 编译 log |
+| WP-S3-AUD-02 | `src/audio/aud_gain_map.c`、`gain_map_tbl.c` | AUD-01 | 增益映射（档位→codec 步进，查表；表项来源列；越界钳制） | build-engineer | host-test log |
+| WP-S3-AUD-03 | `src/audio/aud_ring.c` | AUD-01 | SPSC 环形缓冲（`_Atomic` 索引；满/空/回绕/溢出计数；溢出策略枚举） | driver-engineer 复核 | host-test log |
+| WP-S3-AUD-04 | `src/audio/aud_sm.c`、`aud_sm.h` | AUD-01/03 | 录音状态机 + mute/关闭可观测（REQ-AUD-08）、错误注入钩子 | build-engineer | host-test log |
+| WP-S3-AUD-05 | `src/audio/aud_hal_mock.c` | AUD-01/04 | mock codec（NACK 注入、有限重试上限） | build-engineer | host-test log |
+| WP-S3-IMU-01 | `src/imu/imu_report.c`、`imu_types.h` | SYS-01（可选） | 报告解析（长度/字段/坏包丢弃计数）+ 事件/输出类型 | build-engineer | host-test log |
+| WP-S3-IMU-02 | `src/imu/imu_events.c` | IMU-01 | 事件引擎（占位事件表 DATA_READY + MOTION）+ 序列化输出（IMU-04） | build-engineer | host-test log |
+| WP-S3-IMU-03 | `src/imu/imu_queue.c`、`imu_irq.c` | IMU-01 | 有界队列（满=DROP_OLDEST+计数）、`imu_irq_handler(ts,raw)` 上半部（无锁/无分配/无 IO）、单调时间戳打标 | hw-reviewer（ISR/并发） | host-test log + 结构断言 |
+| WP-S3-IMU-04 | `src/imu/imu_hal_mock.c`、`imu_probe.c` | IMU-03 | mock 总线/中断 + ID 自检（IMU-07）+ 故障注入（坏长度/溢出/错 ID） | build-engineer | host-test log |
+| WP-S3-IMU-05 | `dts/rv1126-poc-imu.dtsi`（草稿，CR） | 无（不编译） | 自建 IMU 节点草稿（i2c + interrupt + supply 结构；值=UNK-IMU-05） | hw-reviewer | 文件 + CR 记录 |
+| WP-S3-LED-01 | `src/led/led_types.h`、`led_policy.c` | SYS-01（可选） | 事件类型、占位语义表（8 状态）、优先级排序（A-10）、pattern id 枚举（值未定） | build-engineer | 编译 log + 表审 |
+| WP-S3-LED-02 | `src/led/led_sm.c` | LED-01 | 仲裁状态机（抢占栈/恢复/幂等/未知事件忽略+计数） | hw-reviewer（若共用 PWM 触发） | host-test log |
+| WP-S3-LED-03 | `src/led/led_sink.c`、`led_sink_mock.c` | LED-01/02 | `led_sink_ops_t` 输出抽象 + 非阻塞断言（无 sleep/阻塞调用）+ mock sink | build-engineer | host-test log |
+| WP-S3-LED-04 | `dts/rv1126-poc-led.dtsi`（草稿，CR） | 无（不编译） | gpio-leds 形态样例（默认占位）与 pwm-leds 备选注记；通道/引脚=UNK-LED-03 | hw-reviewer | 文件 + CR 记录 |
+| WP-S3-WIF-01 | `src/wifi/wif_sm.c`、`wif_types.h`、`wif_ops.h` | SYS-01（可选） | 连接/重连退避状态机（退避表配置化、attempts 上限、事件日志）+ mock ops | hw-reviewer（power/并发触发） | host-test log |
+| WP-S3-WIF-02 | `src/wifi/wif_cred.c`、`wif_cred_mock.c` | WIF-01 | 凭据不透明 blob 接口（load/save/erase）+ 静态规则（不进日志/不落明文）+ `secret_canary` 检测 | driver-engineer 复核 | host-test log + 静态 grep 记录 |
+| WP-S3-WIF-03 | `src/wifi/wif_prov.c` | WIF-01/02 | 配网会话（时限 gate、畸形输入拒绝、无默认口令校验） | build-engineer | host-test log |
+| WP-S3-WIF-04 | `src/wifi/wif_link.c` | WIF-01 | 温度联动 hook（订阅 BAT 事件→derate 占位）+ 版本追溯字段（WIF-08） | build-engineer | host-test log |
+| WP-S3-WIF-05 | `docs/design/notes/wif-bcmdhd-config.md`（文档，可选） | 无 | `# CONFIG_BCMDHD is not set`（`rv1126_defconfig:152`）的启用建议 + SDIO 节点引用清单（不改内核树，不编构建结果） | hw-reviewer（可选） | 文档 |
+| WP-S3-WIF-06 | `dts/rv1126-poc-wif.dtsi`（草稿，CR；写者 driver-engineer、build-engineer 只读） | 无（不编译） | WIF DTS 片段草稿（SDIO 使能例形状，`dts/rv1126-poc-wif.dtsi`；模组/值=UNK-WIF-05） | hw-reviewer | 文件 + CR 记录 |
+| WP-S3-USB-01 | `src/usb/usb_vbus_sm.c`、`usb_types.h` | SYS-01（可选） | 插拔检测/去抖状态机（`DETACHED`/`DEBOUNCE`/`ATTACHED_REPORTED`），上报 BAT 接口，不实现限流/切换 | hw-reviewer（power/boot 链触发） | host-test log |
+| WP-S3-USB-02 | `src/usb/usb_desc.c`、`usb_desc_tbl.c` | USB-01 | 描述符结构模板（device 通用占位）+ 校验器（长度/一致性/端点地址唯一/字段必填） | build-engineer | host-test log |
+| WP-S3-USB-03 | `src/usb/usb_power_if.c` | USB-01 | 供电边界文档化接口（USB→BAT 单向报告；无切换）；SR-08 双写禁止断言 | hw-reviewer | 设计与单测记录 |
+| WP-S3-USB-04 | `dts/rv1126-poc-usb.dtsi`（草稿，CR） | 无（不编译） | 复用 evb USB 使能例（`evb-v10:1277-1314`）的片段草稿 | hw-reviewer | 文件 + CR 记录 |
+| WP-S3-BAT-01 | `src/battery/bat_chg_sm.c`、`bat_types.h` | SYS-01（可选） | 充电状态机（跟踪、故障态、事件发布）、`bat_evt_pub` 单写接口 | hw-reviewer（power/阈值触发） | host-test log |
+| WP-S3-BAT-02 | `src/battery/bat_gauge.c`、`bat_gauge_mock.c` | BAT-01 | 电量换算（空表→`UNCONFIGURED`；gauge 故障降级，BAT-10）+ mock gauge | build-engineer | host-test log |
+| WP-S3-BAT-03 | `src/battery/bat_thermal.c`、`bat_lowbat.c` | BAT-01 | 温控等级事件（空表不判定）+ 低电两级状态机 + 关机顺序（业务落盘→断 WiFi→停外设→断电）+ 超时继续（P-BAT-03） | hw-reviewer | host-test log + 顺序断言 |
+| WP-S3-BAT-04 | `src/battery/bat_hal_mock.c` | BAT-01/02/03 | mock charger/gauge + 故障注入（NACK/越界/阻塞） | build-engineer | host-test log |
+| WP-S3-BAT-05 | `dts/rv1126-poc-bat.dtsi`（草稿，CR） | 无（不编译） | gpio-charger 例 + 自建电量计 I2C 节点草稿（值=UNK-BAT-04/05） | hw-reviewer | 文件 + CR 记录 |
+| WP-S3-DTS-01 | `dts/rv1126-poc-*.dtsi`（**写者 driver-engineer、build-engineer 只读、经 CR 队列**，ADR-12 decided；不触碰 `ref/**`） | 各模块 DTS 草稿 | 汇总片段 + SR-03 占用表更新 + CR 记录；**不编 DTB** | hw-reviewer（最高） | CR 记录 + 文件清单 |
+
+## 4. 依赖与串行建议
+
+- 公共先行: WP-S3-SYS-01 → 各模块（仅类型依赖，可并行起草；接口冻结后再回填）。
+- 模块内串行: CAM 01→02→03→04→05；AUD 01→(02/03)→04→05；IMU 01→02→(03/04)；LED 01→02→03；WIF 01→(02/03/04)→06；USB 01→(02/03)；BAT 01→(02/03)→04。
+- 共享: WP-S3-DTS-01 在模块 04/05 草稿与 WP-S3-WIF-06 完成后串行汇总；`src/common/**` 与 `dts/rv1126-poc-*.dtsi` 写白名单已由用户 2026-12-27 决议（ADR-12 decided: 写者 driver-engineer、build-engineer 只读、变更走 CR 队列）；**M2 于 2026-12-27 签批通过（`Franke`），S3 可派发**（保留项见 `m2-checklist.md` v0.5 §4）。
+- hw-reviewer 触发: CAM-03（时序/顺序）、AUD 并发（ring/ring+线程）、IMU-03（ISR）、LED-02（若共用 PWM）、WIF-01/02（power/凭据）、USB-01/03（power/boot 链）、BAT-01/03（阈值/关机）、WP-S3-DTS-01（最高）。审查输出记 `docs/design/hw-review.md`（lead 登记）。
+
+## 5. 未在本 Handoff 内（推迟/不做）
+
+- S4 测试 (`tests/host/**`、test-engineer/UT-*）、S5 真机、S6 发布工件——按阶段门后续派发。
+- 内核驱动/DTB 构建、烧录、上板——NOT_RUN/BLOCKED（P-06）。

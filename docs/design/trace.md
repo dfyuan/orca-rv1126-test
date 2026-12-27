@@ -1,0 +1,146 @@
+# S2 追踪表（trace）· REQ → 设计 → 工作包 → 验证 → 证据（PoC 切片）
+
+- 版本: v0.1（2026-12-27）；owner: embedded-architect（#high）
+- 上游: `docs/requirements-assessment.md` v0.5（REQ 89 条及状态）、`docs/design/design.md` v0.1（§3–§9 模块章、§10 共享）、`shared-resources.md`（SR-01…12）、`handoff.md`（WP-S3-*）、`unknowns.md`（UNK/A-*）、`m2-checklist.md`（D-EV）
+- 状态口径: A* = proposed 来源假设；A = 方案默认/主机可测；NOT_RUN = PoC 不验证（真机阶段）；OUT = PoC 范围外。NOT_RUN/OUT 无 UT 通过判据，仅登记去向（C1/C7 要求有状态、验证/证据形式，不要求 PASS）。
+
+## 1. CAM（12）
+
+| REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-CAM-01 | NOT_RUN | design §3 | — | 真机落盘（ST-CAM-01） | 真机阶段 |
+| REQ-CAM-02 | A* | §3.2/3.3 | CAM-02 | UT-CAM-01（字段占位/来源标）+ UNK-CAM-09 | proposed |
+| REQ-CAM-03 | NOT_RUN | §3 | — | 真机首帧（ST-CAM-02） | 真机 |
+| REQ-CAM-04 | NOT_RUN | §3.5 | — | 真机存储异常（ST-CAM-03） | 真机 |
+| REQ-CAM-05 | NOT_RUN | §3.5 | — | 真机断电（ST-CAM-04） | 真机 |
+| REQ-CAM-06 | A* | §3.2/3.3 | CAM-03/04 | UT-CAM-02（顺序模型 A-CAM-01）+ UNK-CAM-07 | 实测 NOT_RUN |
+| REQ-CAM-07 | A | §3.5 | CAM-03/04 | UT-CAM-03（有限重试/错误码） | — |
+| REQ-CAM-08 | NOT_RUN | §3.3 | — | 真机并发（ST-CAM-06） | 真机；预算接口 SR-12 |
+| REQ-CAM-09 | A | §3.5 | CAM-05 | UT-CAM-06（温度事件→降级 hook 占位） | 阈值 UNK |
+| REQ-CAM-10 | A | §3.4/3.7 | CAM-05 | UT-CAM-07（追溯字段导出） | — |
+| REQ-CAM-11 | A | §3.5 | CAM-05 | UT-CAM-04、UT-CAM-05（版本校验+回退） | — |
+| REQ-CAM-12 | OUT | — | — | — | PoC 范围外（Q-41 删除） |
+
+## 2. AUD（8）
+
+| REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-AUD-01 | NOT_RUN | §4 | — | 真机采集（ST-AUD-01） | 真机 |
+| REQ-AUD-02 | A* | §4.3 | AUD-01/02 | UT-AUD-01（增益映射边界）+ UNK-AUD-05/06 | proposed |
+| REQ-AUD-03 | NOT_RUN | §4 | — | 真机同步（ST-AUD-03） | 真机 |
+| REQ-AUD-04 | OUT | — | — | — | Q-25 降级；播放/提示音 OUT |
+| REQ-AUD-05 | A* | §4.2/4.3 | AUD-02 | UT-AUD-01（映射+越界钳制） | AEC hook 占位 |
+| REQ-AUD-06 | A | §4.4 | AUD-03 | UT-AUD-02、UT-AUD-05（满/空/回绕/并发） | — |
+| REQ-AUD-07 | A | §4.5 | AUD-04/05 | UT-AUD-04（有限重试） | — |
+| REQ-AUD-08 | A | §4.1/4.7 | AUD-04 | UT-AUD-03（mute/关闭可观测） | — |
+
+## 3. IMU（7）
+
+| REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-IMU-01 | A* | §5.1/5.3 | IMU-01 | UT-IMU-01（解析/坏包丢弃）+ UNK-IMU-06 | proposed |
+| REQ-IMU-02 | A* | §5.1 | IMU-02 | UT-IMU-02（占位事件表 A-IMU-01） | proposed |
+| REQ-IMU-03 | A | §5.3 | IMU-03 | UT-IMU-03（单调时间戳） | 精度 NOT_RUN |
+| REQ-IMU-04 | A | §5.1 | IMU-02 | UT-IMU-02（序列化输出） | — |
+| REQ-IMU-05 | OUT | — | — | — | Q-29 降级（待机唤醒 OUT） |
+| REQ-IMU-06 | A | §5.4 | IMU-03 | UT-IMU-04、UT-IMU-06（溢出计数/ISR 非阻塞断言） | hw-reviewer |
+| REQ-IMU-07 | A | §5.5 | IMU-04 | UT-IMU-05（ID 自检停用） | — |
+
+## 4. LED（6）
+
+| REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-LED-01 | A* | §6.1 | LED-01 | UT-LED-01（占位语义表覆盖） | proposed |
+| REQ-LED-02 | A | §6.1/6.4 | LED-02 | UT-LED-02（抢占/恢复） | A-10 基线 |
+| REQ-LED-03 | A | §6.8 | LED-01/02 | UT-LED-03（默认态 P-LED-04） | proposed |
+| REQ-LED-04 | A | §6.3/6.7 | LED-03 | UT-LED-04（非阻塞断言） | — |
+| REQ-LED-05 | A | §6.4/6.7 | LED-02/03 | UT-LED-05（唯一写者/未知事件）+ code-review | REQ-SHR-13 |
+| REQ-LED-06 | A* | §6.2 | LED-04 | SR-03/UNK-LED-05（PWM 归属 CR） | 共用控制器触发审查 |
+
+## 5. WIF（11）
+
+| REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-WIF-01 | NOT_RUN | §7 | — | 真机配网（ST-WIF-01） | 真机 |
+| REQ-WIF-02 | A | §7.1/7.4 | WIF-01 | UT-WIF-01（退避/上限 FAILED） | UNK-WIF-06 |
+| REQ-WIF-03 | NOT_RUN | — | — | 真机吞吐（ST-WIF-03） | 真机 |
+| REQ-WIF-04 | A | §7.2/7.5 | WIF-02 | UT-WIF-02（不透明 blob/擦除/canary） | 镜像检查 NOT_RUN |
+| REQ-WIF-05 | NOT_RUN | — | — | 真机续航 | 真机 |
+| REQ-WIF-06 | NOT_RUN | §10 | — | 真机共存（ST）| SR-12 预算接口占位 |
+| REQ-WIF-07 | A | §7.5 | WIF-03 | UT-WIF-03（会话时限/畸形拒绝/无默认口令） | — |
+| REQ-WIF-08 | A | §7.7 | WIF-04 | UT-WIF-05（版本追溯字段） | — |
+| REQ-WIF-09 | A | §7.5 | WIF-04 | UT-WIF-05（温度事件→derate hook） | — |
+| REQ-WIF-10 | OUT | — | — | — | 量产/法规（Q-31 删除） |
+| REQ-WIF-11 | A | §7.1/7.5 | WIF-01/02 | UT-WIF-04（任意态→擦除→UNPROVISIONED） | — |
+
+## 6. USB（10）
+
+| REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-USB-01 | NOT_RUN | §8.2 | USB-02 | UT-USB-03、UT-USB-04（描述符结构/预算模板占位）；真机枚举 NOT_RUN（ST-USB-01） | 真机 |
+| REQ-USB-02 | NOT_RUN | — | — | 真机 MSC（ST-USB-02） | 真机 |
+| REQ-USB-03 | NOT_RUN | — | — | 真机 UVC（ST-USB-03） | 真机 |
+| REQ-USB-04 | A | §8.1/8.4 | USB-01 | UT-USB-01、UT-USB-02（去抖/上报 BAT 幂等） | SR-08 权威源 |
+| REQ-USB-05 | NOT_RUN | §8.3 | USB-03 | 设计审查留痕 + 真机时序（示波器） | NOT_RUN；边界已定稿 |
+| REQ-USB-06 | A | §8.1/8.5 | USB-01 | UT-USB-01（抖动/重复上报） | — |
+| REQ-USB-07 | NOT_RUN | — | — | 真机矩阵（ST-USB-05） | 真机 |
+| REQ-USB-08 | NOT_RUN | — | — | 真机时延（ST-USB-06） | 真机 |
+| REQ-USB-09 | OUT | — | — | — | 量产标识（Q-31 删除） |
+| REQ-USB-10 | OUT | — | — | — | 量产门禁 |
+
+## 7. BAT（10）
+
+| REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-BAT-01 | A* | §9.1 | BAT-01 | UT-BAT-01（状态跟踪/故障态） | A-03；UNK-BAT-04 |
+| REQ-BAT-02 | A | §9.1/9.5 | BAT-02 | UT-BAT-02（换算边界/空表 UNCONFIGURED） | 精度 NOT_RUN |
+| REQ-BAT-03 | A* | §9.3 | BAT-03 | UT-BAT-03（越界广播；空表不判定） | UNK-BAT-06 |
+| REQ-BAT-04 | A | §9.1 | BAT-03 | UT-BAT-04（两级） | — |
+| REQ-BAT-05 | A | §9.1/9.5 | BAT-03 | UT-BAT-05（顺序断言） | REQ-SHR-11 |
+| REQ-BAT-06 | NOT_RUN | — | — | 真机边充边用（ST-BAT-06） | 真机 |
+| REQ-BAT-07 | OUT | — | — | — | 量产制造（Q-31 删除） |
+| REQ-BAT-08 | A | §9.8 | BAT-01 | 设计说明（硬件保护边界不复制） | 文档证据 |
+| REQ-BAT-09 | A | §9.1 | BAT-01 | UT-BAT-01 + code-review（唯一发布者） | SR-09/10 |
+| REQ-BAT-10 | A | §9.5 | BAT-02/04 | UT-BAT-06（gauge 异常降级） | — |
+
+## 8. SYS（12）
+
+| REQ | 状态 | 设计节 / SR | WP | UT / 验证 | 备注 |
+|---|---|---|---|---|---|
+| REQ-SYS-01 | NOT_RUN | — | — | 真机启动计时（ST-SYS-01） | 真机 |
+| REQ-SYS-02 | NOT_RUN | — | — | 真机功耗（ST-SYS-02） | 真机 |
+| REQ-SYS-03 | NOT_RUN | — | — | 真机热（ST-SYS-03） | 真机 |
+| REQ-SYS-04 | NOT_RUN | — | — | 真机 soak（ST-SYS-04） | 真机 |
+| REQ-SYS-05 | A | design §2.1 | SYS-02 | UT-SYS-03（注入与恢复） | — |
+| REQ-SYS-06 | A | design §2.1 | SYS-01 | UT-SYS-01、UT-SYS-04（日志/计数导出） | — |
+| REQ-SYS-07 | OUT | — | — | — | OTA OUT（D-10） |
+| REQ-SYS-08 | OUT | — | — | — | 量产门禁 |
+| REQ-SYS-09 | A | design §2.1 | SYS-01 | UT-SYS-01（单调时钟注入） | A-06/A-SYS-01 |
+| REQ-SYS-10 | A | design §2.1 | SYS-02 | UT-SYS-02（看门狗策略占位） | UNK-SYS-05 |
+| REQ-SYS-11 | OUT | — | — | — | 量产制造 |
+| REQ-SYS-12 | FACT | design §2.1/2.2 | 全部 | 审查记录（无来源数值不入实现；未测≠通过） | process 纪律 |
+
+## 9. 跨模块共享约束（REQ-SHR，13）
+
+| REQ | 状态 | 设计落点 | 验证 / 证据 | 备注 |
+|---|---|---|---|---|
+| REQ-SHR-01 | A | SR-01（唯一归属） | shared-resources.md §1；CR 记录 | proposed |
+| REQ-SHR-02 | A* | SR-01；UNK-SHR-05/06 | 轨表来源页（待补） | proposed |
+| REQ-SHR-03 | A* | SR-02；UNK-SHR-08 | 时钟表来源页（待补） | proposed |
+| REQ-SHR-04 | A* | SR-03；UNK-SHR-07 | 占用表 + CR 冲突检查 | proposed |
+| REQ-SHR-05 | A | SR-06；ADR-14 | CR 队列记录（`docs/workflow/`，后续） | — |
+| REQ-SHR-06 | A* | SR-04/§2 顺序模型；A-SHR-01 | UT-CAM-02 顺序校验；UNK-SHR-05 | 实测 NOT_RUN |
+| REQ-SHR-07 | A* | SR-07；UNK-SHR-05 部分 | 启动链来源待查（O:u-boot / rkbin） | A-08 |
+| REQ-SHR-08 | A | SR-08 | UT-USB-02 / UT-BAT-01（上报→决策） | — |
+| REQ-SHR-09 | A | SR-09 | UT-BAT-03、UT-BAT-04；订阅者 hook 测试 | — |
+| REQ-SHR-10 | A | SR-10 | UT-BAT-03 + 各模块 hook 测试 | — |
+| REQ-SHR-11 | A | SR-09；design §9 | UT-BAT-05（顺序断言） | = REQ-BAT-05 |
+| REQ-SHR-12 | A | SR-06 基线记录；design §0 | 基线 commit hash 记录（status.md，后续） | 标签 A；机制已确认 |
+| REQ-SHR-13 | A | SR-11；design §6 | UT-LED-05 + code-review | — |
+
+## 10. 汇总
+
+- REQ 合计 89 条: 追踪行 89/89（CAM 12、AUD 8、IMU 7、LED 6、WIF 11、USB 10、BAT 10、SYS 12、SHR 13）。
+- 有切片 UT/验证路径的 A/A* 条数: 56 条（A* 15 + A 41）；NOT_RUN 22 条（真机阶段，验证形式已登记）；OUT 10 条（范围外）；FACT 1 条（REQ-SYS-12 纪律）。
+- UT 编号: UT-CAM-01…07、UT-AUD-01…05、UT-IMU-01…06、UT-LED-01…05、UT-WIF-01…05、UT-USB-01…04、UT-BAT-01…06、UT-SYS-01…04（共 42 条，S4 由 test-engineer 落 `docs/test/cases/<模块>.md`、`docs/test/matrix.md`；本表只建立设计层映射）。
+- 待补（S4/后续）: UT 用例文件、单测日志（`docs/evidence/unit/…`）、ST-NN 真机用例文件（NOT_RUN 登记）。
