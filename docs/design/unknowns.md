@@ -24,7 +24,7 @@
 | UNK-IMU-07 | 上报周期（**时序量**；取得来源前不得取字面值） | 空（占位，无字面值） | IMU-02/04；REQ-SYS-09 | 产品确认 + 选定 IMU datasheet/驱动出数周期；无来源则维持占位 | 用户/产品、datasheet-researcher | 周期表带来源页，或明确维持 UNK 占位 |
 | UNK-IMU-08 | 事件队列容量（`P-IMU-02` 取值，纯配置类） | 配置占位 | IMU-06（A） | 设计评审确认（容量为配置） | architect/test-engineer | 配置项登记（非硬件数值） |
 | UNK-LED-03 | LED 数量/通道/引脚与驱动形态（gpio vs pwm） | 例:`ai-cam-plus.dts:18-25`（gpio2 RK_PD1）、`bat-ipc-v10.dts:76-90`（pwm2/pwm3） | LED 全部；SR-03 | 原理图/用户确认 | schematic-analyst/用户 | 通道表带来源 |
-| UNK-LED-04 | 各 pattern 定义（闪烁周期/占空比/亮度） | 空（枚举 `BLINK_PATTERN(id)`；默认表全 `UNKNOWN`→输出 `OFF`；注入缝 P-LED-08 / FU-LED-01） | LED-01/03；S4 UT-LED-01/03 | 产品确认 + 硬件（PWM/GPIO）规格；注入缝由 driver-engineer 补（FU-LED-01） | 用户/architect | pattern 表带来源；或注入缝就绪后由 S4 注入符号 pattern id（数值仍禁） |
+| UNK-LED-04 | 各 pattern 定义（闪烁周期/占空比/亮度） | 空（枚举 `BLINK_PATTERN(id)`；默认表全 `UNKNOWN`→输出 `OFF`；注入缝 P-LED-08 已实现〔FU-LED-01 done: `led_policy_bind`〕） | LED-01/03；S4 UT-LED-01/03 | 产品确认 + 硬件（PWM/GPIO）规格 | 用户/architect | pattern 表带来源；注入缝已就绪，S4 可注入符号 pattern id 断言（数值仍禁） |
 | UNK-LED-05 | PWM/GPIO 通道归属与冲突（pwm0/pwm2/pwm3 见 evb-v10 与 bat-ipc 例） | 仅样例可见冲突面 | LED-06；SR-03/06 | 全板引脚/PWM 占用表（CR 审核） | 共享 writer | SR-03 占用表无冲突登记 |
 | UNK-WIF-05 | 模组选型（ap6255 例 / ap6203 例，`evb-v10:197` / `bat-ipc:151`）与 SDIO 总线/电源 | 样例 | WIF 全部；SR-01/03 | 用户/产品确认 + 模组规格书 | lead/用户 | 选定模组登记 |
 | UNK-WIF-06 | 重连退避参数（初值/倍率/上限/抖动） | 空表（`P-WIF-02` 仅形态；配置类: 代码仅 UNKNOWN/注入，不得内嵌字面默认） | WIF-02（A） | 产品确认；默认按配置项占位 | 用户/architect | 退避表带来源或明确采用 proposed |
@@ -60,14 +60,14 @@
 | A-SHR-01 | 初始化顺序模型（design.md §10 / shared-resources.md §2） | 资料（UNK-SHR-05） | 顺序表调整 |
 | A-SYS-01 | 时间基准 = 注入式单调时钟（A-06） | 平台确认（Q-40 降级默认） | 时钟注入接口调整 |
 
-## 2.1 实现约定登记（P-*，S3 W1 LED 裁定，2026-12-27）
+## 2.1 实现约定登记（P-*，S3 W1 LED 裁定，2026-12-27；FU-LED-01 已实现）
 
 | ID | 约定（接口/行为，非硬件数值） | 裁定 | 状态 |
 |---|---|---|---|
-| P-LED-05 | `led_evt_level_t = {LED_LVL_ASSERT（状态断言）, LED_LVL_CLEAR（状态撤销）}` | 接受 S3 W1 实现（G-LED-1） | 已记录（design §6.1） |
+| P-LED-05 | `led_evt_level_t = {LED_LEVEL_ASSERT（状态断言）, LED_LEVEL_CLEAR（状态撤销）}`（代码实际名；设计曾写 `LED_LVL_*`，已统一） | 接受 S3 W1 实现（G-LED-1） | 已记录（design §6.1）；W1 已实现 |
 | P-LED-06 | 栈满: 高优先级新事件驱逐栈内最低优先级帧（计数可观测）；低优先级新申领丢弃 + `COMMON_ERR_FULL` + `stack_overflow++` | 接受 S3 W1 实现（G-LED-3） | 已记录（design §6.4） |
 | P-LED-07 | 优先级扩展序: POWER_ON（上电默认/就绪）排最低 | 接受 S3 W1 实现（G-LED-3） | 已记录（design §6.1） |
-| P-LED-08 | policy 表注入缝: `led_sm_init(sm, const led_policy_tbl_t *tbl)` 或 `led_policy_bind(tbl)`，`NULL`=默认表；pattern 数值仍禁写 | 另定（G-LED-2） | **待实现: follow-up FU-LED-01，交 lead 派 driver-engineer**；S4 UT-LED-01/03 断言前置 |
+| P-LED-08 | policy 表**按实例**注入缝: `common_status_t led_policy_bind(led_sm_t *sm, const led_policy_tbl_t *tbl)`（`tbl == NULL` 恢复默认表）；配套 `led_policy_tbl_t` 与 `led_policy_tbl_valid/_entry/_out_for_state`；非法参数（空 `sm`/畸形表/已有 winner 后重绑）→ `COMMON_ERR_INVALID_ARG`；缺失 state → `COMMON_ERR_NOT_CONFIGURED`；默认行为逐字节不变（差分 30 行一致）；无动态分配；pattern 数值仍禁写 | 另定（G-LED-2） | **已实现: FU-LED-01 done（2026-12-27）**；S4 UT-LED-01/03 可用注入 tbl 断言状态→pattern |
 
 ## 3. 给 hw-reviewer 的复核风险点（同 design.md §11）
 

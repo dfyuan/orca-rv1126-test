@@ -1,6 +1,6 @@
 # S2 Handoff 工作包（PoC 切片）· 7 模块 + 共享
 
-- 版本: v0.4（2026-12-27；M2 通过，S3 可派发；WP 共 38 包）；owner: embedded-architect（#high）
+- 版本: v0.5（2026-12-27；M2 通过，S3 可派发；WP 共 38 包；追加 §6 S3 W1 完成记录 11 包）；owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`shared-resources.md`、`decisions.md`、`unknowns.md`、`docs/requirements-assessment.md` v0.5、`docs/multi-agent-firmware-plan.md` §2.4/§6.1/§7
 - 包格式: `WP-S3-<MOD>-nn`（S3 开发包）/ `WP-S3-SYS-nn`（公共包）/ `WP-S3-DTS-01`（共享 DTS 草稿 CR 包）/ `H-REV-nn`（S2 复核/签批包）
 - 共同约束（每个 S3 包）: 只写本包“写入范围”；不得改 `ref/**`、`docs/requirements/**`、`docs/design/**`（CR/变更走 lead）；出口证据 = `host-test log`（含 gcc 退出码与 pass/fail 计数）或 build log，路径 `docs/evidence/build/<date>-<rev>/`（由 build-engineer 保存）；NOT_RUN 项不得写成通过。所有包均在 **M2 批准后**由 lead 派发（**M2 于 2026-12-27 签批通过（签批人 `Franke`），S3 可派发**；保留项: bcmdhd 未审阅〔文档级〕、R-3 有保留——阈值/时序空表，S3 不得写入无来源字面值）。
@@ -71,3 +71,11 @@
 
 - S4 测试 (`tests/host/**`、test-engineer/UT-*）、S5 真机、S6 发布工件——按阶段门后续派发。
 - 内核驱动/DTB 构建、烧录、上板——NOT_RUN/BLOCKED（P-06）。
+
+## 6. S3 W1 完成记录（2026-12-27；lead 派发对照用）
+
+- 状态: **已实现（W1）/待 S4 用例**——gcc 编译通过（实现报告）；**单测未跑**（UT 用例与 `tests/host/**` 归 S4/test-engineer；不得记为 PASS）。
+- 已完成 WP（11 包，含 FU-LED-01）: `WP-S3-SYS-01`、`WP-S3-SYS-02`、`WP-S3-LED-01`、`WP-S3-LED-02`、`WP-S3-LED-03`（含 FU-LED-01: `led_policy_bind` 按实例注入）、`WP-S3-LED-04`、`WP-S3-CAM-06`、`WP-S3-IMU-05`、`WP-S3-WIF-06`、`WP-S3-USB-04`、`WP-S3-BAT-05`。
+- 实现要点（与设计同步）: 枚举实际名 `LED_LEVEL_ASSERT/LED_LEVEL_CLEAR`（design §6.1 已统一）；`src/common/watchdog_policy.{h,c}` 已落（`watchdog_policy_default()` enabled=true/timeout_known=false/`WATCHDOG_TIMEOUT_UNSET`、`configure/validate/decide` = DISABLED/NOT_CONFIGURED/ARM、注入点 `watchdog.timeout`、超时仅来自 caller cfg）；六份 DTS 草稿 `dts/rv1126-poc-{led,cam,imu,wif,usb,bat}.dtsi` 仅文本（未跑 dtc/DTB，NOT_RUN）。
+- W1 遗留（交 lead/architect）: DTS 草稿登记的 3 组冲突已入 CR 队列（`shared-resources.md` §3.2 CR-W1-01…03: PWM 归属 / I2C 总线地址 / SDIO+USB 引脚，均待裁决）；`UNK-LED-04` 等 UNK 仍开放。
+- 未派/待派: W2（AUD-01…05、IMU-01…04、WIF-01…04、WIF-05 文档、USB-01…03、BAT-01…04）与 W3（CAM-01…05、WP-S3-DTS-01）。

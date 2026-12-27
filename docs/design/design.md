@@ -1,6 +1,6 @@
 # S2 设计（PoC 切片）· WiFi 相机产品固件
 
-- 版本: v0.3（2026-12-27；S3 W1 LED 缺口裁定 G-LED-1…3 记录入 §6，见 §6 末“S3 实现裁定”）
+- 版本: v0.4（2026-12-27；S3 W1 实现同步——FU-LED-01 done、枚举名统一为 `LED_LEVEL_*`、SYS-02 实现记录入 §2.1/§6、W1 完成清单见 handoff §6）
 - 阶段: S2 设计（PoC 口径；**M2 已通过**——签批人 `Franke`，2026-12-27；S3 允许派发，见 `m2-checklist.md` v0.5）
 - owner: embedded-architect（#high）；验证方: hw-reviewer（#max，高风险触发模块）+ 人工 M2
 - 上游: `docs/requirements-assessment.md` v0.5（REQ/Q 编号、状态标签、P-01…P-06、EV-P1…EV-P6）、`docs/multi-agent-firmware-plan.md` v0.1（§2.2/§2.4/§2.5/§5/§6.1/§7/§8.2）、`docs/requirements/sdk-baseline-manifest.md` v0.1
@@ -49,7 +49,7 @@
 - 每个模块 = ①事件/状态机纯逻辑 ②参数表/描述符结构 + 校验器 ③`*_ops_t` HAL 函数指针（真实驱动或 mock）④步进日志/计数 ⑤单测钩子。主机测试用 `*_ops_t` 的 mock 实现替换硬件访问。
 - 目录（S3 写范围，沿 plan §6.1）: `src/camera/`、`src/audio/`、`src/imu/`、`src/led/`、`src/wifi/`、`src/usb/`、`src/battery/`；公共接口 `src/common/`（ADR-12 decided，用户 2026-12-27: 进 PoC 写白名单，写者 `driver-engineer`、`build-engineer` 只读、变更走 CR 队列）；测试 `tests/host/<mod>/`（test-engineer）。
 - 设备树: 设计只给**提议节点/片段草稿** `dts/rv1126-poc-<mod>.dtsi`（同属 ADR-12 写白名单: 写者 `driver-engineer`、`build-engineer` 只读、经 CR 队列）；其他 DTS/pinmux/时钟/电源初始化文件改动由共享 writer 经 CR 串行（REQ-SHR-05、`shared-resources.md` §3）；PoC 内不编 DTB、不上板（NOT_RUN），内核对切片不是必需构建项（ADR-02）。
-- 统一公共设施（`src/common/`，P-SYS-01）: `mono_clock_ns()` 注入式单调时基（REQ-SYS-09、A-06）、`evt_log` 结构化步进日志、故障码枚举、统计计数（REQ-SYS-06）、故障注入点注册（REQ-SYS-05）、看门狗策略占位接口（REQ-SYS-10，默认启用策略，超时参数 UNK-SYS-05）。
+- 统一公共设施（`src/common/`，P-SYS-01）: `mono_clock_ns()` 注入式单调时基（REQ-SYS-09、A-06）、`evt_log` 结构化步进日志、故障码枚举、统计计数（REQ-SYS-06）、故障注入点注册（REQ-SYS-05）、看门狗策略占位接口（REQ-SYS-10，默认启用策略，超时参数 UNK-SYS-05；**W1 已实现 2026-12-27**: `src/common/watchdog_policy.{h,c}`——`watchdog_policy_default()`〔enabled=true、timeout_known=false、`WATCHDOG_TIMEOUT_UNSET`〕、`watchdog_policy_configure/validate/decide`〔DISABLED/NOT_CONFIGURED/ARM〕、`watchdog_policy_hook` 注册注入点 `watchdog.timeout`、`watchdog_policy_expired`、`watchdog_action_name`；超时只来自 caller cfg，无字面默认）。
 - 反作弊纪律: 切片代码常量不得出现无标的硬件数值（grep 规则由 S4/审查执行，`UNK_` / `P_` 宏或表字段来源列必须可见）。
 
 ### 2.2 明确不在 PoC 内做（沿 assessment v0.5 §2.3 与 §10.5）
@@ -147,17 +147,17 @@
 
 **范围与 REQ 映射**: LED-01（A*，状态语义映射占位表）、LED-02（A，优先级/抢占/恢复）、LED-03（A，上电默认态）、LED-04（A，非阻塞）、LED-05（A，状态消费边界/唯一写者）、LED-06（A*，共享 PWM/控制器占位）。
 
-1. **架构与数据/控制流**: 输入事件（`led_evt_t`: 来源模块 + 状态码 + 级别 **`led_evt_level_t` = `{LED_LVL_ASSERT（状态断言）, LED_LVL_CLEAR（状态撤销）}`**，P-LED-05，2026-12-27 实现裁定接受）→ 优先级裁决器（A-10 基线优先级: 低电 > 充电异常/错误 > 充电中 > 录像 > 配网 > 连接 > 待机 > **POWER_ON（上电默认/就绪，排最低；P-LED-07 裁定）**）→ 输出层 `led_sink_ops_t`（`set(led_id, action)`，action = 常量枚举 OFF/ON/BLINK_PATTERN(id)，pattern 数值 = UNK-LED-04）。抢占栈: 高优先级事件压栈保存原态，清除后恢复（LED-02）；栈满语义见 §6.4。
+1. **架构与数据/控制流**: 输入事件（`led_evt_t`: 来源模块 + 状态码 + 级别 **`led_evt_level_t` = `{LED_LEVEL_ASSERT（状态断言）, LED_LEVEL_CLEAR（状态撤销）}`**〔代码实际名；P-LED-05，2026-12-27 实现裁定接受，文档已统一为代码名〕）→ 优先级裁决器（A-10 基线优先级: 低电 > 充电异常/错误 > 充电中 > 录像 > 配网 > 连接 > 待机 > **POWER_ON（上电默认/就绪，排最低；P-LED-07 裁定）**）→ 输出层 `led_sink_ops_t`（`set(led_id, action)`，action = 常量枚举 OFF/ON/BLINK_PATTERN(id)，pattern 数值 = UNK-LED-04）。抢占栈: 高优先级事件压栈保存原态，清除后恢复（LED-02）；栈满语义见 §6.4。
 2. **硬件接口（基线）**: gpio-leds 例 `K:arch/arm/boot/dts/rv1126-ai-cam-plus.dts:18-25`（`gpio-leds`；`gpios = <&gpio2 RK_PD1 GPIO_ACTIVE_LOW>` :22；`linux,default-trigger = "timer"` :23）；pwm-leds 例 `K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:76-90`（`pwm-leds`；blue `pwms = <&pwm3 0 50000 0>` :79；red `pwms = <&pwm2 0 50000 0>` :85）；PWM 节点 `K:arch/arm/boot/dts/rv1126.dtsi:967`（pwm0）、`:991`（pwm2）、`:1003`（pwm3，`:1011` 时钟来自 pmucru）；冲突样例: `K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:42-44` 背光用 `pwm3`、`:151-153` `vdd_npu` 用 `pwm0` → **pwm2/pwm3/pwm0 归属需 SR-06 CR 登记**（**注: 以装配链 v13/v12 合并后为准**——`rv1126-evb-v13.dtsi:8-10` 把 `&backlight` 改用 pwm0 且 `&pwm3` disabled :16-18，`rv1126-evb-v12.dtsi:8-9` `/delete-node/ vdd-npu; /delete-node/ vdd-vepu;`；CR 时重查）；驱动 `K:drivers/leds/leds-gpio.c`、`leds-pwm.c`、`K:drivers/pwm/pwm-rockchip.c:2454`（兼容表项）；defconfig `K:arch/arm/configs/rv1126_defconfig:266-269`（LEDS_CLASS/GPIO/TRIGGERS/TIMER）、`:306`（PWM_ROCKCHIP=y；`CONFIG_LEDS_PWM` 未见于该 defconfig → 若选 pwm-leds 需补，proposed 建议）。
    - **拟改/新增（proposed）**: 输出形态默认占位 = gpio-leds 例（P-LED-02）；备选 pwm-leds；通道数/引脚 = UNK-LED-03。DTS 片段 `dts/rv1126-poc-led.dtsi` 仅草稿（CR）。
 3. **时序/预算**: 闪烁/呼吸参数 = UNK-LED-04；非阻塞指 API 不等待（无 sleep/无阻塞 IO）。
 4. **并发**: 单消费者任务处理事件队列；`led_apply` 只经 sink 写一次；同状态重复事件幂等；抢占栈深度上限 `P-LED-03`。**栈满语义（P-LED-06，2026-12-27 实现裁定接受）**: 高优先级新事件到达时驱逐栈内最低优先级帧（被驱逐以 stats 计数可观测）；低优先级新申领在栈满时丢弃 + `COMMON_ERR_FULL` + `stack_overflow++`。
 5. **错误/恢复**: 未知事件码 → 忽略+计数，不回退到错误状态；sink 失败 → 重试不适用（下游失败由 sink 负责）；若最高优先级事件持续则保持不恢复。
-6. **构建/配置**: 主机编译；`led_policy` 表（状态×优先级×pattern id）默认 `static const`、pattern 全为 `UNKNOWN`→输出 `OFF`（安全默认，P-LED-01/P-LED-04）；**表注入缝（P-LED-08，follow-up FU-LED-01 交 lead 派 driver-engineer）**: 默认表不变，`led_sm` 须提供注入入口（`led_sm_init(sm, const led_policy_tbl_t *tbl)` 或 `led_policy_bind(tbl)`，`NULL` = 默认表），供 S4/配置注入已定义 pattern id 以区分状态输出；pattern 语义数值仍归 UNK-LED-04，不得写入字面周期/占空比。
-7. **可观测/可测**: 每次裁决输出（输入事件、选中 priority、输出 action、是否抢占/恢复）；UT 覆盖 100% 状态表转换；钩子注入冲突事件序列。**S4 可测性注（G-LED-2）**: 默认表下 pattern 全 UNKNOWN→OFF，输出层仅能断言 `OFF`；状态→pattern 映射的断言需 P-LED-08 注入缝就绪（或 UNK-LED-04 取值）；抢占/恢复/幂等/唯一写者可仅凭 winner、`led_sm_stats_t`、ARBITRATE 日志断言（UT-LED-02/05 与 pattern 无关）。
+6. **构建/配置**: 主机编译；`led_policy` 表（状态×优先级×pattern id）默认 `static const`、pattern 全为 `UNKNOWN`→输出 `OFF`（安全默认，P-LED-01/P-LED-04）；**表注入缝（P-LED-08，FU-LED-01 已实现 2026-12-27）**: 按实例签名 `common_status_t led_policy_bind(led_sm_t *sm, const led_policy_tbl_t *tbl)`（`tbl == NULL` 恢复默认表）；配套 `led_policy_tbl_t` 类型与 `led_policy_tbl_valid`/`_entry`/`_out_for_state`；非法参数（空 `sm`/畸形表/已有 winner 后重绑）返回 `COMMON_ERR_INVALID_ARG`；缺失 state 沿用 `COMMON_ERR_NOT_CONFIGURED`；默认行为逐字节不变（差分 30 行一致）；无动态分配。pattern 语义数值仍归 UNK-LED-04，不得写入字面周期/占空比。
+7. **可观测/可测**: 每次裁决输出（输入事件、选中 priority、输出 action、是否抢占/恢复）；UT 覆盖 100% 状态表转换；钩子注入冲突事件序列。**S4 可测性注（G-LED-2）**: 默认表下 pattern 全 UNKNOWN→OFF，输出层仅能断言 `OFF`；状态→pattern 映射的断言需用 P-LED-08 注入缝（已实现: `led_policy_bind(sm, tbl)` 按实例绑定）注入已定义 pattern 表（或 UNK-LED-04 取值）；抢占/恢复/幂等/唯一写者可仅凭 winner、`led_sm_stats_t`、ARBITRATE 日志断言（UT-LED-02/05 与 pattern 无关）。
 8. **安全/量产**: 上电默认态（LED-03，proposed = 上电默认全灭或就绪态，由 P-LED-04 占位）；无凭据。
 
-**决策与取舍**: ADR-08（输出与状态机解耦，gpio-leds 形态为默认占位）。**P**: P-LED-01（占位语义表）、P-LED-02（sink 形态默认）、P-LED-03（抢占栈深度）、P-LED-04（上电默认 action）、P-LED-05（`led_evt_level_t` = ASSERT/CLEAR）、P-LED-06（栈满语义）、P-LED-07（POWER_ON 排最低）、P-LED-08（policy 表注入缝，follow-up FU-LED-01）。
+**决策与取舍**: ADR-08（输出与状态机解耦，gpio-leds 形态为默认占位）。**P**: P-LED-01（占位语义表）、P-LED-02（sink 形态默认）、P-LED-03（抢占栈深度）、P-LED-04（上电默认 action）、P-LED-05（`led_evt_level_t` = `LED_LEVEL_ASSERT/LED_LEVEL_CLEAR`）、P-LED-06（栈满语义）、P-LED-07（POWER_ON 排最低）、P-LED-08（policy 表按实例注入缝 `led_policy_bind`；FU-LED-01 已实现）。
 
 **失败模式**
 
@@ -168,16 +168,17 @@
 | 未知事件 | 注入未定义码 | 忽略 + 计数 |
 | pattern 未定义 | 表项为 UNKNOWN | 输出安全默认（全灭） |
 
-**S3 实现裁定（G-LED-1…3，2026-12-27；S3 W1 反馈；结论仅入文档，代码 follow-up 见 FU-LED-01）**
+**S3 实现裁定（G-LED-1…3，2026-12-27；S3 W1 反馈；FU-LED-01 已实现并同步）**
 
 | 缺口 | 裁定 | 落点 |
 |---|---|---|
-| G-LED-1 `led_evt_t.level` 取值集未定义 | **接受实现**并定名: `led_evt_level_t = {LED_LVL_ASSERT（状态断言）, LED_LVL_CLEAR（状态撤销）}`（P-LED-05）；无新增硬件语义 | §6.1 |
-| G-LED-2 策略表全 UNKNOWN→OFF，S4 无法注入已定义 pattern | **部分另定（follow-up FU-LED-01）**: 默认表保持 `static const` 全 UNKNOWN→OFF（安全默认不变）；设计要求增加 policy 表注入缝（`led_sm_init(sm, tbl)` 或 `led_policy_bind(tbl)`，`NULL`=默认表；P-LED-08），交 lead 派 driver-engineer 小改（属 WP-S3-LED-01/02 写入范围）；S4 前置 = 注入缝就绪或 UNK-LED-04 取值；pattern 数值仍不写入 | §6.6/§6.7、`unknowns.md` UNK-LED-04 |
+| G-LED-1 `led_evt_t.level` 取值集未定义 | **接受实现**并定名（**文档统一为代码实际名**）: `led_evt_level_t = {LED_LEVEL_ASSERT（状态断言）, LED_LEVEL_CLEAR（状态撤销）}`（P-LED-05）；无新增硬件语义 | §6.1 |
+| G-LED-2 策略表全 UNKNOWN→OFF，S4 无法注入已定义 pattern | **另定并已实现（FU-LED-01 done，2026-12-27）**: 默认表保持 `static const` 全 UNKNOWN→OFF（安全默认、差分 30 行一致）；注入缝为**按实例**签名 `common_status_t led_policy_bind(led_sm_t *sm, const led_policy_tbl_t *tbl)`（`tbl == NULL` 恢复默认表；P-LED-08），配套 `led_policy_tbl_t` 与 `led_policy_tbl_valid/_entry/_out_for_state`；非法参数（空 `sm`/畸形表/已有 winner 后重绑）→ `COMMON_ERR_INVALID_ARG`，缺失 state → `COMMON_ERR_NOT_CONFIGURED`；无动态分配；S4 前置仅剩注入 tbl 或 UNK-LED-04 取值；pattern 数值仍不写入 | §6.6/§6.7、`unknowns.md` UNK-LED-04 |
 | G-LED-3 栈满行为与 POWER_ON 排名未定义 | **接受实现**: 高优先级新事件驱逐栈内最低优先级帧（被驱逐计数可观测）；低优先级新申领在栈满时丢弃 + `COMMON_ERR_FULL` + `stack_overflow++`（P-LED-06）；POWER_ON（上电默认/就绪）在 A-10 扩展序中排最低（P-LED-07） | §6.1/§6.4 |
 
-- S4 可测性: UT-LED-01/03 的输出动作断言在默认表下只能断言 `OFF`，需 P-LED-08 注入缝（或 UNK-LED-04 取值）才能断言状态→pattern 映射；UT-LED-02/04/05 不依赖 pattern（winner / `led_sm_stats_t` / ARBITRATE 日志 / 非阻塞断言）。
+- S4 可测性: UT-LED-01/03 的输出动作断言在默认表下只能断言 `OFF`；用已实现的 P-LED-08（`led_policy_bind` 注入已定义 pattern 表）或 UNK-LED-04 取值后可断言状态→pattern 映射；UT-LED-02/04/05 不依赖 pattern（winner / `led_sm_stats_t` / ARBITRATE 日志 / 非阻塞断言）。
 - 计数: P 项 +4（P-LED-05…08）；UNK 34 条不变；A 9 条不变。
+- W1 同步（2026-12-27）: FU-LED-01 已实现（按实例 `led_policy_bind`）；枚举名文档已统一为代码实际名 `LED_LEVEL_ASSERT/LED_LEVEL_CLEAR`；`WP-S3-SYS-02` 已实现（`src/common/watchdog_policy.{h,c}`: `watchdog_policy_default()`〔enabled=true, timeout_known=false, `WATCHDOG_TIMEOUT_UNSET`→UNK-SYS-05〕、`watchdog_policy_configure/validate/decide`〔DISABLED/NOT_CONFIGURED/ARM〕、`watchdog_policy_hook`（注册 `watchdog.timeout`）、`watchdog_policy_expired`、`watchdog_action_name`；超时只来自 caller cfg，无字面默认）。
 
 **S3 任务**: WP-S3-LED-01…04（事件/语义占位表、优先级仲裁状态机、sink 抽象+非阻塞断言、DTS 草稿 CR）。**单测**: UT-LED-01…05。**EV**: D-EV-02/03。
 

@@ -1,6 +1,6 @@
 # S2 共享资源登记（shared-resources）· PoC 口径
 
-- 版本: v0.2（2026-12-27；M2 通过后状态同步——**M2 于 2026-12-27 签批通过（`Franke`），S3 可派发**；SR 表内容未改，`proposed` 列指“无基线依据、待验证”的来源状态，不表示未获批准）；owner: embedded-architect（#high）；唯一写者约束由 lead/共享 writer 执行
+- 版本: v0.3（2026-12-27；M2 通过后状态同步——**M2 于 2026-12-27 签批通过（`Franke`），S3 可派发**；v0.3 追加 §3.2 W1 DTS 草稿登记的 3 组待裁决冲突 CR-W1-01…03，仅登记不裁决；SR 表内容未改，`proposed` 列指“无基线依据、待验证”的来源状态，不表示未获批准）；owner: embedded-architect（#high）；唯一写者约束由 lead/共享 writer 执行
 - 上游: `docs/design/design.md` v0.1（§1 基线、§10 摘要）、`docs/requirements-assessment.md` v0.5（REQ-SHR-01…13）、`docs/multi-agent-firmware-plan.md` §2.5（单一 writer、初始化顺序、运行时权威源、CR 批量窗口）
 - 规则: 每个资源必须有唯一 writer、串行顺序/约束、依据；无依据写 `UNK-*`（不填数值）。共享文件（DTS/pinmux/时钟电源初始化/defconfig/顶层构建）只经 CR 队列由共享 writer 修改，模块 owner 一律提交 CR（REQ-SHR-05）。
 - 依据来源约定: 基线样例 = 参考 DTS 样例（非选型结论）；`proposed` = 无基线依据、待验证；`UNK-*` = 无数值来源。
@@ -51,6 +51,18 @@
 | `dts/rv1126-poc-*.dtsi` | driver-engineer（`WP-S3-DTS-01`） | build-engineer | CR 队列（同上；不编 DTB、不触碰 `K:` 基线树） | 同上 |
 
 其余路径所有权不变: `src/<mod>/**` 归 driver-engineer（LED 可由 build-engineer 按委派单）、`tests/host/**` 归 test-engineer、共享 DTS/pinmux/时钟电源/defconfig 仍由共享 writer 经 CR（SR-06）。
+
+### 3.2 W1 DTS 草稿登记的待裁决冲突（CR-W1-01…03，2026-12-27；仅登记，不自行裁决归属）
+
+来源: S3 W1 六份草稿 `dts/rv1126-poc-{led,cam,imu,wif,usb,bat}.dtsi`（文本草稿；未编 DTB，dtc NOT_RUN）上报的 3 组冲突。处理: 入 CR 队列（lead 收集 → architect 审依据 → 写者/共享 writer 串行裁决后合入）；裁决前任何模块不得把归属写成定论，SR-03 占用表维持 UNK-SHR-07。
+
+| CR | 冲突组 | 证据（草稿 / 基线） | 关联 UNK / SR / REQ | 待裁决点（本表不裁决） | 状态 |
+|---|---|---|---|---|---|
+| CR-W1-01 | PWM 通道归属: pwm0 / pwm2 / pwm3 | 草稿 `dts/rv1126-poc-led.dtsi`（默认形态 gpio-leds；pwm-leds 仅备选注记，形状样例 blue=pwm3 / red=pwm2 取自 `K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:76-90`）；`K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:42-44`（backlight 用 pwm3）、`:151-153`（`vdd_npu` 用 pwm0）；装配链 `rv1126-evb-v13.dtsi:8-10`（`&backlight` 改 pwm0）、`:16-18`（`&pwm3` disabled）、`rv1126-evb-v12.dtsi:8-9`（删 `vdd-npu`/`vdd-vepu`） | UNK-LED-05、UNK-LED-03；SR-03/SR-06（SR-02）；REQ-LED-06、REQ-SHR-04 | ① LED 最终形态: gpio-leds（默认占位 P-LED-02）还是 pwm-leds；② 若用 PWM: pwm0/pwm2/pwm3 归 LED 的通道、背光与电源调节的取舍（以装配链合并后视图为准，CR 时重查） | 登记（待裁决） |
+| CR-W1-02 | I2C 总线/地址归属: i2c1 多 sensor + IMU/电量计占位总线待定 | 草稿 `dts/rv1126-poc-cam.dtsi`（sensor 样例形状）、`dts/rv1126-poc-imu.dtsi`（`&i2cN` 占位、地址/中断=UNK-IMU-05）、`dts/rv1126-poc-bat.dtsi`（电量计 I2C 节点占位）；`K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:808`（`&i2c1`）下 ar0230@10 :812 / ov4689@36 :837 / os04a10@36 :866 | UNK-CAM-06、UNK-IMU-05、UNK-BAT-05；SR-03；REQ-SHR-04、REQ-CAM-06、REQ-IMU-07、REQ-BAT-10 | 各外设总线归属与地址: CAM sensor / IMU / 电量计是否共用 `i2c1` 或改用其他 `&i2cN`；地址冲突与电平/上拉依据（UNK-IMU-05 关闭时定） | 登记（待裁决） |
+| CR-W1-03 | SDIO pinmux 组 + USB `vup-gpios` 引脚占用 | 草稿 `dts/rv1126-poc-wif.dtsi`（SDIO 使能例形状，复用 `K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:1248-1261`）、`dts/rv1126-poc-usb.dtsi`（USB 使能片段，复用 `rv1126-evb-v10.dtsi:1277-1314`）；`K:arch/arm/boot/dts/rv1126.dtsi:2425`（`sdio_clk/sdio_cmd/sdio_bus4`）；`rv1126-evb-v10.dtsi:1279`（`vup-gpios = <&gpio0 RK_PC1 GPIO_ACTIVE_LOW>`） | UNK-WIF-05、UNK-USB-04/06、UNK-SHR-07；SR-03；REQ-SHR-04、REQ-WIF-02、REQ-USB-04 | sdio 引脚组与 USB `vup-gpios` 是否与其他外设冲突；模组/连接器确定后的最终引脚分配表（UNK-SHR-07 / UNK-WIF-05 关闭时一次核定） | 登记（待裁决） |
+
+注: CR-W1-01…03 与 §1 SR-03/SR-06 的 UNK 指向一致，无重复条目；`WP-S3-DTS-01` 汇总时须复核三组是否已裁决，未裁决则草稿保持 `disabled`/`UNKNOWN` 占位语义。
 
 ## 4. 运行时权威源（唯一决策方，汇总）
 

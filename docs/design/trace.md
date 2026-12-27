@@ -50,14 +50,14 @@
 
 | REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
 |---|---|---|---|---|---|
-| REQ-LED-01 | A* | §6.1/§6.6 | LED-01 | UT-LED-01（占位语义表覆盖；默认表全 UNKNOWN→OFF → 输出动作断言需 P-LED-08 注入缝，否则仅能断言 winner/日志/`OFF`） | proposed；S4 前置 FU-LED-01 或 UNK-LED-04 |
-| REQ-LED-02 | A | §6.1/6.4 | LED-02 | UT-LED-02（抢占/恢复；经 winner + `led_sm_stats_t` + ARBITRATE 日志断言，不依赖 pattern；栈满语义 P-LED-06） | A-10 基线；POWER_ON 最低（P-LED-07） |
-| REQ-LED-03 | A | §6.8 | LED-01/02 | UT-LED-03（默认态 P-LED-04；默认表下输出=OFF；区分就绪/上电态的输出需 P-LED-08 注入） | proposed；S4 前置同 UT-LED-01 |
-| REQ-LED-04 | A | §6.3/6.7 | LED-03 | UT-LED-04（非阻塞断言；不依赖 pattern） | — |
-| REQ-LED-05 | A | §6.4/6.7 | LED-02/03 | UT-LED-05（唯一写者/未知事件；+ code-review；不依赖 pattern） | REQ-SHR-13 |
-| REQ-LED-06 | A* | §6.2 | LED-04 | SR-03/UNK-LED-05（PWM 归属 CR） | 共用控制器触发审查 |
+| REQ-LED-01 | A* | §6.1/§6.6 | LED-01 | UT-LED-01（占位语义表覆盖；默认表全 UNKNOWN→OFF；可用已实现的 `led_policy_bind` 注入已定义 pattern 表断言） | **已实现（W1，LED-01）/待 S4 用例**（单测未跑） |
+| REQ-LED-02 | A | §6.1/6.4 | LED-02 | UT-LED-02（抢占/恢复；经 winner + `led_sm_stats_t` + ARBITRATE 日志断言，不依赖 pattern；栈满语义 P-LED-06） | **已实现（W1，LED-02）/待 S4 用例**；POWER_ON 最低（P-LED-07） |
+| REQ-LED-03 | A | §6.8 | LED-01/02 | UT-LED-03（默认态 P-LED-04；默认表下输出=OFF；用 `led_policy_bind` 注入后断言状态→pattern） | **已实现（W1，LED-01/02）/待 S4 用例** |
+| REQ-LED-04 | A | §6.3/6.7 | LED-03 | UT-LED-04（非阻塞断言；不依赖 pattern） | **已实现（W1，LED-03）/待 S4 用例** |
+| REQ-LED-05 | A | §6.4/6.7 | LED-02/03 | UT-LED-05（唯一写者/未知事件；+ code-review；不依赖 pattern） | **已实现（W1，LED-02/03）/待 S4 用例**；REQ-SHR-13 |
+| REQ-LED-06 | A* | §6.2 | LED-04 | SR-03/UNK-LED-05（PWM 归属 CR-W1-01 登记） | **已实现（W1，LED-04 DTS 草稿）/待裁决**；共用控制器触发审查 |
 
-**S4 可测性影响（G-LED-2，2026-12-27）**: 默认 `led_policy` 全 `UNKNOWN`→`OFF`，UT-LED-01/UT-LED-03 的状态→pattern 输出断言需先有 P-LED-08 注入缝（follow-up FU-LED-01，交 lead 派 driver-engineer）或 UNK-LED-04 取值；在此之前两者仅能断言 `OFF`/winner/`led_sm_stats_t`/ARBITRATE 日志；UT-LED-02/04/05 不受影响。
+**S4 可测性影响（G-LED-2，2026-12-27；FU-LED-01 已实现同步）**: 默认 `led_policy` 全 `UNKNOWN`→`OFF`，UT-LED-01/UT-LED-03 的状态→pattern 输出断言用已实现的 P-LED-08 注入缝 `led_policy_bind(led_sm_t *, const led_policy_tbl_t *)` 注入已定义 pattern 表（或 UNK-LED-04 取值）即可断言；在此之前仅能断言 `OFF`/winner/`led_sm_stats_t`/ARBITRATE 日志；UT-LED-02/04/05 不受影响。
 
 ## 5. WIF（11）
 
@@ -113,12 +113,12 @@
 | REQ-SYS-02 | NOT_RUN | — | — | 真机功耗（ST-SYS-02） | 真机 |
 | REQ-SYS-03 | NOT_RUN | — | — | 真机热（ST-SYS-03） | 真机 |
 | REQ-SYS-04 | NOT_RUN | — | — | 真机 soak（ST-SYS-04） | 真机 |
-| REQ-SYS-05 | A | design §2.1 | SYS-02 | UT-SYS-03（注入与恢复） | — |
-| REQ-SYS-06 | A | design §2.1 | SYS-01 | UT-SYS-01、UT-SYS-04（日志/计数导出） | — |
+| REQ-SYS-05 | A | design §2.1 | SYS-02 | UT-SYS-03（注入与恢复） | **已实现（W1，SYS-01/02）/待 S4 用例**（单测未跑） |
+| REQ-SYS-06 | A | design §2.1 | SYS-01 | UT-SYS-01、UT-SYS-04（日志/计数导出） | **已实现（W1，SYS-01）/待 S4 用例** |
 | REQ-SYS-07 | OUT | — | — | — | OTA OUT（D-10） |
 | REQ-SYS-08 | OUT | — | — | — | 量产门禁 |
-| REQ-SYS-09 | A | design §2.1 | SYS-01 | UT-SYS-01（单调时钟注入） | A-06/A-SYS-01 |
-| REQ-SYS-10 | A | design §2.1 | SYS-02 | UT-SYS-02（看门狗策略占位） | UNK-SYS-05 |
+| REQ-SYS-09 | A | design §2.1 | SYS-01 | UT-SYS-01（单调时钟注入） | **已实现（W1，SYS-01）/待 S4 用例**；A-06/A-SYS-01 |
+| REQ-SYS-10 | A | design §2.1 | SYS-02 | UT-SYS-02（看门狗策略占位） | **已实现（W1，SYS-02，`watchdog_policy.{h,c}`）/待 S4 用例**；UNK-SYS-05 |
 | REQ-SYS-11 | OUT | — | — | — | 量产制造 |
 | REQ-SYS-12 | FACT | design §2.1/2.2 | 全部 | 审查记录（无来源数值不入实现；未测≠通过） | process 纪律 |
 
@@ -145,5 +145,6 @@
 - REQ 合计 89 条: 追踪行 89/89（CAM 12、AUD 8、IMU 7、LED 6、WIF 11、USB 10、BAT 10、SYS 12、SHR 13）。
 - 有切片 UT/验证路径的 A/A* 条数: 56 条（A* 15 + A 41）；NOT_RUN 22 条（真机阶段，验证形式已登记）；OUT 10 条（范围外）；FACT 1 条（REQ-SYS-12 纪律）。
 - UT 编号: UT-CAM-01…07、UT-AUD-01…05、UT-IMU-01…06、UT-LED-01…05、UT-WIF-01…05、UT-USB-01…04、UT-BAT-01…06、UT-SYS-01…04（共 42 条，S4 由 test-engineer 落 `docs/test/cases/<模块>.md`、`docs/test/matrix.md`；本表只建立设计层映射）。
-- S4 前置（LED）: P-LED-08 注入缝（FU-LED-01，lead 派 driver-engineer）或 UNK-LED-04 取值，否则 UT-LED-01/03 仅能断言 `OFF`；见 §4 注。
+- S4 前置（LED）: FU-LED-01 **已实现**（P-LED-08: `led_policy_bind(led_sm_t *, const led_policy_tbl_t *)`）；S4 以注入 pattern 表或 UNK-LED-04 取值断言 UT-LED-01/03（否则仅能断言 `OFF`）；见 §4 注。
+- **S3 W1 已实现（2026-12-27；gcc 编译通过，单测未跑 = 待 S4 用例）**: WP-S3-SYS-01、SYS-02、LED-01、LED-02、LED-03（+FU-LED-01）、LED-04、CAM-06、IMU-05、WIF-06、USB-04、BAT-05（共 11 包）；状态记为“已实现（W1）/待 S4 用例”。W1 六份 DTS 草稿（`dts/rv1126-poc-*.dtsi`）仅文本、未跑 dtc/DTB（NOT_RUN），登记的 3 组冲突见 `shared-resources.md` §3.2 CR-W1-01…03（待裁决）。
 - 待补（S4/后续）: UT 用例文件、单测日志（`docs/evidence/unit/…`）、ST-NN 真机用例文件（NOT_RUN 登记）。
