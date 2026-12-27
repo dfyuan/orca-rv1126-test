@@ -1,0 +1,3 @@
+# SDK 下载树不入库，commit hash 记入 manifest 文件
+ref/sdk/rv1126/*
+!ref/sdk/rv1126/.gitkeep
