@@ -96,21 +96,6 @@ static bool nonempty(const char *s)
     return s != NULL && s[0] != '\0';
 }
 
-static bool source_is_sourced(const char *source)
-{
-    cam_source_kind_t kind = cam_source_classify(source);
-    return kind == CAM_SOURCE_KIND_BASELINE || kind == CAM_SOURCE_KIND_OTHER;
-}
-
-static bool metadata_source_ok(const char *value, const char *source)
-{
-    if (!nonempty(value) || !nonempty(source))
-        return false;
-    if (cam_token_marks_unknown(value))
-        return true;
-    return source_is_sourced(source);
-}
-
 static bool all_digits(const char *s)
 {
     if (!nonempty(s))
@@ -143,7 +128,9 @@ typedef struct {
     const char *unknown_ref;
 } parsed_num_t;
 
-static cam_status_t parse_num_token(const char *token, uint64_t max_value,
+/* `sentinel` is the field's UNSET value (CAM_NS_VALUE_UNSET / CAM_U32_VALUE_UNSET):
+ * a known numeric cell may not equal it, matching validate_*_value() rules. */
+static cam_status_t parse_num_token(const char *token, uint64_t sentinel,
                                     parsed_num_t *out)
 {
     if (!nonempty(token))
@@ -155,7 +142,7 @@ static cam_status_t parse_num_token(const char *token, uint64_t max_value,
         return CAM_OK;
     }
     uint64_t v = 0;
-    if (!parse_u64_dec(token, &v) || v > max_value)
+    if (!parse_u64_dec(token, &v) || v >= sentinel)
         return CAM_ERR_SCHEMA;
     out->known = true;
     out->value = v;
@@ -402,12 +389,12 @@ cam_status_t cam_profile_gen_c(const char *csv, char *out, size_t out_cap,
             if (!nonempty(fields[1]) || !nonempty(fields[3]) || !nonempty(fields[4]) ||
                 !nonempty(fields[5]) || !nonempty(fields[6]) || !nonempty(fields[7]))
                 return CAM_ERR_SCHEMA;
-            if (!metadata_source_ok(fields[3], fields[4]) ||
-                !metadata_source_ok(fields[5], fields[6]) || !nonempty(fields[7]))
+            if (!cam_source_metadata_ok(fields[3], fields[4]) ||
+                !cam_source_metadata_ok(fields[5], fields[6]) || !nonempty(fields[7]))
                 return CAM_ERR_SOURCE;
             uint64_t ver = 0u;
             if (!parse_u64_dec(fields[2], &ver) || ver > UINT32_MAX ||
-                ver == (uint64_t)CAM_PROFILE_VERSION_UNSET)
+                !cam_profile_version_known((uint32_t)ver))
                 return CAM_ERR_SCHEMA;
             meta_version = (uint32_t)ver;
             memcpy(meta_id, fields[1], strlen(fields[1]) + 1u);
@@ -429,7 +416,7 @@ cam_status_t cam_profile_gen_c(const char *csv, char *out, size_t out_cap,
                 return CAM_ERR_SCHEMA;
             if (!nonempty(fields[1]) || !nonempty(fields[2]) || !nonempty(fields[3]))
                 return CAM_ERR_SCHEMA;
-            if (!metadata_source_ok(fields[2], fields[3]))
+            if (!cam_source_metadata_ok(fields[2], fields[3]))
                 return CAM_ERR_SOURCE;
             if (!params_started) {
                 out_appendf(&o, "static const cam_param_t %s_params[] = {\n", symbol);
@@ -461,20 +448,20 @@ cam_status_t cam_profile_gen_c(const char *csv, char *out, size_t out_cap,
             parsed_num_t timeout;
             parsed_num_t arg0;
             parsed_num_t arg1;
-            st = parse_num_token(fields[4], UINT64_MAX, &delay);
+            st = parse_num_token(fields[4], CAM_NS_VALUE_UNSET, &delay);
             if (st != CAM_OK)
                 return st;
-            st = parse_num_token(fields[5], UINT64_MAX, &timeout);
+            st = parse_num_token(fields[5], CAM_NS_VALUE_UNSET, &timeout);
             if (st != CAM_OK)
                 return st;
-            st = parse_num_token(fields[6], UINT32_MAX, &arg0);
+            st = parse_num_token(fields[6], CAM_U32_VALUE_UNSET, &arg0);
             if (st != CAM_OK)
                 return st;
-            st = parse_num_token(fields[7], UINT32_MAX, &arg1);
+            st = parse_num_token(fields[7], CAM_U32_VALUE_UNSET, &arg1);
             if (st != CAM_OK)
                 return st;
             if ((delay.known || timeout.known || arg0.known || arg1.known) &&
-                !source_is_sourced(fields[8]))
+                !cam_source_is_sourced(fields[8]))
                 return CAM_ERR_SOURCE;
 
             if (params_started && !params_closed) {

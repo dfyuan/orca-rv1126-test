@@ -41,9 +41,11 @@ typedef enum {
     CAM_STEP_COUNT
 } cam_step_op_t;
 
-/* Numeric time field (delay after step / step timeout). When `known` is false
- * the value slot is UNSET and `unknown_ref` must be an UNK-* or UNKNOWN/P-*
- * tag (for example UNK-CAM-07). A zero/absent value is never assumed. */
+/* Numeric time field (delay after step / step timeout). Invariants:
+ *   known  => ns != CAM_NS_VALUE_UNSET and unknown_ref == NULL
+ *   !known => ns == CAM_NS_VALUE_UNSET and unknown_ref is an UNK-* or
+ *             UNKNOWN/P-* tag (for example UNK-CAM-07)
+ * A zero/absent value is never assumed. */
 typedef struct {
     bool known;
     uint64_t ns;
@@ -52,8 +54,10 @@ typedef struct {
 
 /* Opaque 32-bit operand slot used for the init-write token pair. The slice
  * never interprets it as a sensor register address or value; the real HAL
- * adapter maps the tokens (UNK-CAM-08). When `known` is false, `value` is
- * UNSET and `unknown_ref` must be an UNK-* or UNKNOWN/P-* tag. */
+ * adapter maps the tokens (UNK-CAM-08). Invariants:
+ *   known  => value != CAM_U32_VALUE_UNSET and unknown_ref == NULL
+ *   !known => value == CAM_U32_VALUE_UNSET and unknown_ref is an UNK-* or
+ *             UNKNOWN/P-* tag. */
 typedef struct {
     bool known;
     uint32_t value;
@@ -104,6 +108,11 @@ typedef struct {
  *                          placeholder/unknown source rather than a real label
  * Order is validated separately by cam_order_validate() (WP-S3-CAM-03). */
 cam_status_t cam_profile_validate(const cam_profile_t *profile);
+
+/* True when version is a concrete profile version (not CAM_PROFILE_VERSION_UNSET).
+ * UNSET is only the built-in placeholder/fallback version (cam_load.c); CSV
+ * profile rows and load candidates are rejected when the version is UNSET. */
+bool cam_profile_version_known(uint32_t version);
 
 const char *cam_step_op_name(cam_step_op_t op);
 

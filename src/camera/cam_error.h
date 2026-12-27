@@ -56,4 +56,14 @@ cam_source_kind_t cam_source_classify(const char *label);
  * field as an error until it is tagged UNKNOWN. */
 bool cam_token_marks_unknown(const char *token);
 
+/* Shared source rules used by both profile validation and CSV generation so
+ * the two paths cannot drift:
+ *   cam_source_is_sourced: label is K:<path>:<line> or another external source
+ *                          (CAM_SOURCE_KIND_BASELINE/OTHER).
+ *   cam_source_metadata_ok: non-empty value/source pair where an unknown value
+ *                          token is always accepted, and a concrete value
+ *                          requires a sourced label. */
+bool cam_source_is_sourced(const char *label);
+bool cam_source_metadata_ok(const char *value, const char *source);
+
 #endif

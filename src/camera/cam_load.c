@@ -106,7 +106,7 @@ cam_status_t cam_profile_load(const cam_profile_t *candidate, uint32_t expected_
         return CAM_ERR_INVALID_ARG;
     if (candidate == NULL)
         return fallback(out, CAM_ERR_INVALID_ARG);
-    if (expected_version == CAM_PROFILE_VERSION_UNSET)
+    if (!cam_profile_version_known(expected_version))
         return fallback(out, CAM_ERR_NOT_CONFIGURED);
 
     cam_status_t st = cam_profile_validate(candidate);
@@ -136,7 +136,7 @@ cam_status_t cam_trace_export(const cam_load_result_t *load, cam_trace_record_t 
 
     const cam_profile_t *p = load->profile;
     out->profile_id = p->profile_id;
-    out->version_known = p->version != CAM_PROFILE_VERSION_UNSET;
+    out->version_known = cam_profile_version_known(p->version);
     out->version = p->version;
     out->sensor = p->sensor;
     out->sensor_source = p->sensor_source;

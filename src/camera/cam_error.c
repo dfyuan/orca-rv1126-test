@@ -87,27 +87,32 @@ static bool nonempty(const char *s)
     return s != NULL && s[0] != '\0';
 }
 
-static bool source_is_sourced(const char *source)
+bool cam_source_is_sourced(const char *source)
 {
     cam_source_kind_t kind = cam_source_classify(source);
     return kind == CAM_SOURCE_KIND_BASELINE || kind == CAM_SOURCE_KIND_OTHER;
 }
 
-static bool metadata_source_ok(const char *value, const char *source)
+bool cam_source_metadata_ok(const char *value, const char *source)
 {
     if (!nonempty(value) || !nonempty(source))
         return false;
     if (cam_token_marks_unknown(value))
         return true;
-    return source_is_sourced(source);
+    return cam_source_is_sourced(source);
 }
 
 static cam_status_t validate_ns_value(const cam_ns_value_t *v)
 {
     if (v == NULL)
         return CAM_ERR_SCHEMA;
-    if (v->known)
+    if (v->known) {
+        if (v->ns == CAM_NS_VALUE_UNSET || v->unknown_ref != NULL)
+            return CAM_ERR_SCHEMA;
         return CAM_OK;
+    }
+    if (v->ns != CAM_NS_VALUE_UNSET)
+        return CAM_ERR_SCHEMA;
     return cam_token_marks_unknown(v->unknown_ref) ? CAM_OK : CAM_ERR_SCHEMA;
 }
 
@@ -115,8 +120,13 @@ static cam_status_t validate_u32_value(const cam_u32_value_t *v)
 {
     if (v == NULL)
         return CAM_ERR_SCHEMA;
-    if (v->known)
+    if (v->known) {
+        if (v->value == CAM_U32_VALUE_UNSET || v->unknown_ref != NULL)
+            return CAM_ERR_SCHEMA;
         return CAM_OK;
+    }
+    if (v->value != CAM_U32_VALUE_UNSET)
+        return CAM_ERR_SCHEMA;
     return cam_token_marks_unknown(v->unknown_ref) ? CAM_OK : CAM_ERR_SCHEMA;
 }
 
@@ -148,9 +158,14 @@ static cam_status_t validate_step(const cam_step_t *step)
 
     bool has_known_numeric = step->delay.known || step->timeout.known ||
                              step->arg0.known || step->arg1.known;
-    if (has_known_numeric && !source_is_sourced(step->source))
+    if (has_known_numeric && !cam_source_is_sourced(step->source))
         return CAM_ERR_SOURCE;
     return CAM_OK;
+}
+
+bool cam_profile_version_known(uint32_t version)
+{
+    return version != CAM_PROFILE_VERSION_UNSET;
 }
 
 cam_status_t cam_profile_validate(const cam_profile_t *profile)
@@ -165,8 +180,8 @@ cam_status_t cam_profile_validate(const cam_profile_t *profile)
     if (!nonempty(profile->sensor_source) || !nonempty(profile->driver_source) ||
         !nonempty(profile->profile_source))
         return CAM_ERR_SOURCE;
-    if (!metadata_source_ok(profile->sensor, profile->sensor_source) ||
-        !metadata_source_ok(profile->driver_tag, profile->driver_source))
+    if (!cam_source_metadata_ok(profile->sensor, profile->sensor_source) ||
+        !cam_source_metadata_ok(profile->driver_tag, profile->driver_source))
         return CAM_ERR_SOURCE;
 
     if (profile->step_count == 0u || profile->steps == NULL)
@@ -180,7 +195,7 @@ cam_status_t cam_profile_validate(const cam_profile_t *profile)
             return CAM_ERR_SCHEMA;
         if (!nonempty(p->source))
             return CAM_ERR_SOURCE;
-        if (!metadata_source_ok(p->value, p->source))
+        if (!cam_source_metadata_ok(p->value, p->source))
             return CAM_ERR_SOURCE;
     }
 

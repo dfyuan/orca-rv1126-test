@@ -8,7 +8,7 @@
  * hook forwards WARN/CRITICAL/NORMAL to a caller-bound callback. UNKNOWN and
  * out-of-range values are rejected and counted; a prior level is unchanged. */
 
-static void temp_log(cam_temp_hook_t *hook, cam_temp_log_event_t event_id,
+static void temp_log(cam_temp_hook_t *hook, cam_log_event_t event_id,
                      fault_code_t fault, uint32_t a0, uint32_t a1)
 {
     if (hook->log != NULL)
@@ -41,13 +41,13 @@ cam_status_t cam_temp_hook_on_level(cam_temp_hook_t *hook, cam_temp_level_t leve
     unsigned raw = (unsigned)level;
     if (raw == (unsigned)CAM_TEMP_LEVEL_UNKNOWN || raw >= (unsigned)CAM_TEMP_LEVEL_COUNT) {
         hook->rejected_events++;
-        temp_log(hook, CAM_TEMP_LOG_REJECTED, FAULT_UNKNOWN_EVENT, raw, 0u);
+        temp_log(hook, CAM_LOG_TEMP_REJECTED, FAULT_UNKNOWN_EVENT, raw, 0u);
         return CAM_ERR_UNKNOWN_EVENT;
     }
 
     hook->level = level;
     hook->temp_events++;
-    temp_log(hook, CAM_TEMP_LOG_LEVEL, FAULT_NONE, raw, 0u);
+    temp_log(hook, CAM_LOG_TEMP_LEVEL, FAULT_NONE, raw, 0u);
     if (hook->degrade_hook != NULL) {
         hook->degrade_calls++;
         hook->degrade_hook(hook->degrade_ctx, level);

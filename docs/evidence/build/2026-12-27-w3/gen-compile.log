@@ -1,0 +1,92 @@
+# S3 W3 build evidence - CAM-02 generation + compile (gen-compile.log)
+date_utc: 2026-12-27T05:39:17Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+wsl_distro: Ubuntu-24.04
+gcc_version: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+repo: /mnt/i/workspace/02-wifi-camera
+base_commit: 3520301
+scope: WP-S3-CAM-02 closure evidence for minor-3 (hw-review-w3.md) - generate
+  src/camera/profiles/ov4689_reference.csv to C with cam_profile_gen.c and
+  compile the generated C. Addresses the "generated artifact + log" gap.
+
+## generator entry
+cam_profile_gen.c exposes a library function, not a CLI:
+  cam_status_t cam_profile_gen_c(const char *csv, char *out, size_t out_cap,
+                                 size_t *out_len);   /* src/camera/cam_profile.h:123 */
+A temporary harness (/tmp temp dir outside the repo, discarded, never committed)
+read the CSV into a buffer, called cam_profile_gen_c(csv, out, 65536, &out_len),
+and wrote out_len bytes to the generated .c file.
+
+## inputs
+csv_sha256 (repo copy == temp copy):
+461f3f62ff182762c837a97ba9a2766583eac3394a37b0de643329ea33a46680  src/camera/profiles/ov4689_reference.csv
+harness_sha256:
+2b78cf1ea29ec5bb7b95d4a72c7f7061fe9acbb6b1f2cda2ee572d4f098d802d  gen_main.c
+generator_sources: src/camera/cam_profile_gen.c, src/camera/cam_error.c (sha256 in compile.log)
+
+## command 1 - build temporary harness
+cwd: /tmp/w3gen.pAkcV2
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc/camera -Isrc/common \
+    gen_main.c /mnt/i/workspace/02-wifi-camera/src/camera/cam_profile_gen.c \
+    /mnt/i/workspace/02-wifi-camera/src/camera/cam_error.c -o gen_main
+--- output ---
+--- end output ---
+exit_code: 0
+warnings: 0
+
+## command 2 - run generator (CSV -> C)
+cwd: /tmp/w3gen.pAkcV2
+$ ./gen_main ov4689_reference.csv gen_ov4689_reference.c
+--- output ---
+cam_profile_gen_c status=0 out_len=3532
+--- end output ---
+exit_code: 0
+result: CAM_OK (status=0)
+generated_file: gen_ov4689_reference.c (temp dir, not committed)
+generated_lines: 57
+generated_bytes: 3532
+generated_sha256:
+7f08ec2d1806d54e70e84ca3f5cdd90540414e0a193614b6cf7b0062a63f3f43  gen_ov4689_reference.c
+
+## command 3 - compile generated C (round 1, no -Wconversion)
+cwd: /tmp/w3gen.pAkcV2
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Isrc/camera -Isrc/common \
+    -c gen_ov4689_reference.c -o gen_round1.o
+--- output ---
+--- end output ---
+exit_code: 0
+warnings: 0
+objects_produced: 1 (gen_round1.o, 3856 bytes)
+
+## command 4 - compile generated C (round 2, with -Wconversion)
+cwd: /tmp/w3gen.pAkcV2
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wconversion -Isrc/camera -Isrc/common \
+    -c gen_ov4689_reference.c -o gen_round2.o
+--- output ---
+--- end output ---
+exit_code: 0
+warnings: 0
+objects_produced: 1 (gen_round2.o, 3856 bytes)
+
+## artifacts
+- The generated .c, harness, harness binary and both .o files lived in
+  /tmp/w3gen.pAkcV2 (outside the repo) and were discarded; only this log is
+  committed.
+- Result: CSV -> generated C is deterministic (sha256 above), 57 lines,
+  and compiles clean under -Werror with and without -Wconversion.
+- S4 formal unit tests (tests/host/**) remain NOT_RUN here; this is
+  generation + compile evidence only, not a runtime test.
+
+## summary
+harness_build_exit: 0
+generator_exit: 0
+generator_status: CAM_OK
+generated_lines: 57
+generated_bytes: 3532
+generated_sha256: 7f08ec2d1806d54e70e84ca3f5cdd90540414e0a193614b6cf7b0062a63f3f43
+round_1_exit: 0
+round_1_warnings: 0
+round_1_objects: 1
+round_2_exit: 0
+round_2_warnings: 0
+round_2_objects: 1

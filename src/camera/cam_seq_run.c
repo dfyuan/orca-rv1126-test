@@ -16,7 +16,7 @@
  *   - a final failure/timeout aborts the run with CAM_ERR_HAL.
  * The executor never sleeps and never fabricates a timing value. */
 
-static void run_log(cam_seq_runner_t *runner, cam_run_log_event_t event_id,
+static void run_log(cam_seq_runner_t *runner, cam_log_event_t event_id,
                     fault_code_t fault, uint32_t a0, uint32_t a1)
 {
     if (runner->log != NULL)
@@ -76,7 +76,7 @@ cam_status_t cam_seq_run(cam_seq_runner_t *runner, const cam_profile_t *profile,
 
     if (!runner->retry_configured) {
         runner->stats.cfg_missing = 1u;
-        run_log(runner, CAM_RUN_LOG_CFG_MISSING, FAULT_NOT_CONFIGURED, 1u, 0u);
+        run_log(runner, CAM_LOG_CFG_MISSING, FAULT_NOT_CONFIGURED, 1u, 0u);
     }
 
     for (size_t i = 0u; i < profile->step_count; ++i) {
@@ -107,7 +107,7 @@ cam_status_t cam_seq_run(cam_seq_runner_t *runner, const cam_profile_t *profile,
             if (result == CAM_HAL_OK) {
                 runner->stats.steps_ok++;
                 runner->stats.current_index = i + 1u;
-                run_log(runner, CAM_RUN_LOG_STEP_OK, FAULT_NONE, clamp_u32((uint64_t)i),
+                run_log(runner, CAM_LOG_STEP_OK, FAULT_NONE, clamp_u32((uint64_t)i),
                         (uint32_t)step->op);
                 break;
             }
@@ -120,7 +120,7 @@ cam_status_t cam_seq_run(cam_seq_runner_t *runner, const cam_profile_t *profile,
             if (can_retry) {
                 retries_used++;
                 runner->stats.retries++;
-                run_log(runner, CAM_RUN_LOG_STEP_RETRY,
+                run_log(runner, CAM_LOG_STEP_RETRY,
                         timed_out ? FAULT_TIMEOUT : FAULT_HAL,
                         clamp_u32((uint64_t)i), clamp_u32(retries_used));
                 continue;
@@ -130,10 +130,10 @@ cam_status_t cam_seq_run(cam_seq_runner_t *runner, const cam_profile_t *profile,
             runner->stats.current_index = i;
             uint64_t attempt_ordinal = retries_used + 1u;
             if (timed_out) {
-                run_log(runner, CAM_RUN_LOG_STEP_TIMEOUT, FAULT_TIMEOUT,
+                run_log(runner, CAM_LOG_STEP_TIMEOUT, FAULT_TIMEOUT,
                         clamp_u32((uint64_t)i), clamp_u32(attempt_ordinal));
             } else {
-                run_log(runner, CAM_RUN_LOG_STEP_FAIL, FAULT_HAL,
+                run_log(runner, CAM_LOG_STEP_FAIL, FAULT_HAL,
                         clamp_u32((uint64_t)i), (uint32_t)result);
             }
             return CAM_ERR_HAL;
@@ -141,7 +141,7 @@ cam_status_t cam_seq_run(cam_seq_runner_t *runner, const cam_profile_t *profile,
     }
 
     runner->stats.completed = true;
-    run_log(runner, CAM_RUN_LOG_RUN_DONE, FAULT_NONE, clamp_u32(runner->stats.steps_ok),
+    run_log(runner, CAM_LOG_RUN_DONE, FAULT_NONE, clamp_u32(runner->stats.steps_ok),
             clamp_u32(runner->stats.retries));
     return CAM_OK;
 }

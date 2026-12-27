@@ -1,0 +1,33 @@
+# S3 W3 CAM review-fix recompile evidence (2026-12-27)
+
+## Environment
+- Host: WSL Ubuntu-24.04, from repo root `/mnt/i/workspace/02-wifi-camera`
+- Compiler: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+- Inputs: `src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c src/wifi/*.c src/usb/*.c src/battery/*.c src/camera/*.c` = 44 `.c` files
+  (new `src/camera/cam_log.h` is header-only, so object count stays 44)
+
+## Commands
+- Round 1: `gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -c <each .c> -o <tmp>/<name>.o`
+- Round 2: `gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wconversion -c <each .c> -o <tmp>/<name>.o`
+- Objects written to temp dirs under /tmp outside the repo and discarded.
+- Per-file loop; non-zero exit on any file was counted (0 = all files compiled clean).
+
+## Results
+- Round 1: exit 0, 44 objects, 0 warnings
+- Round 2 (+ -Wconversion): exit 0, 44 objects, 0 warnings
+
+## sha256 of src/camera/** (after review-fix edits)
+683b8a2bdf18e1dcab76915ec3d03687e57ed1db7165c496ba4bcfa137039b31  src/camera/cam_error.c
+97070acb12d26588e04fb4d539234fe6c53180e67ff37d978c81c342aad89acb  src/camera/cam_error.h
+08bd45d9ca74cef9eb03512f1253d7648ba0f1d11ef31756a02adcc4053e3679  src/camera/cam_hal_mock.c
+81f9a8d06f32d577b24b4473146b3337f7d4c002e59f3f4df911c2b6f65365b2  src/camera/cam_load.c
+06e1b2096787478a5fa7e809a6635eef991c0bf5bf9b84c49175d040e825f756  src/camera/cam_load.h
+a5e93afcdf900f4fc58292b7afc44b54f0725e93ddfc55c7730a5d1c00713181  src/camera/cam_log.h
+29d68953107d68215276375c474a92de7447f24da5366fe968bc579983bcb6b2  src/camera/cam_profile.h
+c5d87705dd164d7ebc6284271986b6030422a32f09c9ad36f55ce38bd3423b82  src/camera/cam_profile_gen.c
+b9568dd136db542f92cc8b6bad4a85712a1958d9aba4078a401799566e719149  src/camera/cam_seq.c
+fce464c24d3b471e75fb40503eb96aa6669c10af982c8e3f45ba663a4161bc34  src/camera/cam_seq.h
+479b0f508d8f50cec1cc33f21822c4099a54ac34fda35b2ce3c3c75f2263e2f8  src/camera/cam_seq_run.c
+32e48499fe5871b02aca85c0caa95cc99f7cc21b7d7f7fc03e2a9528a1bf2be2  src/camera/cam_temp_hook.c
+79bde86251b8d02e3237a902792b28922a97b22c5ade3469fa228f4340aa0ada  src/camera/cam_temp_hook.h
+461f3f62ff182762c837a97ba9a2766583eac3394a37b0de643329ea33a46680  src/camera/profiles/ov4689_reference.csv

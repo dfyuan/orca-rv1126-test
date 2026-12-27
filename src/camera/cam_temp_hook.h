@@ -8,6 +8,7 @@
 #include "../common/common_types.h"
 #include "../common/evt_log.h"
 #include "cam_error.h"
+#include "cam_log.h"
 
 /* CAM temperature-linked degrade hook (WP-S3-CAM-05, design.md §3.5,
  * REQ-CAM-09, SR-10).
@@ -30,10 +31,7 @@ typedef enum {
 
 typedef void (*cam_degrade_hook_fn_t)(void *ctx, cam_temp_level_t level);
 
-typedef enum {
-    CAM_TEMP_LOG_LEVEL = 1,
-    CAM_TEMP_LOG_REJECTED = 2
-} cam_temp_log_event_t;
+/* evt_log event ids live in cam_log.h (shared EVT_MOD_CAM table). */
 
 typedef struct {
     evt_log_t *log; /* optional structured log */

@@ -7,6 +7,7 @@
 
 #include "../common/common_types.h"
 #include "../common/evt_log.h"
+#include "cam_log.h"
 #include "cam_profile.h"
 
 /* CAM sequence model, finite retry and executor contracts
@@ -167,21 +168,8 @@ uint64_t cam_hal_mock_calls(const cam_hal_mock_t *mock);
 
 /* ---------- Executor (WP-S3-CAM-04) ---------- */
 
-/* evt_log event ids (EVT_MOD_CAM). Argument encoding:
- *   RUN_LOG_STEP_OK:     arg0 = step index, arg1 = op enum
- *   RUN_LOG_STEP_RETRY:  arg0 = step index, arg1 = retry ordinal (1-based)
- *   RUN_LOG_STEP_TIMEOUT:arg0 = step index, arg1 = attempt ordinal (1-based)
- *   RUN_LOG_STEP_FAIL:   arg0 = step index, arg1 = hal result enum
- *   RUN_LOG_RUN_DONE:    arg0 = steps_ok (clamped), arg1 = retries (clamped)
- *   RUN_LOG_CFG_MISSING: arg0 = 1 (retry policy unconfigured), arg1 = 0 */
-typedef enum {
-    CAM_RUN_LOG_STEP_OK = 1,
-    CAM_RUN_LOG_STEP_RETRY = 2,
-    CAM_RUN_LOG_STEP_TIMEOUT = 3,
-    CAM_RUN_LOG_STEP_FAIL = 4,
-    CAM_RUN_LOG_RUN_DONE = 5,
-    CAM_RUN_LOG_CFG_MISSING = 6
-} cam_run_log_event_t;
+/* evt_log event ids live in cam_log.h (shared EVT_MOD_CAM table).
+ * Argument encoding: see cam_log_event_t. */
 
 typedef struct {
     uint64_t steps_ok;

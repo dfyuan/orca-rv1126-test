@@ -8,3 +8,5 @@
 - NOT_RUN: S4 formal unit tests (`tests/host/**`); per-module self-tests from driver-engineer were temporary smoke harnesses under %TEMP% and are not committed.
 - Formal compile is `-c` only; no link step and no `-pthread` was added (W3 camera smoke is a separate temporary harness, not part of this log).
 - Evidence: `docs/evidence/build/2026-12-27-w3/compile.log` (file list, sha256 of all `src/camera/**` + 6 dtsi, both command runs).
+- CAM-02 generation + compile evidence: see `docs/evidence/build/2026-12-27-w3/gen-compile.log` (`ov4689_reference.csv` -> generated C via `cam_profile_gen_c`, 57 lines, sha256 recorded; temp harness/generated file not committed).
+- CAM-02 gen-compile result: generator exit 0; generated C compiled with `-std=c11 -Wall -Wextra -Wpedantic -Werror -c` and with `+ -Wconversion` — both exit 0, 0 warnings, 1 object each.
