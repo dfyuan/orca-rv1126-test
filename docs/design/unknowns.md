@@ -24,7 +24,7 @@
 | UNK-IMU-07 | 上报周期（**时序量**；取得来源前不得取字面值） | 空（占位，无字面值） | IMU-02/04；REQ-SYS-09 | 产品确认 + 选定 IMU datasheet/驱动出数周期；无来源则维持占位 | 用户/产品、datasheet-researcher | 周期表带来源页，或明确维持 UNK 占位 |
 | UNK-IMU-08 | 事件队列容量（`P-IMU-02` 取值，纯配置类） | 配置占位 | IMU-06（A） | 设计评审确认（容量为配置） | architect/test-engineer | 配置项登记（非硬件数值） |
 | UNK-LED-03 | LED 数量/通道/引脚与驱动形态（gpio vs pwm） | 例:`ai-cam-plus.dts:18-25`（gpio2 RK_PD1）、`bat-ipc-v10.dts:76-90`（pwm2/pwm3） | LED 全部；SR-03 | 原理图/用户确认 | schematic-analyst/用户 | 通道表带来源 |
-| UNK-LED-04 | 各 pattern 定义（闪烁周期/占空比/亮度） | 空（枚举 `BLINK_PATTERN(id)`） | LED-01/03 | 产品确认 + 硬件（PWM/GPIO）规格 | 用户/architect | pattern 表带来源 |
+| UNK-LED-04 | 各 pattern 定义（闪烁周期/占空比/亮度） | 空（枚举 `BLINK_PATTERN(id)`；默认表全 `UNKNOWN`→输出 `OFF`；注入缝 P-LED-08 / FU-LED-01） | LED-01/03；S4 UT-LED-01/03 | 产品确认 + 硬件（PWM/GPIO）规格；注入缝由 driver-engineer 补（FU-LED-01） | 用户/architect | pattern 表带来源；或注入缝就绪后由 S4 注入符号 pattern id（数值仍禁） |
 | UNK-LED-05 | PWM/GPIO 通道归属与冲突（pwm0/pwm2/pwm3 见 evb-v10 与 bat-ipc 例） | 仅样例可见冲突面 | LED-06；SR-03/06 | 全板引脚/PWM 占用表（CR 审核） | 共享 writer | SR-03 占用表无冲突登记 |
 | UNK-WIF-05 | 模组选型（ap6255 例 / ap6203 例，`evb-v10:197` / `bat-ipc:151`）与 SDIO 总线/电源 | 样例 | WIF 全部；SR-01/03 | 用户/产品确认 + 模组规格书 | lead/用户 | 选定模组登记 |
 | UNK-WIF-06 | 重连退避参数（初值/倍率/上限/抖动） | 空表（`P-WIF-02` 仅形态；配置类: 代码仅 UNKNOWN/注入，不得内嵌字面默认） | WIF-02（A） | 产品确认；默认按配置项占位 | 用户/architect | 退避表带来源或明确采用 proposed |
@@ -53,18 +53,27 @@
 | A-CAM-01 | 顺序模型（供电→时钟→复位释放→I2C 初始化→流开）可覆盖 sensor 上电要求 | 选定 sensor datasheet（UNK-CAM-07） | 顺序校验器规则要改（仅 schema/规则，不动架构） |
 | A-AUD-01 | 录音链路样例 = codec → i2s0_8ch（`evb-v10:906` / `bat-ipc:134`） | 选定 codec 与原理图（UNK-AUD-04/07） | HAL 拓扑字段调整 |
 | A-IMU-01 | 占位事件表 = DATA_READY + 1 类示例事件（MOTION） | 产品确认（Q-26 降级占位，UNK-IMU-06） | 事件枚举扩展 |
-| A-LED-01 | 优先级基线 A-10 可作状态机排序 | requirements 已确认（A-10，proposed） | 排序表调整 |
+| A-LED-01 | 优先级基线 A-10 可作状态机排序；POWER_ON（上电默认/就绪）排最低（P-LED-07） | requirements 已确认（A-10，proposed）+ S3 W1 裁定（G-LED-3） | 排序表调整 |
 | A-WIF-01 | 主机接口 = SDIO（`rv1126.dtsi:2415`；未找到 pcie 节点） | 模组选型（UNK-WIF-05） | OPS/总线抽象更换（仅 ops） |
 | A-USB-01 | PoC 仅做 device 通用组合 | 真机枚举（S5） | 描述符模板调整 |
 | A-BAT-01 | 充电 IC 自主、固件只读状态 | 选定充电 IC（A-03 默认，UNK-BAT-04） | 状态机增控流分支 |
 | A-SHR-01 | 初始化顺序模型（design.md §10 / shared-resources.md §2） | 资料（UNK-SHR-05） | 顺序表调整 |
 | A-SYS-01 | 时间基准 = 注入式单调时钟（A-06） | 平台确认（Q-40 降级默认） | 时钟注入接口调整 |
 
+## 2.1 实现约定登记（P-*，S3 W1 LED 裁定，2026-12-27）
+
+| ID | 约定（接口/行为，非硬件数值） | 裁定 | 状态 |
+|---|---|---|---|
+| P-LED-05 | `led_evt_level_t = {LED_LVL_ASSERT（状态断言）, LED_LVL_CLEAR（状态撤销）}` | 接受 S3 W1 实现（G-LED-1） | 已记录（design §6.1） |
+| P-LED-06 | 栈满: 高优先级新事件驱逐栈内最低优先级帧（计数可观测）；低优先级新申领丢弃 + `COMMON_ERR_FULL` + `stack_overflow++` | 接受 S3 W1 实现（G-LED-3） | 已记录（design §6.4） |
+| P-LED-07 | 优先级扩展序: POWER_ON（上电默认/就绪）排最低 | 接受 S3 W1 实现（G-LED-3） | 已记录（design §6.1） |
+| P-LED-08 | policy 表注入缝: `led_sm_init(sm, const led_policy_tbl_t *tbl)` 或 `led_policy_bind(tbl)`，`NULL`=默认表；pattern 数值仍禁写 | 另定（G-LED-2） | **待实现: follow-up FU-LED-01，交 lead 派 driver-engineer**；S4 UT-LED-01/03 断言前置 |
+
 ## 3. 给 hw-reviewer 的复核风险点（同 design.md §11）
 
 - **R-1 DTS 族错配**: 误引 `arch/arm64/boot/dts/rockchip/rv1126b*`（RV1126B）；核对: 所有依据引用（`K:` 路径:行号）须落在 `K:arch/arm/boot/dts/` 下非 B 版文件；不得引用 `arch/arm64/boot/dts/rockchip/rv1126b*`（该词仅允许出现在排除说明中）。
 - **R-2 PWM/引脚归属冲突**: `pwm2/pwm3` LED 例 vs `pwm3` 背光（`rv1126-evb-v10.dtsi:44`）、`pwm0` `vdd_npu`（`:153`）；`i2c1` 上多 sensor 例（`:812/:837/:866`）→ 引脚/PWM 须经 SR-03/SR-06 CR 登记。注: 以装配链 v13/v12 合并后为准（`rv1126-evb-v13.dtsi:8-10` 把 `&backlight` 改 pwm0、`:16-18` `&pwm3` disabled；`rv1126-evb-v12.dtsi:8-9` 删除 `vdd-npu`/`vdd-vepu`），CR 时重查。
-- **R-3 阈值/时序空表**: 温控门限、低电阈值、去抖/退避/重试次数全 UNK；S3 出现无来源字面数值即违规（A-15/REQ-SYS-12）。
+- **R-3 阈值/时序空表**: 温控门限、低电阈值、去抖/退避/重试次数、LED pattern 周期/占空比全 UNK；S3 出现无来源字面数值即违规（A-15/REQ-SYS-12）；LED 注入缝（P-LED-08）只传符号 pattern id，不得借注入写入字面周期/占空比。
 - **R-4 供电切换权威越界**: USB（USB-05 NOT_RUN）与 BAT 供电/充电边界只一处决策（REQ-SHR-08/09）；USB 出现限流/切换或 BAT 依赖 USB 判定即越界。
 - **R-5 IMU 节点凭空引用**: 基线无 IMU 节点；草稿 `&i2cN` 标签/地址/中断为 proposed + UNK，S3 不得当作已验证事实或引用不存在标签。
 - **R-6 LED 语义/输出耦合**: 不得把 A-10/占位语义写成产品定稿；LED 不得直读其它模块内部状态（须经事件总线，REQ-SHR-13）。
