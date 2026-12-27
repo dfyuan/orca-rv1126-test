@@ -99,8 +99,14 @@ imu_status_t imu_queue_push(imu_queue_t *q, uint64_t ts_ns, const uint8_t *raw, 
     atomic_store_explicit(&q->head, head + 1, memory_order_release);
 
     (void)atomic_fetch_add_explicit(&q->pushed, 1, memory_order_relaxed);
-    if (used + 1 > q->high_water)
-        q->high_water = used + 1;
+    /* Occupancy after this push is min(used + 1, capacity): a full or lapped
+       queue stays at capacity because the oldest slot was reclaimed in place.
+       used = head - tail keeps growing while the consumer lags, so it must be
+       clamped here to keep high_water a true max occupancy. */
+    uint64_t capacity = (uint64_t)q->capacity;
+    uint64_t occupancy = (used >= capacity) ? capacity : used + 1;
+    if (occupancy > q->high_water)
+        q->high_water = occupancy;
     return IMU_OK;
 }
 

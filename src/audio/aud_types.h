@@ -210,6 +210,13 @@ typedef struct {
     aud_overflow_policy_t policy;
 } aud_ring_stats_t;
 
+/* push is ISR-callable and must never fall back to a libatomic lock: the ring's
+ * shared counters are 32/64-bit, so require them lock-free (same contract as
+ * imu_types.h / mono_clock.c). */
+_Static_assert(ATOMIC_LLONG_LOCK_FREE == 2 && ATOMIC_LONG_LOCK_FREE == 2 &&
+                   ATOMIC_INT_LOCK_FREE == 2,
+               "AUD requires lock-free 32-bit and 64-bit atomics");
+
 /* Single-producer/single-consumer ring (design.md §4.4, REQ-AUD-06).
  * Storage, element size and capacity are caller-supplied (P-AUD-02); no
  * capacity default exists here. push/pop allocate nothing, lock nothing and
