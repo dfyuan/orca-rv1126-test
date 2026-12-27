@@ -1,6 +1,6 @@
 # S2 Handoff 工作包（PoC 切片）· 7 模块 + 共享
 
-- 版本: v0.5（2026-12-27；M2 通过，S3 可派发；WP 共 38 包；追加 §6 S3 W1 完成记录 11 包）；owner: embedded-architect（#high）
+- 版本: v0.6（2026-12-27；M2 通过；W1 11 包 + W2 20 WP + WIF-05 文档已实现；追加 §7 W2 完成记录与 follow-up 清单）；owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`shared-resources.md`、`decisions.md`、`unknowns.md`、`docs/requirements-assessment.md` v0.5、`docs/multi-agent-firmware-plan.md` §2.4/§6.1/§7
 - 包格式: `WP-S3-<MOD>-nn`（S3 开发包）/ `WP-S3-SYS-nn`（公共包）/ `WP-S3-DTS-01`（共享 DTS 草稿 CR 包）/ `H-REV-nn`（S2 复核/签批包）
 - 共同约束（每个 S3 包）: 只写本包“写入范围”；不得改 `ref/**`、`docs/requirements/**`、`docs/design/**`（CR/变更走 lead）；出口证据 = `host-test log`（含 gcc 退出码与 pass/fail 计数）或 build log，路径 `docs/evidence/build/<date>-<rev>/`（由 build-engineer 保存）；NOT_RUN 项不得写成通过。所有包均在 **M2 批准后**由 lead 派发（**M2 于 2026-12-27 签批通过（签批人 `Franke`），S3 可派发**；保留项: bcmdhd 未审阅〔文档级〕、R-3 有保留——阈值/时序空表，S3 不得写入无来源字面值）。
@@ -79,3 +79,19 @@
 - 实现要点（与设计同步）: 枚举实际名 `LED_LEVEL_ASSERT/LED_LEVEL_CLEAR`（design §6.1 已统一）；`src/common/watchdog_policy.{h,c}` 已落（`watchdog_policy_default()` enabled=true/timeout_known=false/`WATCHDOG_TIMEOUT_UNSET`、`configure/validate/decide` = DISABLED/NOT_CONFIGURED/ARM、注入点 `watchdog.timeout`、超时仅来自 caller cfg）；六份 DTS 草稿 `dts/rv1126-poc-{led,cam,imu,wif,usb,bat}.dtsi` 仅文本（未跑 dtc/DTB，NOT_RUN）。
 - W1 遗留（交 lead/architect）: DTS 草稿登记的 3 组冲突已入 CR 队列（`shared-resources.md` §3.2 CR-W1-01…03: PWM 归属 / I2C 总线地址 / SDIO+USB 引脚，均待裁决）；`UNK-LED-04` 等 UNK 仍开放。
 - 未派/待派: W2（AUD-01…05、IMU-01…04、WIF-01…04、WIF-05 文档、USB-01…03、BAT-01…04）与 W3（CAM-01…05、WP-S3-DTS-01）。
+
+## 7. S3 W2 完成记录（2026-12-27）与 follow-up 清单
+
+- 状态: **已实现（W2）/待 S4 用例**——五模块各自 gcc 编译通过（实现报告）；**单测未跑**（UT 归 S4/test-engineer；不得记为 PASS）。
+- 已完成（21 项 = 20 WP + WIF-05 文档）: AUD `WP-S3-AUD-01…05`；IMU `WP-S3-IMU-01…04`；WIF `WP-S3-WIF-01…04` + `WP-S3-WIF-05`（bcmdhd 配置建议文档）；USB `WP-S3-USB-01…03`；BAT `WP-S3-BAT-01…04`。
+- 累计进度: W1 11 + W2 21 = **32 / 38 WP 已实现**；待派 **6**（W3: `WP-S3-CAM-01…05` + `WP-S3-DTS-01`）。
+- 设计裁定已落（design §12 G-W2-1…8；P 项 29→42、UNK 34→36、A 9→10、ADR 14→17）: 契约/时基/错误码/约定见 `decisions.md` ADR-15…17（proposed 待 M3）。
+- **follow-up 清单（待 lead 派；均为 SYS 写范围 `src/common/**`，经 CR 队列）**:
+
+| FU | 模块/文件 | 改什么 | 验证方 | 状态 |
+|---|---|---|---|---|
+| FU-W2-01 | SYS: `src/common/power_evt.h`（新）+ `src/usb/`、`src/battery/` 类型头 | 定义唯一 `power_evt_t{source, present, type_hint}` + sink 契约；USB `usb_power_report_t`/`usb_power_sink_ops_t` 与 BAT `bat_power_evt_t`/`bat_post_power_evt` 改别名或薄适配；字段一一对应不扩字段（ADR-15） | build-engineer + hw-reviewer（REQ-SHR-08 权威源） | 待派（非阻塞；CR-W2-01） |
+| FU-W2-02 | SYS: `src/common/` 错误码头/实现；WIF: `src/wifi/` NACK 映射点 | 错误码枚举增 `COMMON_ERR_IO`；WIF 后端 NACK 由 `COMMON_ERR_BLOCKED` 切至 `COMMON_ERR_IO`（保留 `FAULT_HAL` 日志）（ADR-17） | build-engineer | 待派（非阻塞；CR-W2-02） |
+
+- 条件 follow-up（**不派**，待 UNK-IMU-09 核实后决定）: ① 若平台提供 IRQ 硬件时间戳 → 增 `ts` 变体签名（P-IMU-04）；② 若选定器件 WHOAMI 可为 0 → 用 `id_valid` 布尔替代 `IMU_CHIP_ID_UNKNOWN=0` 哨兵（P-IMU-05）。
+- W2 遗留: `UNK-AUD-08`（`aud_prio_t` 业务取值）、`UNK-IMU-09`（WHOAMI/硬件时间戳）新开；`CR-W1-01…03` 仍待裁决；`CR-W2-01…02` 待派；R-3 保留项延续（A-BAT-02 温度量纲为假设，不得据此写阈值）。

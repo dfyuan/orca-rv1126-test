@@ -1,6 +1,6 @@
 # S2 共享资源登记（shared-resources）· PoC 口径
 
-- 版本: v0.3（2026-12-27；M2 通过后状态同步——**M2 于 2026-12-27 签批通过（`Franke`），S3 可派发**；v0.3 追加 §3.2 W1 DTS 草稿登记的 3 组待裁决冲突 CR-W1-01…03，仅登记不裁决；SR 表内容未改，`proposed` 列指“无基线依据、待验证”的来源状态，不表示未获批准）；owner: embedded-architect（#high）；唯一写者约束由 lead/共享 writer 执行
+- 版本: v0.4（2026-12-27；v0.3 追加 §3.2 W1 DTS 草稿登记的 3 组待裁决冲突 CR-W1-01…03；v0.4 追加 §3.3 W2 契约对齐类 CR-W2-01…02，仅登记不裁决；**M2 于 2026-12-27 签批通过（`Franke`），S3 可派发**；SR 表内容未改，`proposed` 列指“无基线依据、待验证”的来源状态，不表示未获批准）；owner: embedded-architect（#high）；唯一写者约束由 lead/共享 writer 执行
 - 上游: `docs/design/design.md` v0.1（§1 基线、§10 摘要）、`docs/requirements-assessment.md` v0.5（REQ-SHR-01…13）、`docs/multi-agent-firmware-plan.md` §2.5（单一 writer、初始化顺序、运行时权威源、CR 批量窗口）
 - 规则: 每个资源必须有唯一 writer、串行顺序/约束、依据；无依据写 `UNK-*`（不填数值）。共享文件（DTS/pinmux/时钟电源初始化/defconfig/顶层构建）只经 CR 队列由共享 writer 修改，模块 owner 一律提交 CR（REQ-SHR-05）。
 - 依据来源约定: 基线样例 = 参考 DTS 样例（非选型结论）；`proposed` = 无基线依据、待验证；`UNK-*` = 无数值来源。
@@ -63,6 +63,15 @@
 | CR-W1-03 | SDIO pinmux 组 + USB `vup-gpios` 引脚占用 | 草稿 `dts/rv1126-poc-wif.dtsi`（SDIO 使能例形状，复用 `K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:1248-1261`）、`dts/rv1126-poc-usb.dtsi`（USB 使能片段，复用 `rv1126-evb-v10.dtsi:1277-1314`）；`K:arch/arm/boot/dts/rv1126.dtsi:2425`（`sdio_clk/sdio_cmd/sdio_bus4`）；`rv1126-evb-v10.dtsi:1279`（`vup-gpios = <&gpio0 RK_PC1 GPIO_ACTIVE_LOW>`） | UNK-WIF-05、UNK-USB-04/06、UNK-SHR-07；SR-03；REQ-SHR-04、REQ-WIF-02、REQ-USB-04 | sdio 引脚组与 USB `vup-gpios` 是否与其他外设冲突；模组/连接器确定后的最终引脚分配表（UNK-SHR-07 / UNK-WIF-05 关闭时一次核定） | 登记（待裁决） |
 
 注: CR-W1-01…03 与 §1 SR-03/SR-06 的 UNK 指向一致，无重复条目；`WP-S3-DTS-01` 汇总时须复核三组是否已裁决，未裁决则草稿保持 `disabled`/`UNKNOWN` 占位语义。
+
+### 3.3 W2 契约对齐类 CR（CR-W2-01…02，2026-12-27；登记待派，不改现有行为）
+
+| CR | 内容 | 触碰路径 | 关联 ADR / UNK / SR / REQ | 承接与验证 | 状态 |
+|---|---|---|---|---|---|
+| CR-W2-01 | USB↔BAT 电源事件契约公共头统一: 新增 `src/common/power_evt.h` 定义唯一 `power_evt_t {source, present, type_hint}` 与 sink 契约；USB `usb_power_report_t`/`usb_power_sink_ops_t` 与 BAT `bat_power_evt_t`/`bat_post_power_evt` 改类型别名或薄适配（字段一一对应，不单方扩展） | `src/common/`（新头）；`src/usb/`、`src/battery/` 的类型头 | ADR-15、P-USB-04；SR-08；REQ-SHR-08、REQ-USB-04 | **FU-W2-01**（lead 派 driver-engineer；验证方 build-engineer + hw-reviewer〔REQ-SHR-08 权威源〕） | 登记（待派） |
+| CR-W2-02 | `src/common` 错误码枚举增 `COMMON_ERR_IO`（底层总线/IO 失败）；WIF 后端 NACK 由 `COMMON_ERR_BLOCKED` 切至 `COMMON_ERR_IO`（保留 `FAULT_HAL` 日志） | `src/common/` 错误码头/实现；`src/wifi/` 的 NACK 映射点 | ADR-17、P-WIF-04；REQ-SHR-08、REQ-WIF-02 | **FU-W2-02**（lead 派 driver-engineer；验证方 build-engineer） | 登记（待派） |
+
+注: 两条仅为 CR 队列登记（写者 driver-engineer、build-engineer 只读）；FU 完成时须同步 `design.md` §8/§7、`unknowns.md` P 项状态与 `trace.md`；完成前 USB/BAT 以 BAT 入口为语义权威、WIF 以 `COMMON_ERR_BLOCKED`+`FAULT_HAL` 为 PoC 约定。
 
 ## 4. 运行时权威源（唯一决策方，汇总）
 

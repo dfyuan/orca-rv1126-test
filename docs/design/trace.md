@@ -26,25 +26,25 @@
 | REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
 |---|---|---|---|---|---|
 | REQ-AUD-01 | NOT_RUN | §4 | — | 真机采集（ST-AUD-01） | 真机 |
-| REQ-AUD-02 | A* | §4.3 | AUD-01/02 | UT-AUD-01（增益映射边界）+ UNK-AUD-05/06 | proposed |
+| REQ-AUD-02 | A* | §4.3 | AUD-01/02 | UT-AUD-01（增益映射边界）+ UNK-AUD-05/06 | proposed；**已实现（W2，AUD-01/02）/待 S4 用例** |
 | REQ-AUD-03 | NOT_RUN | §4 | — | 真机同步（ST-AUD-03） | 真机 |
 | REQ-AUD-04 | OUT | — | — | — | Q-25 降级；播放/提示音 OUT |
-| REQ-AUD-05 | A* | §4.2/4.3 | AUD-02 | UT-AUD-01（映射+越界钳制） | AEC hook 占位 |
-| REQ-AUD-06 | A | §4.4 | AUD-03 | UT-AUD-02、UT-AUD-05（满/空/回绕/并发） | — |
-| REQ-AUD-07 | A | §4.5 | AUD-04/05 | UT-AUD-04（有限重试） | — |
-| REQ-AUD-08 | A | §4.1/4.7 | AUD-04 | UT-AUD-03（mute/关闭可观测） | — |
+| REQ-AUD-05 | A* | §4.2/4.3 | AUD-02 | UT-AUD-01（映射+越界钳制） | AEC hook 占位；**已实现（W2，AUD-02）/待 S4 用例** |
+| REQ-AUD-06 | A | §4.4 | AUD-03 | UT-AUD-02、UT-AUD-05（满/空/回绕/并发） | **已实现（W2，AUD-03）/待 S4 用例** |
+| REQ-AUD-07 | A | §4.5 | AUD-04/05 | UT-AUD-04（有限重试） | **已实现（W2，AUD-04/05）/待 S4 用例** |
+| REQ-AUD-08 | A | §4.1/4.7 | AUD-04 | UT-AUD-03（mute/关闭可观测） | **已实现（W2，AUD-04）/待 S4 用例** |
 
 ## 3. IMU（7）
 
 | REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
 |---|---|---|---|---|---|
-| REQ-IMU-01 | A* | §5.1/5.3 | IMU-01 | UT-IMU-01（解析/坏包丢弃）+ UNK-IMU-06 | proposed |
-| REQ-IMU-02 | A* | §5.1 | IMU-02 | UT-IMU-02（占位事件表 A-IMU-01） | proposed |
-| REQ-IMU-03 | A | §5.3 | IMU-03 | UT-IMU-03（单调时间戳） | 精度 NOT_RUN |
-| REQ-IMU-04 | A | §5.1 | IMU-02 | UT-IMU-02（序列化输出） | — |
+| REQ-IMU-01 | A* | §5.1/5.3 | IMU-01 | UT-IMU-01（解析/坏包丢弃）+ UNK-IMU-06 | proposed；**已实现（W2，IMU-01）/待 S4 用例** |
+| REQ-IMU-02 | A* | §5.1 | IMU-02 | UT-IMU-02（占位事件表 A-IMU-01） | proposed；**已实现（W2，IMU-02）/待 S4 用例** |
+| REQ-IMU-03 | A | §5.3 | IMU-03 | UT-IMU-03（单调时间戳） | 精度 NOT_RUN；**已实现（W2，IMU-03，P-IMU-04 ISR 签名/ADR-16）/待 S4 用例** |
+| REQ-IMU-04 | A | §5.1 | IMU-02 | UT-IMU-02（序列化输出） | **已实现（W2，IMU-02）/待 S4 用例** |
 | REQ-IMU-05 | OUT | — | — | — | Q-29 降级（待机唤醒 OUT） |
-| REQ-IMU-06 | A | §5.4 | IMU-03 | UT-IMU-04、UT-IMU-06（溢出计数/ISR 非阻塞断言） | hw-reviewer |
-| REQ-IMU-07 | A | §5.5 | IMU-04 | UT-IMU-05（ID 自检停用） | — |
+| REQ-IMU-06 | A | §5.4 | IMU-03 | UT-IMU-04、UT-IMU-06（溢出计数/ISR 非阻塞断言） | hw-reviewer；**已实现（W2，IMU-03）/待 S4 用例** |
+| REQ-IMU-07 | A | §5.5 | IMU-04 | UT-IMU-05（ID 自检停用） | **已实现（W2，IMU-04，哨兵 P-IMU-05/UNK-IMU-09）/待 S4 用例** |
 
 ## 4. LED（6）
 
@@ -64,27 +64,27 @@
 | REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
 |---|---|---|---|---|---|
 | REQ-WIF-01 | NOT_RUN | §7 | — | 真机配网（ST-WIF-01） | 真机 |
-| REQ-WIF-02 | A | §7.1/7.4 | WIF-01 | UT-WIF-01（退避/上限 FAILED） | UNK-WIF-06 |
+| REQ-WIF-02 | A | §7.1/7.4 | WIF-01 | UT-WIF-01（退避/上限 FAILED） | UNK-WIF-06；**已实现（W2，WIF-01）/待 S4 用例** |
 | REQ-WIF-03 | NOT_RUN | — | — | 真机吞吐（ST-WIF-03） | 真机 |
-| REQ-WIF-04 | A | §7.2/7.5 | WIF-02 | UT-WIF-02（不透明 blob/擦除/canary） | 镜像检查 NOT_RUN |
+| REQ-WIF-04 | A | §7.2/7.5 | WIF-02 | UT-WIF-02（不透明 blob/擦除/canary） | 镜像检查 NOT_RUN；**已实现（W2，WIF-02）/待 S4 用例** |
 | REQ-WIF-05 | NOT_RUN | — | — | 真机续航 | 真机 |
 | REQ-WIF-06 | NOT_RUN | §10 | — | 真机共存（ST）| SR-12 预算接口占位 |
-| REQ-WIF-07 | A | §7.5 | WIF-03 | UT-WIF-03（会话时限/畸形拒绝/无默认口令） | — |
-| REQ-WIF-08 | A | §7.7 | WIF-04 | UT-WIF-05（版本追溯字段） | — |
-| REQ-WIF-09 | A | §7.5 | WIF-04 | UT-WIF-05（温度事件→derate hook） | — |
+| REQ-WIF-07 | A | §7.5 | WIF-03 | UT-WIF-03（会话时限/畸形拒绝/无默认口令） | **已实现（W2，WIF-03）/待 S4 用例** |
+| REQ-WIF-08 | A | §7.7 | WIF-04 | UT-WIF-05（版本追溯字段） | **已实现（W2，WIF-04）/待 S4 用例** |
+| REQ-WIF-09 | A | §7.5 | WIF-04 | UT-WIF-05（温度事件→derate hook） | **已实现（W2，WIF-04）/待 S4 用例** |
 | REQ-WIF-10 | OUT | — | — | — | 量产/法规（Q-31 删除） |
-| REQ-WIF-11 | A | §7.1/7.5 | WIF-01/02 | UT-WIF-04（任意态→擦除→UNPROVISIONED） | — |
+| REQ-WIF-11 | A | §7.1/7.5 | WIF-01/02 | UT-WIF-04（任意态→擦除→UNPROVISIONED） | **已实现（W2，WIF-01/02，P-WIF-05 序列）/待 S4 用例** |
 
 ## 6. USB（10）
 
 | REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
 |---|---|---|---|---|---|
-| REQ-USB-01 | NOT_RUN | §8.2 | USB-02 | UT-USB-03、UT-USB-04（描述符结构/预算模板占位）；真机枚举 NOT_RUN（ST-USB-01） | 真机 |
+| REQ-USB-01 | NOT_RUN | §8.2 | USB-02 | UT-USB-03、UT-USB-04（描述符结构/预算模板占位）；真机枚举 NOT_RUN（ST-USB-01） | 真机；描述符/截图占位已实现（W2，USB-02）/待 S4 用例 |
 | REQ-USB-02 | NOT_RUN | — | — | 真机 MSC（ST-USB-02） | 真机 |
 | REQ-USB-03 | NOT_RUN | — | — | 真机 UVC（ST-USB-03） | 真机 |
-| REQ-USB-04 | A | §8.1/8.4 | USB-01 | UT-USB-01、UT-USB-02（去抖/上报 BAT 幂等） | SR-08 权威源 |
-| REQ-USB-05 | NOT_RUN | §8.3 | USB-03 | 设计审查留痕 + 真机时序（示波器） | NOT_RUN；边界已定稿 |
-| REQ-USB-06 | A | §8.1/8.5 | USB-01 | UT-USB-01（抖动/重复上报） | — |
+| REQ-USB-04 | A | §8.1/8.4 | USB-01 | UT-USB-01、UT-USB-02（去抖/上报 BAT 幂等） | SR-08 权威源；**已实现（W2，USB-01，P-USB-04/ADR-15）/待 S4 用例**（FU-W2-01 公共头待派） |
+| REQ-USB-05 | NOT_RUN | §8.3 | USB-03 | 设计审查留痕 + 真机时序（示波器） | NOT_RUN；边界已定稿；USB-03 边界接口**已实现（W2）/待 S4 记录** |
+| REQ-USB-06 | A | §8.1/8.5 | USB-01 | UT-USB-01（抖动/重复上报） | **已实现（W2，USB-01）/待 S4 用例** |
 | REQ-USB-07 | NOT_RUN | — | — | 真机矩阵（ST-USB-05） | 真机 |
 | REQ-USB-08 | NOT_RUN | — | — | 真机时延（ST-USB-06） | 真机 |
 | REQ-USB-09 | OUT | — | — | — | 量产标识（Q-31 删除） |
@@ -94,16 +94,16 @@
 
 | REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
 |---|---|---|---|---|---|
-| REQ-BAT-01 | A* | §9.1 | BAT-01 | UT-BAT-01（状态跟踪/故障态） | A-03；UNK-BAT-04 |
-| REQ-BAT-02 | A | §9.1/9.5 | BAT-02 | UT-BAT-02（换算边界/空表 UNCONFIGURED） | 精度 NOT_RUN |
-| REQ-BAT-03 | A* | §9.3 | BAT-03 | UT-BAT-03（越界广播；空表不判定） | UNK-BAT-06 |
-| REQ-BAT-04 | A | §9.1 | BAT-03 | UT-BAT-04（两级） | — |
-| REQ-BAT-05 | A | §9.1/9.5 | BAT-03 | UT-BAT-05（顺序断言） | REQ-SHR-11 |
+| REQ-BAT-01 | A* | §9.1 | BAT-01 | UT-BAT-01（状态跟踪/故障态） | A-03；UNK-BAT-04；**已实现（W2，BAT-01）/待 S4 用例** |
+| REQ-BAT-02 | A | §9.1/9.5 | BAT-02 | UT-BAT-02（换算边界/空表 UNCONFIGURED） | 精度 NOT_RUN；**已实现（W2，BAT-02）/待 S4 用例** |
+| REQ-BAT-03 | A* | §9.3 | BAT-03 | UT-BAT-03（越界广播；空表不判定） | UNK-BAT-06；**已实现（W2，BAT-03，P-BAT-05/06，A-BAT-02 假设）/待 S4 用例** |
+| REQ-BAT-04 | A | §9.1 | BAT-03 | UT-BAT-04（两级） | **已实现（W2，BAT-03）/待 S4 用例** |
+| REQ-BAT-05 | A | §9.1/9.5 | BAT-03 | UT-BAT-05（顺序断言） | REQ-SHR-11；**已实现（W2，BAT-03，P-BAT-06/07/08）/待 S4 用例** |
 | REQ-BAT-06 | NOT_RUN | — | — | 真机边充边用（ST-BAT-06） | 真机 |
 | REQ-BAT-07 | OUT | — | — | — | 量产制造（Q-31 删除） |
-| REQ-BAT-08 | A | §9.8 | BAT-01 | 设计说明（硬件保护边界不复制） | 文档证据 |
-| REQ-BAT-09 | A | §9.1 | BAT-01 | UT-BAT-01 + code-review（唯一发布者） | SR-09/10 |
-| REQ-BAT-10 | A | §9.5 | BAT-02/04 | UT-BAT-06（gauge 异常降级） | — |
+| REQ-BAT-08 | A | §9.8 | BAT-01 | 设计说明（硬件保护边界不复制） | 文档证据；**已实现（W2，BAT-01）/待 S4 用例** |
+| REQ-BAT-09 | A | §9.1 | BAT-01 | UT-BAT-01 + code-review（唯一发布者） | SR-09/10；**已实现（W2，BAT-01）/待 S4 用例** |
+| REQ-BAT-10 | A | §9.5 | BAT-02/04 | UT-BAT-06（gauge 异常降级） | **已实现（W2，BAT-02/04）/待 S4 用例** |
 
 ## 8. SYS（12）
 
@@ -133,7 +133,7 @@
 | REQ-SHR-05 | A | SR-06；ADR-14 | CR 队列记录（`docs/workflow/`，后续） | — |
 | REQ-SHR-06 | A* | SR-04/§2 顺序模型；A-SHR-01 | UT-CAM-02 顺序校验；UNK-SHR-05 | 实测 NOT_RUN |
 | REQ-SHR-07 | A* | SR-07；UNK-SHR-05 部分 | 启动链来源待查（O:u-boot / rkbin） | A-08 |
-| REQ-SHR-08 | A | SR-08 | UT-USB-02 / UT-BAT-01（上报→决策） | — |
+| REQ-SHR-08 | A | SR-08 | UT-USB-02 / UT-BAT-01（上报→决策） | W2 实现：USB-01/02 + BAT-01（ADR-15/P-USB-04；FU-W2-01 待派）；余 — |
 | REQ-SHR-09 | A | SR-09 | UT-BAT-03、UT-BAT-04；订阅者 hook 测试 | — |
 | REQ-SHR-10 | A | SR-10 | UT-BAT-03 + 各模块 hook 测试 | — |
 | REQ-SHR-11 | A | SR-09；design §9 | UT-BAT-05（顺序断言） | = REQ-BAT-05 |
@@ -147,4 +147,5 @@
 - UT 编号: UT-CAM-01…07、UT-AUD-01…05、UT-IMU-01…06、UT-LED-01…05、UT-WIF-01…05、UT-USB-01…04、UT-BAT-01…06、UT-SYS-01…04（共 42 条，S4 由 test-engineer 落 `docs/test/cases/<模块>.md`、`docs/test/matrix.md`；本表只建立设计层映射）。
 - S4 前置（LED）: FU-LED-01 **已实现**（P-LED-08: `led_policy_bind(led_sm_t *, const led_policy_tbl_t *)`）；S4 以注入 pattern 表或 UNK-LED-04 取值断言 UT-LED-01/03（否则仅能断言 `OFF`）；见 §4 注。
 - **S3 W1 已实现（2026-12-27；gcc 编译通过，单测未跑 = 待 S4 用例）**: WP-S3-SYS-01、SYS-02、LED-01、LED-02、LED-03（+FU-LED-01）、LED-04、CAM-06、IMU-05、WIF-06、USB-04、BAT-05（共 11 包）；状态记为“已实现（W1）/待 S4 用例”。W1 六份 DTS 草稿（`dts/rv1126-poc-*.dtsi`）仅文本、未跑 dtc/DTB（NOT_RUN），登记的 3 组冲突见 `shared-resources.md` §3.2 CR-W1-01…03（待裁决）。
+- **S3 W2 已实现（2026-12-27；五模块各自 gcc 通过，单测未跑 = 待 S4 用例）**: 20 WP + WIF-05 文档（AUD-01…05、IMU-01…04、WIF-01…05、USB-01…03、BAT-01…04）；相关行已标“已实现（W2）/待 S4 用例”。累计 32/38 WP；待派 6（CAM-01…05、WP-S3-DTS-01）。W2 裁定见 `design.md` §12（G-W2-1…8；ADR-15…17）；follow-up: FU-W2-01（`power_evt.h` 契约头）、FU-W2-02（`COMMON_ERR_IO`）待 lead 派；CR-W2-01/02 见 `shared-resources.md` §3.3。
 - 待补（S4/后续）: UT 用例文件、单测日志（`docs/evidence/unit/…`）、ST-NN 真机用例文件（NOT_RUN 登记）。
