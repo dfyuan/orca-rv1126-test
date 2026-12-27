@@ -1,6 +1,6 @@
 # S2 追踪表（trace）· REQ → 设计 → 工作包 → 验证 → 证据（PoC 切片）
 
-- 版本: v0.1（2026-12-27）；owner: embedded-architect（#high）
+- 版本: v0.2（2026-12-27；S3 W2 delta / W3 完成同步: CAM/DTS/IMU 行状态与 W2/W3 出口结论）；owner: embedded-architect（#high）
 - 上游: `docs/requirements-assessment.md` v0.5（REQ 89 条及状态）、`docs/design/design.md` v0.1（§3–§9 模块章、§10 共享）、`shared-resources.md`（SR-01…12）、`handoff.md`（WP-S3-*）、`unknowns.md`（UNK/A-*）、`m2-checklist.md`（D-EV）
 - 状态口径: A* = proposed 来源假设；A = 方案默认/主机可测；NOT_RUN = PoC 不验证（真机阶段）；OUT = PoC 范围外。NOT_RUN/OUT 无 UT 通过判据，仅登记去向（C1/C7 要求有状态、验证/证据形式，不要求 PASS）。
 
@@ -9,16 +9,16 @@
 | REQ | 状态 | 设计节 | WP | UT / 验证 | 备注 |
 |---|---|---|---|---|---|
 | REQ-CAM-01 | NOT_RUN | design §3 | — | 真机落盘（ST-CAM-01） | 真机阶段 |
-| REQ-CAM-02 | A* | §3.2/3.3 | CAM-02 | UT-CAM-01（字段占位/来源标）+ UNK-CAM-09 | proposed |
+| REQ-CAM-02 | A* | §3.2/3.3 | CAM-02 | UT-CAM-01（字段占位/来源标）+ UNK-CAM-09 | proposed；**已实现（W3，CAM-01/02）/待 S4 用例** |
 | REQ-CAM-03 | NOT_RUN | §3 | — | 真机首帧（ST-CAM-02） | 真机 |
 | REQ-CAM-04 | NOT_RUN | §3.5 | — | 真机存储异常（ST-CAM-03） | 真机 |
 | REQ-CAM-05 | NOT_RUN | §3.5 | — | 真机断电（ST-CAM-04） | 真机 |
-| REQ-CAM-06 | A* | §3.2/3.3 | CAM-03/04 | UT-CAM-02（顺序模型 A-CAM-01）+ UNK-CAM-07 | 实测 NOT_RUN |
-| REQ-CAM-07 | A | §3.5 | CAM-03/04 | UT-CAM-03（有限重试/错误码） | — |
+| REQ-CAM-06 | A* | §3.2/3.3 | CAM-03/04 | UT-CAM-02（顺序模型 A-CAM-01）+ UNK-CAM-07 | 实测 NOT_RUN；**已实现（W3，CAM-03/04）/待 S4 用例** |
+| REQ-CAM-07 | A | §3.5 | CAM-03/04 | UT-CAM-03（有限重试/错误码） | **已实现（W3，CAM-03/04）/待 S4 用例** |
 | REQ-CAM-08 | NOT_RUN | §3.3 | — | 真机并发（ST-CAM-06） | 真机；预算接口 SR-12 |
-| REQ-CAM-09 | A | §3.5 | CAM-05 | UT-CAM-06（温度事件→降级 hook 占位） | 阈值 UNK |
-| REQ-CAM-10 | A | §3.4/3.7 | CAM-05 | UT-CAM-07（追溯字段导出） | — |
-| REQ-CAM-11 | A | §3.5 | CAM-05 | UT-CAM-04、UT-CAM-05（版本校验+回退） | — |
+| REQ-CAM-09 | A | §3.5 | CAM-05 | UT-CAM-06（温度事件→降级 hook 占位） | 阈值 UNK；**已实现（W3，CAM-05）/待 S4 用例** |
+| REQ-CAM-10 | A | §3.4/3.7 | CAM-05 | UT-CAM-07（追溯字段导出） | **已实现（W3，CAM-05）/待 S4 用例** |
+| REQ-CAM-11 | A | §3.5 | CAM-05 | UT-CAM-04、UT-CAM-05（版本校验+回退） | **已实现（W3，CAM-05）/待 S4 用例** |
 | REQ-CAM-12 | OUT | — | — | — | PoC 范围外（Q-41 删除） |
 
 ## 2. AUD（8）
@@ -40,10 +40,10 @@
 |---|---|---|---|---|---|
 | REQ-IMU-01 | A* | §5.1/5.3 | IMU-01 | UT-IMU-01（解析/坏包丢弃）+ UNK-IMU-06 | proposed；**已实现（W2，IMU-01）/待 S4 用例** |
 | REQ-IMU-02 | A* | §5.1 | IMU-02 | UT-IMU-02（占位事件表 A-IMU-01） | proposed；**已实现（W2，IMU-02）/待 S4 用例** |
-| REQ-IMU-03 | A | §5.3 | IMU-03 | UT-IMU-03（单调时间戳） | 精度 NOT_RUN；**已实现（W2，IMU-03，P-IMU-04 ISR 签名/ADR-16）/待 S4 用例** |
+| REQ-IMU-03 | A | §5.3 | IMU-03 | UT-IMU-03（单调时间戳） | 精度 NOT_RUN；**已实现（W2，IMU-03，P-IMU-04 ISR 签名/ADR-16）/待 S4 用例**；W2 delta: `mono_clock` ISR 安全（P-SYS-02/CR-W2-03）闭环 |
 | REQ-IMU-04 | A | §5.1 | IMU-02 | UT-IMU-02（序列化输出） | **已实现（W2，IMU-02）/待 S4 用例** |
 | REQ-IMU-05 | OUT | — | — | — | Q-29 降级（待机唤醒 OUT） |
-| REQ-IMU-06 | A | §5.4 | IMU-03 | UT-IMU-04、UT-IMU-06（溢出计数/ISR 非阻塞断言） | hw-reviewer；**已实现（W2，IMU-03）/待 S4 用例**；**W2 复核轮次 1: 触发项 IMU-03 FAIL（F-1 队列 seqlock 屏障/F-2 mono_clock ISR 安全；FU-W2-03 实施中，P-IMU-06/P-SYS-02）** |
+| REQ-IMU-06 | A | §5.4 | IMU-03 | UT-IMU-04、UT-IMU-06（溢出计数/ISR 非阻塞断言） | hw-reviewer；**已实现（W2，IMU-03）/待 S4 用例**；W2 复核轮次 1 FAIL（F-1/F-2）→ **轮次 2（delta）闭环（P-IMU-06/P-SYS-02；W2 出口=通过）**；S4 并发/交替覆写用例待写 |
 | REQ-IMU-07 | A | §5.5 | IMU-04 | UT-IMU-05（ID 自检停用） | **已实现（W2，IMU-04，哨兵 P-IMU-05/UNK-IMU-09）/待 S4 用例** |
 
 ## 4. LED（6）
@@ -147,5 +147,6 @@
 - UT 编号: UT-CAM-01…07、UT-AUD-01…05、UT-IMU-01…06、UT-LED-01…05、UT-WIF-01…05、UT-USB-01…04、UT-BAT-01…06、UT-SYS-01…04（共 42 条，S4 由 test-engineer 落 `docs/test/cases/<模块>.md`、`docs/test/matrix.md`；本表只建立设计层映射）。
 - S4 前置（LED）: FU-LED-01 **已实现**（P-LED-08: `led_policy_bind(led_sm_t *, const led_policy_tbl_t *)`）；S4 以注入 pattern 表或 UNK-LED-04 取值断言 UT-LED-01/03（否则仅能断言 `OFF`）；见 §4 注。
 - **S3 W1 已实现（2026-12-27；gcc 编译通过，单测未跑 = 待 S4 用例）**: WP-S3-SYS-01、SYS-02、LED-01、LED-02、LED-03（+FU-LED-01）、LED-04、CAM-06、IMU-05、WIF-06、USB-04、BAT-05（共 11 包）；状态记为“已实现（W1）/待 S4 用例”。W1 六份 DTS 草稿（`dts/rv1126-poc-*.dtsi`）仅文本、未跑 dtc/DTB（NOT_RUN），登记的 3 组冲突见 `shared-resources.md` §3.2 CR-W1-01…03（待裁决）。
-- **S3 W2 已实现（2026-12-27；五模块各自 gcc 通过，单测未跑 = 待 S4 用例）**: 20 WP + WIF-05 文档（AUD-01…05、IMU-01…04、WIF-01…05、USB-01…03、BAT-01…04）；相关行已标“已实现（W2）/待 S4 用例”。累计 32/38 WP；待派 6（CAM-01…05、WP-S3-DTS-01）。W2 裁定见 `design.md` §12（G-W2-1…8；ADR-15…17）；follow-up: **FU-W2-01、FU-W2-02 已实现（done）并复核通过（CR-W2-01/02 可关闭）**——FU-W2-01（`src/common/power_evt.h` 契约头 + 别名化 + `bat_power_sink_ops()`）、FU-W2-02（`COMMON_ERR_IO`；WIF NACK→`COMMON_ERR_IO`+`FAULT_HAL`）；**FU-W2-03 进行中**（W2 复核 F-1/F-2/F-3/F-4；P-IMU-06、P-SYS-02；CR-W2-03）；**W2 复核轮次 1（hw-reviewer，记录 `docs/design/hw-review-w2.md`）: 条件通过——Critical 0 / Major 2（F-1、F-2）/ Minor 1 / Nit 1；触发项 7/8 通过（仅 IMU-03 FAIL）；修毕后 fresh reviewer 只复核 delta 方算 W2 出口通过**；CR 见 `shared-resources.md` §3.3。
-- 待补（S4/后续）: UT 用例文件、单测日志（`docs/evidence/unit/…`）、ST-NN 真机用例文件（NOT_RUN 登记）。
+- **S3 W2 已实现（2026-12-27；五模块各自 gcc 通过，单测未跑 = 待 S4 用例）**: 20 WP + WIF-05 文档（AUD-01…05、IMU-01…04、WIF-01…05、USB-01…03、BAT-01…04）；相关行已标“已实现（W2）/待 S4 用例”。累计 32/38 WP；待派 6（CAM-01…05、WP-S3-DTS-01）。W2 裁定见 `design.md` §12（G-W2-1…8；ADR-15…17）；follow-up: **FU-W2-01、FU-W2-02 已实现（done）并复核通过（CR-W2-01/02 可关闭）**——FU-W2-01（`src/common/power_evt.h` 契约头 + 别名化 + `bat_power_sink_ops()`）、FU-W2-02（`COMMON_ERR_IO`；WIF NACK→`COMMON_ERR_IO`+`FAULT_HAL`）；**FU-W2-03 已实现（done）并经 delta 复核通过**（commit `3520301`；F-1 队列 seqlock 屏障 + 元数据原子、F-2 `mono_clock` ISR 安全〔CR-W2-03〕、F-3 断言〔IMU/SYS 闭环，AUD 侧 `src/audio/aud_types.h` 留 follow-up〕、F-4 nit；P-IMU-06、P-SYS-02）；**W2 复核轮次 1（`docs/design/hw-review-w2.md`）: 条件通过（历史）——Critical 0 / Major 2 / Minor 1 / Nit 1；触发项 7/8（仅 IMU-03 FAIL）；轮次 2（delta，fresh reviewer）: Critical 0 / Major 0 / Minor 0 / Nit 1，F-1…F-4 闭环，出口=可结清 → W2 出口=通过**（未闭项仅 AUD 断言 follow-up 与 S4 并发/交替覆写用例，不阻塞）；CR 见 `shared-resources.md` §3.3（CR-W2-01/02/03 均复核通过可关闭）。
+- **S3 W3 已实现（2026-12-27；gcc 两轮 44 对象 exit 0 / 0 告警〔`docs/evidence/build/2026-12-27-w3/compile-2.log`〕，单测未跑 = 待 S4 用例）**: 6 WP（CAM-01…05 + WP-S3-DTS-01；6 份 `dts/rv1126-poc-*.dtsi` 汇总 323 行，草稿未合入、不编 DTB〔NOT_RUN〕）；累计 **38/38 WP**、待派 WP 0；上表 CAM 行与 IMU 行已同步“已实现（W3/W2）/待 S4 用例”。**W3 复核轮次 1（`docs/design/hw-review-w3.md`）: Critical 0 / Major 0 / Minor 3 / Nit 1，CAM-01…05 5/5 PASS（CAM-03 触发 PASS）、DTS-01 PASS（保留: dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）→ W3 出口=通过（可过）**；3 minor + nit 已修（`4b008d2`: `cam_log.h` 单事件表、known 哨兵校验 + 共享来源 helper、`w3/gen-compile.log` 证据；修复后无 reviewer delta 记录 → `m3-checklist.md` 保留项）；`ADR-15…17` 仍 proposed 待 M3 确认；M3 门见 `m3-checklist.md`（**待签，M3 未通过**）。
+- 待补（S4/后续）: UT 用例文件（UT 42 条尚未落 `tests/host/**`）、单测日志（`docs/evidence/unit/…`）、ST-NN 真机用例文件（NOT_RUN 登记）；DTS 草稿 dtc/DTB 仍 NOT_RUN、CR-W1-01…03 待裁决；AUD 断言 follow-up（`src/audio/aud_types.h`）未闭。

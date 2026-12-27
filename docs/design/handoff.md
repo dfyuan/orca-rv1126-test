@@ -1,6 +1,6 @@
 # S2 Handoff 工作包（PoC 切片）· 7 模块 + 共享
 
-- 版本: v0.8（2026-12-27；W2 复核轮次 1 条件通过，追加 FU-W2-03（进行中）与复核状态；FU-W2-01/02 复核通过）；owner: embedded-architect（#high）
+- 版本: v0.9（2026-12-27；W3 完成（CAM-01…05 + WP-S3-DTS-01，38/38 WP）；W2 delta 复核通过 → **W2 出口=通过**；W3 复核轮次 1 → **W3 出口=通过**；FU-W2-03 done；追加 §8); owner: embedded-architect（#high）
 - 上游: `docs/design/design.md` v0.1、`shared-resources.md`、`decisions.md`、`unknowns.md`、`docs/requirements-assessment.md` v0.5、`docs/multi-agent-firmware-plan.md` §2.4/§6.1/§7
 - 包格式: `WP-S3-<MOD>-nn`（S3 开发包）/ `WP-S3-SYS-nn`（公共包）/ `WP-S3-DTS-01`（共享 DTS 草稿 CR 包）/ `H-REV-nn`（S2 复核/签批包）
 - 共同约束（每个 S3 包）: 只写本包“写入范围”；不得改 `ref/**`、`docs/requirements/**`、`docs/design/**`（CR/变更走 lead）；出口证据 = `host-test log`（含 gcc 退出码与 pass/fail 计数）或 build log，路径 `docs/evidence/build/<date>-<rev>/`（由 build-engineer 保存）；NOT_RUN 项不得写成通过。所有包均在 **M2 批准后**由 lead 派发（**M2 于 2026-12-27 签批通过（签批人 `Franke`），S3 可派发**；保留项: bcmdhd 未审阅〔文档级〕、R-3 有保留——阈值/时序空表，S3 不得写入无来源字面值）。
@@ -86,19 +86,30 @@
 - 已完成（21 项 = 20 WP + WIF-05 文档）: AUD `WP-S3-AUD-01…05`；IMU `WP-S3-IMU-01…04`；WIF `WP-S3-WIF-01…04` + `WP-S3-WIF-05`（bcmdhd 配置建议文档）；USB `WP-S3-USB-01…03`；BAT `WP-S3-BAT-01…04`。
 - 累计进度: W1 11 + W2 21 = **32 / 38 WP 已实现**；待派 **6**（W3: `WP-S3-CAM-01…05` + `WP-S3-DTS-01`）。
 - 设计裁定已落（design §12 G-W2-1…8；P 项 29→42〔复核后 44〕、UNK 34→36、A 9→10、ADR 14→17）: 契约/时基/错误码/约定见 `decisions.md` ADR-15…17（proposed 待 M3）。
-- **W2 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w2.md`，build-engineer 写，本文件只引用）**: 结论 **条件通过**——Critical 0 / Major 2 / Minor 1 / Nit 1；触发项 **7/8 通过，仅 IMU-03 FAIL**；FU-W2-01/02 复核通过（**CR-W2-01/02 可关闭**）；需先修 **F-1（IMU 队列 seqlock 屏障）、F-2（`mono_clock` ISR 安全，CR-W2-03）** 及 F-3 断言、F-4 nit，再由 fresh reviewer 只复核 delta 后才算 W2 出口通过。
-- **follow-up 清单（FU-W2-01/02 已 done 并复核通过；FU-W2-03 进行中〔已派 driver-engineer〕；待派 FU = 0）**:
+- **W2 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w2.md`，build-engineer 写，本文件只引用）**: 结论 **条件通过（历史；已由轮次 2 delta 闭环 → 通过，见下）**——Critical 0 / Major 2 / Minor 1 / Nit 1；触发项 **7/8 通过，仅 IMU-03 FAIL**；FU-W2-01/02 复核通过（**CR-W2-01/02 可关闭**）；需先修 **F-1（IMU 队列 seqlock 屏障）、F-2（`mono_clock` ISR 安全，CR-W2-03）** 及 F-3 断言、F-4 nit，再由 fresh reviewer 只复核 delta 后才算 W2 出口通过。
+- **follow-up 清单（FU-W2-01/02/03 全部 done 并复核通过；待派 FU = 0）**:
 
 | FU | 模块/文件 | 改什么 | 验证方 | 状态（2026-12-27 刷新） |
 |---|---|---|---|---|
 | FU-W2-01 | SYS: `src/common/power_evt.h`（新）+ `src/usb/usb_types.h`、`src/battery/bat_types.h`、`usb_vbus_sm.c`、`usb_power_if.c`、`bat_chg_sm.c` | 定义唯一 `power_evt_t{source, present, type_hint}` + `power_evt_sink_ops_t`；两模块类型头改为公共头**类型别名**（字段一一对应，无扩展）；USB 上报 `source=POWER_EVT_SRC_USB`，`usb_power_if.c` 校验 source 必为 USB；BAT `bat_chg_sm.c` 新增 `bat_power_sink_ops()` 接地到 `bat_post_power_evt`（BAT 仍为语义权威）（ADR-15） | build-engineer + hw-reviewer（REQ-SHR-08 权威源） | **done + 复核通过**（W2 复核轮次 1；CR-W2-01 可关闭）：`src/common/power_evt.h` + 别名化 + `bat_power_sink_ops()`；冒烟 USB report → `bat_power_sink_ops` → `bat_post_power_evt` PASS（0 failures） |
 | FU-W2-02 | SYS: `src/common/common_types.h/.c`；WIF: `src/wifi/wif_ops_mock.c`、`wif_cred_mock.c` | 追加 `COMMON_ERR_IO`（名称 `"IO"`；旧枚举值未重排，位于 `COMMON_ERR_BLOCKED` 之后、`COMMON_ERR_COUNT` 之前，`COMMON_ERR_COUNT` 8→9）；WIF `status_from_fault` NACK 默认分支改 `COMMON_ERR_IO`，保留 `FAULT_HAL` 日志（ADR-17） | build-engineer | **done + 复核通过**（W2 复核轮次 1；CR-W2-02 可关闭）：`COMMON_ERR_IO` 落盘；WIF mock NACK→`COMMON_ERR_IO`；全仓库无 `common_status_t` 条件 switch（仅名称表补项） |
-| FU-W2-03 | IMU: `src/imu/`（队列/ISR 相关）；SYS: `src/common/mono_clock.{h,c}`；AUD: `src/audio/aud_types.h`（F-3 断言，仅此文件） | W2 复核 Major 修复: **F-1** IMU 队列 seqlock 屏障；**F-2** `mono_clock` ISR 安全（经 **CR-W2-03**）；**F-3** 断言；**F-4** nit（细节以 `docs/design/hw-review-w2.md` 为准）；另覆盖 S4 并发/交替覆写用例前置 | hw-reviewer（fresh reviewer 只复核 delta）+ test-engineer（S4 并发/交替覆写用例） | **进行中（已派 driver-engineer；状态：实施中）**；完成后 → fresh reviewer delta 复核 |
+| FU-W2-03 | IMU: `src/imu/`（队列/ISR 相关）；SYS: `src/common/mono_clock.{h,c}`；AUD: `src/audio/aud_types.h`（F-3 断言，仅此文件） | W2 复核 Major 修复: **F-1** IMU 队列 seqlock 屏障；**F-2** `mono_clock` ISR 安全（经 **CR-W2-03**）；**F-3** 断言；**F-4** nit（细节以 `docs/design/hw-review-w2.md` 为准）；另覆盖 S4 并发/交替覆写用例前置 | hw-reviewer（fresh reviewer 只复核 delta）+ test-engineer（S4 并发/交替覆写用例） | **done + delta 复核通过**（W2 复核轮次 2；commit `3520301`）：F-1/F-2/F-3〔IMU、SYS〕/F-4 全部闭环；AUD 侧 F-3 断言（`src/audio/aud_types.h`）留 follow-up（未闭、非阻塞） |
 
-- F-3 断言归属: AUD 侧断言限 `src/audio/aud_types.h`（随 FU-W2-03 同包带走，**不新开 WP**）；IMU 侧断言在 `src/imu/**` 同包；均归 driver-engineer，test-engineer 复核；其他模块文件不动。
-- W2 出口状态: **条件通过（待修复）**——FU-W2-03 完成后由 fresh reviewer 只复核 delta（归 `docs/design/hw-review-w2.md` 续记，build-engineer 写），通过后 W2 出口生效；W3（CAM-01…05、WP-S3-DTS-01）仍待 lead 派发。
+- F-3 断言归属: AUD 侧断言限 `src/audio/aud_types.h`（随 FU-W2-03 同包带走，**不新开 WP**）；IMU 侧断言在 `src/imu/**` 同包；均归 driver-engineer，test-engineer 复核；其他模块文件不动。截至 2026-12-27: IMU/SYS 侧断言已落（`imu_types.h:14-16`、`mono_clock.c:12-13`，W2 复核轮次 2 F-3 闭环）；**AUD 侧断言未落**（follow-up，`src/audio/aud_types.h` 仍无断言，非阻塞）。
+- W2 出口状态: **通过（delta 轮后）**——W2 复核轮次 2（fresh reviewer 只复核 delta，续记 `docs/design/hw-review-w2.md`）：Critical 0 / Major 0 / Minor 0 / Nit 1；F-1、F-2 闭环，delta 无 critical/major/minor，结论 **可结清**；未闭项仅 AUD 断言 follow-up 与 S4 并发/交替覆写用例（不阻塞）。W3（CAM-01…05、WP-S3-DTS-01）已实现并复核轮次 1 → **W3 出口=通过**（见 §8）。
 
 - 编译证据（实现报告）: WSL gcc 37 源文件，两轮（`-Werror` / 外加 `-Wconversion`）exit 0、0 告警（非本文件产出，归档在 evidence 时以实际日志为准）。
 
 - 条件 follow-up（**不派**，待 UNK-IMU-09 核实后决定）: ① 若平台提供 IRQ 硬件时间戳 → 增 `ts` 变体签名（P-IMU-04）；② 若选定器件 WHOAMI 可为 0 → 用 `id_valid` 布尔替代 `IMU_CHIP_ID_UNKNOWN=0` 哨兵（P-IMU-05）。
-- W2 遗留: `UNK-AUD-08`（`aud_prio_t` 业务取值）、`UNK-IMU-09`（WHOAMI/硬件时间戳）新开；`CR-W1-01…03` 仍待裁决；`CR-W2-01…02` 已复核通过（可关闭）；`CR-W2-03` 实施中（F-2）；**W2 出口 = 条件通过（待 FU-W2-03 完成 + fresh reviewer delta 复核）**；R-3 保留项延续（A-BAT-02 温度量纲为假设，不得据此写阈值）。
+- W2 遗留: `UNK-AUD-08`（`aud_prio_t` 业务取值）、`UNK-IMU-09`（WHOAMI/硬件时间戳）新开；`CR-W1-01…03` 仍待裁决；`CR-W2-01…03` 均已复核通过（可关闭）；`AUD` 断言 follow-up（`src/audio/aud_types.h`）未闭（非阻塞）；**W2 出口 = 通过（delta 轮后）**；R-3 保留项延续（A-BAT-02 温度量纲为假设，不得据此写阈值）。
+
+## 8. S3 W3 完成记录（2026-12-27）与 W2/W3 出口结论
+
+- 状态: **已实现（W3）/待 S4 用例**——gcc 编译通过（`docs/evidence/build/2026-12-27-w3/{compile.log,compile-2.log}`）；**单测未跑**（UT 归 S4/test-engineer；不得记为 PASS）。
+- 已完成 WP（6 包）: `WP-S3-CAM-01…05`（`src/camera/**` 13 文件含 `profiles/ov4689_reference.csv`）+ `WP-S3-DTS-01`（6 份 `dts/rv1126-poc-*.dtsi` 汇总，323 行）。累计 **38/38 WP 已实现**（W1 11 + W2 21 + W3 6）；**待派 WP = 0**。
+- 实现要点: CAM-01 来源/schema 校验（`cam_error.*`）+ 单一事件号表 `cam_log.h`；CAM-02 生成器 + CSV 样例（生成→编译证据 `w3/gen-compile.log`: 57 行/3532 字节/sha256，两轮 exit 0）；CAM-03 顺序校验 + 有限重试（触发项）；CAM-04 执行器 + mock HAL；CAM-05 加载/回退 + 温度 hook + 追溯导出；DTS-01 仅注释级修订，不编 DTB。
+- **W3 复核轮次 1（hw-reviewer，2026-12-27；记录 `docs/design/hw-review-w3.md`，build-engineer 写，本文件只引用）**: Critical 0 / Major 0 / Minor 3 / Nit 1；CAM-01…05 = **5/5 PASS**（CAM-03 触发项 PASS）；DTS-01 PASS（有保留：dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；**W3 出口 = 通过**（“可过（非阻断 minor 留 S4/delta 处理）”）；R-2/R-3 通过。
+- W3 minor/nit 修复（commit `4b008d2`）: minor-1 → 合并单一 CAM 事件号表（`cam_log.h`，seq 1..6 + temp 7/8）；minor-2 → known 值拒绝 UNSET 哨兵 + 结构一致性校验 + 共享来源 helper（`cam_error.*` 抽 helper 供生成器复用）；minor-3 → `docs/evidence/build/2026-12-27-w3/gen-compile.log` 归档；修复后编译两轮 exit 0 / 0 告警 / 44 对象（`w3/compile-2.log`）。**修复后无 fresh reviewer delta 复核记录**（W3 结论为非阻断 minor）→ 列 `m3-checklist.md` 保留项。
+- **出口结论**: **W2 出口 = 通过**（delta 轮次 2 后，见 §7）；**W3 出口 = 通过**（轮次 1，保留：dtc/DTB NOT_RUN、CR-W1-01…03 待裁决）；S3 代码完成 **38/38 WP**；M3 门见 `m3-checklist.md`（**签批栏待填，M3 未通过**）。
+- 写范围注: `src/camera/cam_log.h` 为 `src/camera/**` 内新增文件（`shared-resources.md` §3.1 模块目录归 driver-engineer，不构成越界；`m3-checklist.md` M3-EV-05 判定已满足）；后续 WP 清单可追记该文件，非阻断。
+- W3 遗留: CAM UNK（`UNK-CAM-06/07/09` 等）仍开放（见 `unknowns.md`）；`CR-W1-01…03` 待裁决；`ADR-15…17` 仍 proposed 待 M3 确认；AUD 断言 follow-up（`src/audio/aud_types.h`）未闭；**S4 待派**（`tests/host/**` 当前不存在；UT 42 条未写）。
