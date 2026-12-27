@@ -1,0 +1,149 @@
+# S3 W2 build evidence - compile.log
+date_utc: 2026-12-27T04:28:19Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+wsl_distro: Ubuntu-24.04
+gcc_version: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+repo: /mnt/i/workspace/02-wifi-camera
+objects: written to a mktemp dir outside the repo and discarded
+dts: not involved in W2 (no DTS change, no DTS compile)
+
+## files
+src/audio/aud_gain_map.c
+src/audio/aud_hal_mock.c
+src/audio/aud_ops.h
+src/audio/aud_ring.c
+src/audio/aud_sm.c
+src/audio/aud_sm.h
+src/audio/aud_types.h
+src/audio/gain_map_tbl.c
+src/battery/bat_chg_sm.c
+src/battery/bat_gauge.c
+src/battery/bat_gauge_mock.c
+src/battery/bat_hal_mock.c
+src/battery/bat_lowbat.c
+src/battery/bat_thermal.c
+src/battery/bat_types.h
+src/common/common_types.c
+src/common/common_types.h
+src/common/evt_log.c
+src/common/evt_log.h
+src/common/fault_inject.c
+src/common/fault_inject.h
+src/common/mono_clock.c
+src/common/mono_clock.h
+src/common/sys_init_order.c
+src/common/sys_init_order.h
+src/common/watchdog_policy.c
+src/common/watchdog_policy.h
+src/imu/imu_events.c
+src/imu/imu_hal_mock.c
+src/imu/imu_irq.c
+src/imu/imu_probe.c
+src/imu/imu_queue.c
+src/imu/imu_report.c
+src/imu/imu_types.h
+src/led/led_policy.c
+src/led/led_sink.c
+src/led/led_sink_mock.c
+src/led/led_sm.c
+src/led/led_types.h
+src/usb/usb_desc.c
+src/usb/usb_desc_tbl.c
+src/usb/usb_power_if.c
+src/usb/usb_types.h
+src/usb/usb_vbus_sm.c
+src/wifi/wif_cred.c
+src/wifi/wif_cred.h
+src/wifi/wif_cred_mock.c
+src/wifi/wif_link.c
+src/wifi/wif_link.h
+src/wifi/wif_ops.h
+src/wifi/wif_ops_mock.c
+src/wifi/wif_prov.c
+src/wifi/wif_prov.h
+src/wifi/wif_sm.c
+src/wifi/wif_types.h
+docs/design/notes/wif-bcmdhd-config.md
+
+## sha256
+020a138fff8297d342b304fffbb49f15c6bb046ac5250173c2343c52a5824656  src/audio/aud_gain_map.c
+a27418d13e2c78dfdb8454fa3e76cd20d382ed037bdfb73c225f9bf4c0a737a9  src/audio/aud_hal_mock.c
+ad945c16e84a63f13598c2c28444b99315ab58168b70a23bb0c11818688cce90  src/audio/aud_ops.h
+2a539c890de4f91242f0025e287aff3e001c43835b2877d601cb892e7bd9ce94  src/audio/aud_ring.c
+e9cf460760d628a673d0d014d1a3a353add32078f4f68870db55411812b1dbeb  src/audio/aud_sm.c
+36bc27bfd9628c4958ceecc9cb422a7240b20723037d84129b2e2a93f6672d11  src/audio/aud_sm.h
+db2ada731207670db102e99555e6b83e5d3ea922bf398eab758552e45e593471  src/audio/aud_types.h
+742ca1add68c8444d8322ee12bd75b908436f67524edda9581c3a041559ec55d  src/audio/gain_map_tbl.c
+172075e5efe816f37f48969038caecf36799c3cbe58110500e966ad52598be87  src/battery/bat_chg_sm.c
+9214bc06058c4a60189eeaeb67092e8cb084726be1a45092b4b60bcf8baf6a54  src/battery/bat_gauge.c
+cfbfe94e9d46afbd228395ad0bc39857e729b059b6104fa706a677f254b1f928  src/battery/bat_gauge_mock.c
+51809683320197b874d4288247be8fea9cfb3b09ef14eec6cf19a432da59e963  src/battery/bat_hal_mock.c
+b4c9ddfc239b7231e9d8780b06c69c70266f2a8f3349eac55f961e5f4176ca74  src/battery/bat_lowbat.c
+1c36ffce59762e978b027bab66bf0156e2cf0ab3f319abc01228ee1499b0add4  src/battery/bat_thermal.c
+cfb2aac647969a8c1b9db1e47d86a8c7ed1013afeb650f929e277f5e5cb36661  src/battery/bat_types.h
+c3dd6aed1ca772bd53b10d3c3edf80600d37b18c7f97f42a700850c27df04cd3  src/common/common_types.c
+b976d3e67051e7e911b73af30add81bca2deae67c878e603a899ca140deb3bfe  src/common/common_types.h
+6362f729fc8c6470e32661f76e6d7e1e1ffbfd7bc15e43ea7c592a128fd7e61d  src/common/evt_log.c
+3c1258f46653fa11ece5c4c18d1f68848ae0d557c80e5336cb3aca23f8b54c8f  src/common/evt_log.h
+44c1d94fd17ffe66b6f2acafb6ddd5c14608b37bf0d7a04c1a50dbe984cb74d6  src/common/fault_inject.c
+f9e1741f62ec9f324cac7b3303be6de213a34e8dd6febc17c64a61269e825006  src/common/fault_inject.h
+aed50a314d365e45f001b38494474ede00a917da74a4f2a73e46a6b28e014e5a  src/common/mono_clock.c
+c53814b1eed4400b0d89af10bd042adcb71a3cdcc15d782510d90ca52b91270b  src/common/mono_clock.h
+2fcea8786c03d11a840e95c25c39346a94ea2e56b2b2070f76533822fdc9dd90  src/common/sys_init_order.c
+f639856d907fd3d0a81ce8939a8acf9ad40cb0684b1c253bef6f83f511610ef6  src/common/sys_init_order.h
+333376c6d7a974dd0e9188b3cbd76397d1ed540abba13ec1a7f582cc3ff74298  src/common/watchdog_policy.c
+ba1b22034f046f06b9b4fec266662f7d6e816e57d7adbdc0fdf0f03c395e5bed  src/common/watchdog_policy.h
+1a13b387b409b66bf83e6440278723d7262adeb8fed9fdd2c526e33cab49d9bf  src/imu/imu_events.c
+3bb018d7ab3627f357243ba3af65d66f782f648cf7cd863e82297e13276a8fea  src/imu/imu_hal_mock.c
+6e8a98f17592b78fc544a655dd9d4c69ed8d94a2aad14b49f15913731028180a  src/imu/imu_irq.c
+24ae13541db235351b5aeeb0146665bfd41f6587641631b4212e697305ed4d7e  src/imu/imu_probe.c
+064af2345231848b4faae5bebfaa18fb79a0a35edda6b48b727037abc1f7bda0  src/imu/imu_queue.c
+0a25f4ea27fe431d290520d7d4a53543757658afd870336a86fe566955c10e0e  src/imu/imu_report.c
+e226d7659731236e642d2e4184645464a5f9f7e55d61b98d52944d2e49b786c2  src/imu/imu_types.h
+0f92cbbd71c2cec6ae57a3aac643471d0d9fbcef4ae92168afd6b6873c80738d  src/led/led_policy.c
+0b6c418a96fa1d009974401acd96879f58949c478bb9e6076ebfbec894055954  src/led/led_sink.c
+ca0ac769f5a6eb8ca636a463cb85e95b6ef059925a381fb92c426ebb8406cec0  src/led/led_sink_mock.c
+379e7e0721737d82f5cc15371d60677fb4b304bc0a92c0f6b77eb3dc2a9e0d9e  src/led/led_sm.c
+c7e132c7a5b4f34ef5e07a7bd763e5dbe27a4f9d5585accd868b3ad8424a6baf  src/led/led_types.h
+a8433d547b0b39fdbfc6e3b105d8505a174eee16f697ff1ba05cdf01d7db6ffa  src/usb/usb_desc.c
+b2c7961e9f5975f404a2d2eec79737c45f25c65d29725c1c39adf2de4e53beb1  src/usb/usb_desc_tbl.c
+a92efe9e0be8b1d6295c6d4d48daa18290b9b13c009cd04b9e9ad3f7e06ec59f  src/usb/usb_power_if.c
+ad766c4b071c01869af779a17be17f41ef07b25bfa4a326bcff620c77fe8cde3  src/usb/usb_types.h
+14ca00222cc1242ea38eeb2b04c9a06772949bcf1365d8c9c316512110e77683  src/usb/usb_vbus_sm.c
+2a969e9f55a831202979d8a113f69a395784c7a72e9fdd9024e98b2d043b5469  src/wifi/wif_cred.c
+40f131ad963b9319736822d8b2f5048dbdb4420e8f19ac5d6653721098aa8d4f  src/wifi/wif_cred.h
+6aac64a006aecad4b1a91e024830c31482667ae6f8dc5b5575611ac62290f96e  src/wifi/wif_cred_mock.c
+929ddc929ebea957aac32e97f48446d2919773a930f9a2bf0b874b1a43d5075b  src/wifi/wif_link.c
+2d617e3f21ecae4cb404eaea7cdc5ae0999abd8ee11fa5fdd7bc5f6078134c9d  src/wifi/wif_link.h
+32e6481aafd8d6e30608b7efbe44424459b24a90693e77f7b7942524b877ae2b  src/wifi/wif_ops.h
+3293a272ddb5ea445866b730dabefb770e613d85282c49d532f8f7748bc8e1b9  src/wifi/wif_ops_mock.c
+4574486e9fc3db4a3c43df0a58d108ecff37eb3fe84ca1abde8faf034c102afa  src/wifi/wif_prov.c
+2637b4122bc5f95eef19b2c14403d82b7ad21871b29376ff3d92d6e84c59c2d6  src/wifi/wif_prov.h
+68ff1423895c2eef485b31c60932bd720f3abbfe83ff13752fde071d00a03284  src/wifi/wif_sm.c
+1eb5e652f8da30cd15cef93c0293ea7b49c2f170ca86f9b3e3479a7958f24bf5  src/wifi/wif_types.h
+b94fa8de36053589fea89f5a48d47a6e4c407a5194c9c8b03c5be0c67cff1fa8  docs/design/notes/wif-bcmdhd-config.md
+
+## command 1
+cwd: /tmp/w2.rIDg5v
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -c src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c src/wifi/*.c src/usb/*.c src/battery/*.c
+--- output ---
+--- end output ---
+exit_code: 0
+objects_produced: 37
+
+## command 2
+cwd: /tmp/w2.rIDg5v
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wconversion -c src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c src/wifi/*.c src/usb/*.c src/battery/*.c
+--- output ---
+--- end output ---
+exit_code: 0
+objects_produced: 37
+
+## summary
+command_1_exit: 0
+command_1_objects: 37
+command_1_warnings: 0
+command_2_exit: 0
+command_2_objects: 37
+command_2_warnings: 0
+pthread_note: formal compile is -c only; no link step, no -pthread flag added (AUD pthread smoke is a separate temp harness)
