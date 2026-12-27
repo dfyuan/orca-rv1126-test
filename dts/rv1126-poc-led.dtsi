@@ -12,6 +12,7 @@
  * 共享资源: SR-03（pinmux）/ UNK-SHR-07（引脚占用表）、SR-06（共享 DTS CR）、
  *           SR-11（LED 硬件唯一写者 = LED 模块）
  * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN（ADR-02：仅文本草稿）
+ * 汇总复核: WP-S3-DTS-01（2026-12-27，文本级一致性检查）；冲突登记 CR-W1-01（待裁决，占位语义不变）
  *
  * 说明: 所有硬件字面值均不写入；引脚/通道待 UNK-LED-03 关闭并经 SR-03/SR-06 CR 登记。
  *       LED 输出由 led_policy/led_sm 事件驱动（REQ-SHR-13），不设 linux,default-trigger。
@@ -46,12 +47,13 @@
  *   - blue 用 pwm3（:79）、red 用 pwm2（:85）；周期/占空比字面值不抄（UNK-LED-04）
  * PWM 节点定义: K:arch/arm/boot/dts/rv1126.dtsi:967（pwm0）、:991（pwm2）、:1003（pwm3）
  *
- * 跨模块冲突（不自行裁决，交 SR-03/UNK-LED-05/SR-06 CR）:
+ * 跨模块冲突（不自行裁决，交 SR-03/UNK-LED-05/SR-06 CR；已登记 CR-W1-01，待裁决）:
  *   - pwm3 背光: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:42-44（pwms 在 :44）
  *   - pwm0 vdd_npu: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:151-163（pwms 在 :153）
  *   - 装配链视图（以合并后为准，CR 时重查）:
  *       K:arch/arm/boot/dts/rv1126-evb-v13.dtsi:8-10（&backlight 改用 pwm0）、
  *       :16-18（&pwm3 disabled）
  *       K:arch/arm/boot/dts/rv1126-evb-v12.dtsi:8-9（/delete-node/ vdd-npu; vdd-vepu）
- *   - 结论: pwm0/pwm2/pwm3 归属均未登记 -> UNK-LED-05 / R-2
+ *   - 结论: pwm0/pwm2/pwm3 归属均未登记 -> UNK-LED-05 / R-2 / CR-W1-01（待裁决；
+ *     裁决前本稿保持 gpio-leds 默认形态与 disabled 占位）
  */

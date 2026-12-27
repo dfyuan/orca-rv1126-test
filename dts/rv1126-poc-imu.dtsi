@@ -10,6 +10,7 @@
  * 共享资源: SR-01（电源轨）、SR-03（pinmux）/ UNK-SHR-07（引脚占用表）、
  *           SR-04（复位时序）、SR-06（共享 DTS CR）
  * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ * 汇总复核: WP-S3-DTS-01（2026-12-27，文本级一致性检查）；冲突登记 CR-W1-02（待裁决，占位语义不变）
  *
  * 基线事实: K:arch/arm/boot/dts/ 下 rv1126* 基线无任何 IMU/iio 节点（R-5：不得引用不存在的标签）；
  *           K:drivers/iio/imu/ 下候选驱动族存在（inv_icm42607 / inv_mpu6050 / inv_icm42670 /
@@ -19,7 +20,7 @@
 
 /*
  * &i2cN : 待确认 UNK-IMU-05
- *   - N = 总线编号待原理图/板级 DTS 确认（SR-03 / UNK-SHR-07）；不得假设为已被 sensor 样例占用的
+ *   - N = 总线编号待原理图/板级 DTS 确认（SR-03 / UNK-SHR-07；已登记 CR-W1-02，待裁决）；不得假设为已被 sensor 样例占用的
  *     i2c1（R-2，K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:808-866）
  *   - 节点形状（proposed，待选定驱动族后补齐；不写具体标签/地址/中断号/引脚）:
  *

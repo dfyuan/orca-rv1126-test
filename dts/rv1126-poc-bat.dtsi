@@ -9,9 +9,10 @@
  * 占位: UNK-BAT-04（充电 IC/限流映射数值）、UNK-BAT-05（电量计选型：总线/地址/中断与换算表）、
  *       UNK-BAT-06（温度门限/低电阈值）、UNK-BAT-07（电池规格/热敏布置）、UNK-SHR-05/06（电源轨）
  * 共享资源: SR-01（电源轨/PMIC 树）、SR-03（pinmux）、
- *           SR-08（供电/插入检测权威：USB 上报、BAT 决策）、SR-09（低电保护/关机顺序）、
- *           SR-06（共享 DTS CR）
+ *           SR-08（供电/插入检测权威：USB 上报、BAT 决策；契约 P-USB-04/ADR-15，CR-W2-01 已复核通过可关闭）、
+ *           SR-09（低电保护/关机顺序）、SR-06（共享 DTS CR）
  * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ * 汇总复核: WP-S3-DTS-01（2026-12-27，文本级一致性检查）；冲突登记 CR-W1-02（待裁决，占位语义不变）
  *
  * 基线事实:
  *   - gpio-charger 例: K:arch/arm/boot/dts/rv1126-bat-ipc-v10.dts:41-52（样例非选型）
@@ -45,7 +46,7 @@
 
 /*
  * 电量计 I2C 节点占位（自建，proposed）
- * &i2cN : 待确认 UNK-BAT-05
+ * &i2cN : 待确认 UNK-BAT-05（总线/地址冲突已登记 CR-W1-02，待裁决；裁决前保持 disabled / UNK 占位）
  *   - N = 总线编号待原理图确认（SR-03 / UNK-SHR-07）
  *   - 候选驱动族: cw2015 / cw2017 / cw221x / bq25700 / rk817_battery / rk817_charger
  *     （K:drivers/power/supply/ 存在；选型 = UNK-BAT-05；换算表默认空）

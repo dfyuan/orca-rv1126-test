@@ -8,9 +8,11 @@
  *       ADR-12（PoC 写白名单）、ADR-14（不触碰基线树）
  * 占位: UNK-USB-06（VBUS 检测电路/供电切换时序）、UNK-USB-04（端点/带宽预算）、
  *       P-USB-01（功能组合占位）、UNK-SHR-05（电源轨）、UNK-SHR-07（引脚占用）
- * 共享资源: SR-08（插入检测 USB 上报 -> BAT 决策；USB 不实现限流/切换，R-4）、
+ * 共享资源: SR-08（插入检测 USB 上报 -> BAT 决策；USB 不实现限流/切换，R-4；
+ *           运行时报文契约 P-USB-04/ADR-15，CR-W2-01 已复核通过可关闭，不影响本稿节点）、
  *           SR-01（电源轨）、SR-03（pinmux）、SR-05（SoC 节点使能）、SR-06（共享 DTS CR）
  * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ * 汇总复核: WP-S3-DTS-01（2026-12-27，文本级一致性检查）；冲突登记 CR-W1-03（待裁决，占位语义不变）
  *
  * 基线事实:
  *   - usbdrd: K:arch/arm/boot/dts/rv1126.dtsi:2558（status disabled 在 :2566）
@@ -23,7 +25,7 @@
 /* 复用 evb 使能例形状（:1277-1283）: u2phy0 = OTG PHY */
 &u2phy0 {
 	status = "okay";	/* proposed；使能属 SR-05/SR-06 CR */
-	/* vup-gpios（样例 :1279）: VBUS 检测引脚 = UNK-USB-06 + SR-03/UNK-SHR-07，引脚字面值不抄 */
+	/* vup-gpios（样例 :1279）: VBUS 检测引脚 = UNK-USB-06 + SR-03/UNK-SHR-07，引脚字面值不抄；引脚冲突已登记 CR-W1-03 */
 	u2phy_otg: otg-port {
 		status = "okay";
 	};
@@ -37,7 +39,7 @@
 /* 复用 evb 使能例形状（:1311-1314）: device 通用组合占位 P-USB-01，不改 dr_mode */
 &usbdrd_dwc3 {
 	status = "okay";
-	extcon = <&u2phy0>;	/* 同样例 :1313；插入检测 -> USB 上报 -> BAT 决策（SR-08） */
+	extcon = <&u2phy0>;	/* 同样例 :1313；插入检测 -> USB 上报 -> BAT 决策（SR-08；契约 P-USB-04/ADR-15，CR-W2-01） */
 	/*
 	 * 功能组合 = P-USB-01（device 通用占位；UVC/MSC 描述符仅结构校验，NOT_RUN）；
 	 * 限流/供电切换不在此实现（USB-05 NOT_RUN；R-4）。

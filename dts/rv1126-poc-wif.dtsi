@@ -9,6 +9,7 @@
  *       UNK-SHR-05（电源轨时序）、UNK-SHR-07（引脚占用）、UNK-SHR-08（时钟频率）
  * 共享资源: SR-01（电源轨）、SR-03（pinmux）、SR-05（SoC 节点使能）、SR-06（共享 DTS CR）
  * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ * 汇总复核: WP-S3-DTS-01（2026-12-27，文本级一致性检查）；冲突登记 CR-W1-03（待裁决，占位语义不变）
  *
  * 基线事实:
  *   - sdio: K:arch/arm/boot/dts/rv1126.dtsi:2415（dwmmc@ffc70000，status disabled 在 :2427）
@@ -39,6 +40,6 @@
  *   - wireless-wlan 平台数据形状: K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:190-201
  *       wifi_chip_type 在 :197（样例）；WIFI,host_wake_irq 在 :199（引脚 UNK-WIF-05）
  *   - SDIO pinmux 组 sdio_clk / sdio_cmd / sdio_bus4（K:arch/arm/boot/dts/rv1126.dtsi:2425）
- *       占用检查 = SR-03 / UNK-SHR-07（CR 合入时核对，防与其它模块引脚组冲突）
+ *       占用检查 = SR-03 / UNK-SHR-07（CR 合入时核对，防与其它模块引脚组冲突；已登记 CR-W1-03，待裁决）
  *   - 供电轨（vmmc/vqmmc 等）归属 SR-01 / UNK-SHR-05，由共享 writer 经 CR 处理
  */

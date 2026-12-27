@@ -1,0 +1,140 @@
+# S3 W3 build evidence - compile.log
+date_utc: 2026-12-27T05:29:19Z
+host: Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+wsl_distro: Ubuntu-24.04
+gcc_version: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+repo: /mnt/i/workspace/02-wifi-camera
+objects: written to a mktemp dir outside the repo and discarded
+dts: 6 dtsi files touched (DTS-01 comment-level fix); no dtc run (no platform DTS context)
+base_commit: 3520301
+
+## files
+src/audio/aud_gain_map.c
+src/audio/aud_hal_mock.c
+src/audio/aud_ops.h
+src/audio/aud_ring.c
+src/audio/aud_sm.c
+src/audio/aud_sm.h
+src/audio/aud_types.h
+src/audio/gain_map_tbl.c
+src/battery/bat_chg_sm.c
+src/battery/bat_gauge.c
+src/battery/bat_gauge_mock.c
+src/battery/bat_hal_mock.c
+src/battery/bat_lowbat.c
+src/battery/bat_thermal.c
+src/battery/bat_types.h
+src/camera/cam_error.c
+src/camera/cam_error.h
+src/camera/cam_hal_mock.c
+src/camera/cam_load.c
+src/camera/cam_load.h
+src/camera/cam_profile.h
+src/camera/cam_profile_gen.c
+src/camera/cam_seq.c
+src/camera/cam_seq.h
+src/camera/cam_seq_run.c
+src/camera/cam_temp_hook.c
+src/camera/cam_temp_hook.h
+src/camera/profiles/ov4689_reference.csv
+src/common/common_types.c
+src/common/common_types.h
+src/common/evt_log.c
+src/common/evt_log.h
+src/common/fault_inject.c
+src/common/fault_inject.h
+src/common/mono_clock.c
+src/common/mono_clock.h
+src/common/power_evt.h
+src/common/sys_init_order.c
+src/common/sys_init_order.h
+src/common/watchdog_policy.c
+src/common/watchdog_policy.h
+src/imu/imu_events.c
+src/imu/imu_hal_mock.c
+src/imu/imu_irq.c
+src/imu/imu_probe.c
+src/imu/imu_queue.c
+src/imu/imu_report.c
+src/imu/imu_types.h
+src/led/led_policy.c
+src/led/led_sink.c
+src/led/led_sink_mock.c
+src/led/led_sm.c
+src/led/led_types.h
+src/usb/usb_desc.c
+src/usb/usb_desc_tbl.c
+src/usb/usb_power_if.c
+src/usb/usb_types.h
+src/usb/usb_vbus_sm.c
+src/wifi/wif_cred.c
+src/wifi/wif_cred.h
+src/wifi/wif_cred_mock.c
+src/wifi/wif_link.c
+src/wifi/wif_link.h
+src/wifi/wif_ops.h
+src/wifi/wif_ops_mock.c
+src/wifi/wif_prov.c
+src/wifi/wif_prov.h
+src/wifi/wif_sm.c
+src/wifi/wif_types.h
+
+## sha256
+d620e57211ef93d57d6a01141bbfdc79f83f0bfbcdfea677fc773461e136e8d4  src/camera/cam_error.c
+08bd45d9ca74cef9eb03512f1253d7648ba0f1d11ef31756a02adcc4053e3679  src/camera/cam_hal_mock.c
+1f635a4fdc10b47a20ec7f661733d6faec7b33f54e78bd5ae3f2bd5f63bb9a1a  src/camera/cam_load.c
+3c109111fd909e345984e7db0ab949371c153d1e6e6831d8460e6b7f57a351a3  src/camera/cam_profile_gen.c
+b9568dd136db542f92cc8b6bad4a85712a1958d9aba4078a401799566e719149  src/camera/cam_seq.c
+9df0bbab0aa01b046ca6b67b09dfbbefd195e8ceffbfc9b52ad3855c0c99d085  src/camera/cam_seq_run.c
+0756eec5cbb29031f03476c356704074506af3aee38eb314ad29c9b7a1ed4979  src/camera/cam_temp_hook.c
+44b97b40f8180c8a59455420d5e1d06843d2e33d6738be147f4d7f6ecbb7e32c  src/camera/cam_error.h
+06e1b2096787478a5fa7e809a6635eef991c0bf5bf9b84c49175d040e825f756  src/camera/cam_load.h
+7cfa666685c23dbdd5e4a5736798a9e64a7f9208f8e04ce4ee0017a5afb8a8f9  src/camera/cam_profile.h
+d6e4b55ed1c2cf59274a1a7f309396b1f8c8f800741a064965feadc25846785d  src/camera/cam_seq.h
+e9d26d7c502093e0c1f23ebfdd6b3695de1cd01e215c1e1787c1b7680523b4e3  src/camera/cam_temp_hook.h
+461f3f62ff182762c837a97ba9a2766583eac3394a37b0de643329ea33a46680  src/camera/profiles/ov4689_reference.csv
+b0e1ddd00d94cafec1976dbc494dddeba93d0dd972595a344e6f06da9f072259  dts/rv1126-poc-led.dtsi
+8b7571d2f7d1808bc427272034f917de7fc60b8b82d11e086ed84ed7e9c3783f  dts/rv1126-poc-cam.dtsi
+50084a930fba160dc93a2604deb1276fab0200751e4d18761cc6b164324a0cac  dts/rv1126-poc-imu.dtsi
+df8a57541299d515d3f77f685ab0031c89e257d24800b28dff0fec07e98809ef  dts/rv1126-poc-wif.dtsi
+64bcb99aa094302e906eaa6803887527296ea5b3216b8228c7a93af7e7f0b78c  dts/rv1126-poc-usb.dtsi
+d0bd2c61feb42201f53ab5c5c546cbcdbb61b873b723cddb76e0fff38d961fb7  dts/rv1126-poc-bat.dtsi
+
+## command 1
+cwd: /tmp/w3.zF6519
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -c src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c src/wifi/*.c src/usb/*.c src/battery/*.c src/camera/*.c
+--- output ---
+--- end output ---
+exit_code: 0
+warnings: 0
+objects_produced: 44
+
+## command 2
+cwd: /tmp/w3.zF6519
+$ gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -Wconversion -c src/common/*.c src/led/*.c src/audio/*.c src/imu/*.c src/wifi/*.c src/usb/*.c src/battery/*.c src/camera/*.c
+--- output ---
+--- end output ---
+exit_code: 0
+warnings: 0
+objects_produced: 44
+
+## dts
+dts_compile: NOT_RUN (no platform DTS context; dtc not invoked)
+dts_files_in_scope:
+  dts/rv1126-poc-led.dtsi
+  dts/rv1126-poc-cam.dtsi
+  dts/rv1126-poc-imu.dtsi
+  dts/rv1126-poc-wif.dtsi
+  dts/rv1126-poc-usb.dtsi
+  dts/rv1126-poc-bat.dtsi
+
+## summary
+command_1_exit: 0
+command_1_objects: 44
+command_1_warnings: 0
+command_2_exit: 0
+command_2_objects: 44
+command_2_warnings: 0
+camera_c_files: 7
+camera_csv_files: 1
+pthread_note: formal compile is -c only; no link step, no -pthread flag added (W3 camera smoke is a separate temp harness)

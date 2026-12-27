@@ -12,6 +12,7 @@
  * 共享资源: SR-01（电源轨）、SR-02（时钟）、SR-03（pinmux）、SR-04（复位时序）、
  *           SR-05（SoC 节点使能）、SR-06（共享 DTS CR）
  * 验证状态: 未上板验证 NOT_RUN；dtc / DTB 编译未运行 NOT_RUN
+ * 汇总复核: WP-S3-DTS-01（2026-12-27，文本级一致性检查）；冲突登记 CR-W1-02（待裁决，占位语义不变）
  *
  * 说明: 仅给 sensor 节点结构形状；不写产品数值，不写寄存器/时钟频率/引脚/地址字面值。
  *       i2c1 使能与 sensor 节点启用均属共享 writer 经 CR（SR-05/SR-06）。
@@ -23,7 +24,8 @@
  *   - ar0230@10  K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:812
  *   - ov4689@36  K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:837
  *   - os04a10@36 K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:866
- * 最终总线/地址/引脚归属 = UNK-CAM-06 + UNK-SHR-07，经 SR-03/SR-06 CR 登记。
+ * 最终总线/地址/引脚归属 = UNK-CAM-06 + UNK-SHR-07，经 SR-03/SR-06 CR 登记
+ * （已登记 CR-W1-02，待裁决；裁决前本稿保持 disabled / UNK 占位）。
  */
 
 &i2c1 {

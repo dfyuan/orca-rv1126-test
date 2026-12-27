@@ -1,0 +1,18 @@
+# CAM reference profile sample (WP-S3-CAM-02, ADR-05, P-CAM-01).
+# Shape example only: ov4689@36 at
+#   K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:837-864
+#   clocks :840, avdd/dovdd/dvdd-supply :846-848, pwdn-gpios :849,
+#   data-lanes :860.
+# It is NOT a sensor selection (UNK-CAM-06) and no register value, lane count,
+# clock frequency, delay or performance number is stored here.
+# Schema rows: profile -> param -> step (columns per cam_profile.h).
+profile,cam_sample_ov4689,1,UNKNOWN,UNK-CAM-06,UNKNOWN,UNK-CAM-06,K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:837-864
+param,resolution,UNKNOWN,UNK-CAM-09
+param,frame_rate,UNKNOWN,UNK-CAM-09
+param,bitrate,UNKNOWN,UNK-CAM-09
+param,format,UNKNOWN,UNK-CAM-09
+step,power_rail,sensor_supplies,UNKNOWN,UNK-CAM-07,UNK-CAM-07,UNK-CAM-08,UNK-CAM-08,K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:846-848
+step,clock,CLK_MIPICSI_OUT,UNKNOWN,UNK-CAM-07,UNK-CAM-07,UNK-CAM-08,UNK-CAM-08,K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:840
+step,reset_release,pwdn_gpios,UNKNOWN,UNK-CAM-07,UNK-CAM-07,UNK-CAM-08,UNK-CAM-08,K:arch/arm/boot/dts/rv1126-evb-v10.dtsi:849
+step,i2c_init_write,sensor_i2c_init,UNKNOWN,UNK-CAM-07,UNK-CAM-07,UNK-CAM-08,UNK-CAM-08,UNK-CAM-08
+step,stream_start,stream,UNKNOWN,UNK-CAM-07,UNK-CAM-07,UNK-CAM-08,UNK-CAM-08,UNK-CAM-08
