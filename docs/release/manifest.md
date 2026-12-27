@@ -9,7 +9,7 @@
 
 - **PoC-0.1**；代码/证据基线 = 当前 HEAD **`4b36f02`**（`test(s5): 主机侧故障注入 8/8（129 checks）+ 集成执行记录与 S5 证据`，2026-12-27 18:52:35 +0800）。
 - 本轮（M5 签批 v0.2 同步 + S6 发布工件）已作为 S6 文档提交 `952dfc9`（NR-30 结清）；本清单 §1 以该 commit 为文档基线（文档 sha256 见 §4，若后续编辑则以新值重算）。
-- **commit 链（20 提交，`738e8ff` → `952dfc9`）**:
+- **commit 链（21 提交，`738e8ff` → `683cdf8`）**:
   1. `738e8ff` 初始基线（多 agent 方案 v0.1 + 需求评估 + P0 问答）
   2. `ff27495` SDK 基线来源与 commit hash 登记（roll-in）
   3. `dbdabba` M1-PoC 签批通过并收口需求评估 v0.5
@@ -30,6 +30,7 @@
   18. `c666c8d` M4 签批（通过，接受保留项）+ S5 集成骨架（plan/matrix）
   19. `4b36f02` S5 主机侧故障注入 8/8（129 checks）+ 集成执行记录 + S5 证据
   20. `952dfc9` docs(release): M5 签批（附条件通过）与 S6 发布门禁工件（release-notes / manifest / not-run-register / m6-checklist）
+  21. `683cdf8` docs(release): M6 签批（PoC 限定通过）与发布文档状态一致化
 - 本轮（S6 文档提交 `952dfc9`）变更: M5 签批 `m5-checklist.md` v0.2；同步 `docs/integration/{matrix,plan}.md`、`docs/design/{handoff,trace,shared-resources,design,decisions}.md`；新增 `docs/release/{release-notes,manifest,not-run-register}.md`、`docs/design/m6-checklist.md`。
 - **S6 文档提交 = `952dfc9`**（manifest 登记本身随本文件后续提交）。
 
