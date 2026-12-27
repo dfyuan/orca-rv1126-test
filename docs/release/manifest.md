@@ -8,8 +8,8 @@
 ## 1. 版本标识与 commit 记录链
 
 - **PoC-0.1**；代码/证据基线 = 当前 HEAD **`4b36f02`**（`test(s5): 主机侧故障注入 8/8（129 checks）+ 集成执行记录与 S5 证据`，2026-12-27 18:52:35 +0800）。
-- 本轮（M5 签批 v0.2 同步 + S6 发布工件）**未提交**（待 lead 安排显式文件提交，NR-30）；提交后本清单 §1 以新 commit 为准（文档 sha256 见 §4，若后续编辑则以新值重算）。
-- **commit 链（19 提交，`738e8ff` → `4b36f02`）**:
+- 本轮（M5 签批 v0.2 同步 + S6 发布工件）已作为 S6 文档提交 `952dfc9`（NR-30 结清）；本清单 §1 以该 commit 为文档基线（文档 sha256 见 §4，若后续编辑则以新值重算）。
+- **commit 链（20 提交，`738e8ff` → `952dfc9`）**:
   1. `738e8ff` 初始基线（多 agent 方案 v0.1 + 需求评估 + P0 问答）
   2. `ff27495` SDK 基线来源与 commit hash 登记（roll-in）
   3. `dbdabba` M1-PoC 签批通过并收口需求评估 v0.5
@@ -28,8 +28,10 @@
   16. `e60cc06` S4 `tests/host` 42 UT + UT-IMU-04 高水位修复 + AUD lock-free 断言 + S4 证据
   17. `5a16c4c` M3 签批同步（M3 通过、ADR-15/16/17 accepted）
   18. `c666c8d` M4 签批（通过，接受保留项）+ S5 集成骨架（plan/matrix）
-  19. `4b36f02` S5 主机侧故障注入 8/8（129 checks）+ 集成执行记录 + S5 证据（HEAD）
-- 本轮（未提交）变更: M5 签批 `m5-checklist.md` v0.2；同步 `docs/integration/{matrix,plan}.md`、`docs/design/{handoff,trace,shared-resources,design,decisions}.md`；新增 `docs/release/{release-notes,manifest,not-run-register}.md`、`docs/design/m6-checklist.md`。
+  19. `4b36f02` S5 主机侧故障注入 8/8（129 checks）+ 集成执行记录 + S5 证据
+  20. `952dfc9` docs(release): M5 签批（附条件通过）与 S6 发布门禁工件（release-notes / manifest / not-run-register / m6-checklist）
+- 本轮（S6 文档提交 `952dfc9`）变更: M5 签批 `m5-checklist.md` v0.2；同步 `docs/integration/{matrix,plan}.md`、`docs/design/{handoff,trace,shared-resources,design,decisions}.md`；新增 `docs/release/{release-notes,manifest,not-run-register}.md`、`docs/design/m6-checklist.md`。
+- **S6 文档提交 = `952dfc9`**（manifest 登记本身随本文件后续提交）。
 
 ## 2. 基线（SDK / 工具链 / 环境）
 
@@ -204,4 +206,4 @@
 
 - 基线 manifest: `docs/requirements/sdk-baseline-manifest.md` v0.1（`ref/sdk/rv1126/*` 不入库，仅登记 commit hash；复现命令见该文件 §复现命令）。
 - 证据口径: 未归档的运行结果不计为证据；host PASS 仅覆盖 mock/guard/虚拟时钟注入缝，不构成真机结论。
-- 本轮文档未提交 git（NR-30）；提交后本文件 §1 的“当前 HEAD”由 lead/architect 以新 commit 更新（并重算 §4 中被改文件的 sha256）。
+- 本轮文档已提交 git（S6 文档提交 `952dfc9`，NR-30 结清）；本文件 §1 的 commit 链已由 lead 登记该提交。
